@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -84,73 +85,35 @@
     .step-title {
       font-size: 15px;
       font-weight: 700;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       color: var(--text);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
     }
 
     .helper-txt {
       font-size: 12px;
       color: var(--muted);
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       line-height: 1.4;
     }
 
-    .native-file-input {
+    .btn-pick {
       width: 100%;
-      padding: 14px;
       background: var(--panel-2);
       border: 2px dashed var(--accent);
-      border-radius: 14px;
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .native-file-input::file-selector-button {
-      background: linear-gradient(135deg, var(--accent), #ea580c);
-      color: #fff;
-      border: none;
-      padding: 11px 16px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 14px;
-      margin-right: 10px;
-      cursor: pointer;
-    }
-
-    .single-wrap {
-      margin-top: 10px;
-      font-size: 12px;
-      color: var(--muted);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .single-input {
-      width: 100%;
-      padding: 8px 10px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    .single-input::file-selector-button {
-      background: var(--panel);
       color: var(--text);
-      border: 1px solid var(--border);
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 12px;
-      margin-right: 8px;
+      padding: 18px;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
     }
+
+    .btn-pick:active { background: rgba(249, 115, 22, 0.16); }
+    .btn-pick:disabled { opacity: 0.6; }
 
     .list-header {
       display: flex;
@@ -394,17 +357,11 @@
     </header>
 
     <div class="card" id="setupBox">
-      <div class="step-title">
-        <span>1. Adicione suas músicas na lista</span>
-      </div>
-      <p class="helper-txt">Escolha suas músicas abaixo. As transições entram já com a música tocando mais avançada, de forma suave e profissional, e com maior duração.</p>
+      <div class="step-title">1. Adicione suas músicas na lista</div>
+      <p class="helper-txt">Escolha suas músicas da biblioteca. As transições entram já com a música tocando mais avançada, de forma suave e profissional.</p>
 
-      <input type="file" id="fileInput" multiple class="native-file-input" />
-
-      <div class="single-wrap">
-        <span>Ou adicione 1 música por vez:</span>
-        <input type="file" id="singleFileInput" class="single-input" />
-      </div>
+      <input type="file" id="webFileInput" multiple hidden />
+      <button class="btn-pick" id="pickMusicBtn">🎵 + Adicionar Músicas da Biblioteca</button>
 
       <div id="statusInfo"></div>
       <div id="msgBox"></div>
@@ -415,7 +372,7 @@
       </div>
 
       <div class="simple-list" id="trackList">
-        <div class="empty-list">Nenhuma música na lista ainda. Escolha suas músicas acima!</div>
+        <div class="empty-list">Nenhuma música na lista ainda. Toque no botão acima!</div>
       </div>
 
       <button class="btn-make" id="makeMixBtn" disabled>
@@ -452,12 +409,11 @@
     const state = {
       tracks: [],
       resultUrl: null,
-      nativeUri: null,
-      isReading: false
+      nativeUri: null
     };
 
-    const fileInput = document.getElementById('fileInput');
-    const singleFileInput = document.getElementById('singleFileInput');
+    const pickMusicBtn = document.getElementById('pickMusicBtn');
+    const webFileInput = document.getElementById('webFileInput');
     const clearBtn = document.getElementById('clearBtn');
     const trackListEl = document.getElementById('trackList');
     const listTitle = document.getElementById('listTitle');
@@ -589,6 +545,18 @@
       } catch (e) {}
     }
 
+    async function saveTrackBytes(cleanName, arr) {
+      const id = makeId();
+      try {
+        await dbPutTrack(id, arr);
+        state.tracks.push({ id, name: cleanName });
+      } catch (dbErr) {
+        state.tracks.push({ id, name: cleanName, memBuffer: arr });
+      }
+      saveOrder();
+      renderList();
+    }
+
     async function loadSavedTracks() {
       try {
         const raw = localStorage.getItem(ORDER_KEY);
@@ -617,7 +585,7 @@
         : `✨ Fazer Meu Mix Pronto (${n} músicas)`;
 
       if (n === 0) {
-        trackListEl.innerHTML = `<div class="empty-list">Nenhuma música na lista ainda. Escolha suas músicas acima!</div>`;
+        trackListEl.innerHTML = `<div class="empty-list">Nenhuma música na lista ainda. Toque no botão acima!</div>`;
         return;
       }
 
@@ -666,50 +634,58 @@
       });
     }
 
-    async function processInputFiles(inputEl) {
-      if (state.isReading || !inputEl.files || !inputEl.files.length) return;
-      state.isReading = true;
+    pickMusicBtn.addEventListener('click', async () => {
       hideError();
+      if (isNativeCapacitor() && window.Capacitor?.Plugins?.FilePicker) {
+        try {
+          const res = await window.Capacitor.Plugins.FilePicker.pickFiles({
+            types: ['audio/*'],
+            limit: 0
+          });
+          const picked = res?.files || [];
+          if (!picked.length) return;
 
+          pickMusicBtn.disabled = true;
+          for (let i = 0; i < picked.length; i++) {
+            const pf = picked[i];
+            const cleanName = (pf.name || `Música ${state.tracks.length + 1}`).replace(/\.[^/.]+$/, '');
+            showInfo(`Adicionando na lista (${i + 1}/${picked.length}): ${cleanName}...`);
+
+            const srcUrl = pf.webPath || window.Capacitor.convertFileSrc(pf.path);
+            const resp = await fetch(srcUrl);
+            if (!resp.ok) throw new Error('Falha ao ler arquivo');
+            const arr = await resp.arrayBuffer();
+            await saveTrackBytes(cleanName, arr);
+          }
+        } catch (err) {
+          const msg = String(err?.message || err || '').toLowerCase();
+          if (!msg.includes('cancel')) {
+            showError('Erro ao carregar música: ' + (err?.message || 'tente outro arquivo.'));
+          }
+        } finally {
+          showInfo('');
+          pickMusicBtn.disabled = false;
+        }
+      } else {
+        webFileInput.click();
+      }
+    });
+
+    webFileInput.addEventListener('change', async () => {
+      hideError();
+      const picked = Array.from(webFileInput.files || []).filter(isAudioFile);
+      if (!picked.length) {
+        webFileInput.value = '';
+        return;
+      }
+      pickMusicBtn.disabled = true;
       try {
-        const picked = Array.from(inputEl.files);
-        let added = 0;
-
         for (let i = 0; i < picked.length; i++) {
           const f = picked[i];
-          if (!isAudioFile(f)) continue;
-
           const cleanName = f.name.replace(/\.[^/.]+$/, '');
           showInfo(`Adicionando na lista (${i + 1}/${picked.length}): ${cleanName}...`);
-
           const arr = await f.arrayBuffer();
-          const id = makeId();
-
-          try {
-            await dbPutTrack(id, arr);
-            state.tracks.push({ id, name: cleanName });
-          } catch (dbErr) {
-            state.tracks.push({ id, name: cleanName, memBuffer: arr });
-          }
-
-          added++;
-          saveOrder();
-          renderList();
-        }
-
-        if (added === 0 && picked.length > 0) {
-          showError('Selecione apenas arquivos de música (MP3, WAV, M4A, etc.).');
+          await saveTrackBytes(cleanName, arr);
         }
       } catch (err) {
-        console.error(err);
-        showError('Não foi possível ler uma das músicas selecionadas.');
-      } finally {
-        showInfo('');
-        inputEl.value = '';
-        state.isReading = false;
-      }
-    }
-
-    function checkAllInputs() {
-      if (fileInput.files && fileInput.files.length > 0) {
-        proces
+        showError('Não foi possível ler u
