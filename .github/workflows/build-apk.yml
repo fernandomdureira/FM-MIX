@@ -47,7 +47,7 @@ jobs:
           EOF
           cat << 'EOF' > capacitor.config.json
           {
-            "appId": "com.fmmix.pro.app",
+            "appId": "com.fmmix.original.app",
             "appName": "FM Mix",
             "webDir": "www",
             "server": { "androidScheme": "https" }
@@ -71,5 +71,4 @@ jobs:
         with:
           name: FM-Mix-APK
           path: FM-Mix.apk
-          
           
