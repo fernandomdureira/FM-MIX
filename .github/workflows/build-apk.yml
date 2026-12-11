@@ -23,10 +23,16 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Preparar Capacitor
+      - name: Preparar Capacitor e Logo Laranja FMix
         run: |
-          mkdir -p www
+          mkdir -p www assets
           cp index.html www/index.html
+          cat << 'EOF' > assets/icon.svg
+          <svg xmlns="http://w3.org" viewBox="0 0 1024 1024" width="1024" height="1024">
+            <rect width="1024" height="1024" fill="#F97316"/>
+            <text x="50%" y="53%" dominant-baseline="middle" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-weight="800" font-size="310" letter-spacing="-8">FMix</text>
+          </svg>
+          EOF
           cat << 'EOF' > package.json
           {
             "name": "fm-mix",
@@ -41,7 +47,9 @@ jobs:
               "@capawesome/capacitor-file-picker": "^6.1.0"
             },
             "devDependencies": {
-              "@capacitor/cli": "^6.1.2"
+              "@capacitor/cli": "^6.1.2",
+              "@capacitor/assets": "^3.0.5",
+              "sharp": "^0.33.5"
             }
           }
           EOF
@@ -54,7 +62,9 @@ jobs:
           }
           EOF
           npm install
+          node -e "const sharp = require('sharp'); sharp('assets/icon.svg').png().toFile('assets/icon.png');"
           npx cap add android
+          npx capacitor-assets generate --android --iconBackgroundColor '#F97316' --splashBackgroundColor '#0B1120'
           sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />\n    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />|g' android/app/src/main/AndroidManifest.xml
           npx cap sync android
 
