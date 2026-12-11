@@ -1,0 +1,71 @@
+name: Gerar FM Mix APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Configurar Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Preparar Capacitor
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
+          cat << 'EOF' > package.json
+          {
+            "name": "fm-mix",
+            "version": "1.0.0",
+            "private": true,
+            "scripts": { "build": "echo ok" },
+            "dependencies": {
+              "@capacitor/core": "^8.0.0",
+              "@capacitor/android": "^8.0.0",
+              "@capacitor/filesystem": "^8.0.0",
+              "@capacitor/share": "^8.0.0"
+            },
+            "devDependencies": {
+              "@capacitor/cli": "^8.0.0"
+            }
+          }
+          EOF
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "com.fmmix.app",
+            "appName": "FM Mix",
+            "webDir": "www",
+            "server": { "androidScheme": "https" }
+          }
+          EOF
+          npm install
+          npx cap add android
+          npx cap sync android
+
+      - name: Compilar APK Android
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../FM-Mix.apk
+
+      - name: Disponibilizar APK para baixar
+        uses: actions/upload-artifact@v4
+        with:
+          name: FM-Mix-APK
+          path: FM-Mix.apk
