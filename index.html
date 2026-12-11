@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f19" />
+  <title>FM Mix — Mix Automático</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --panel: #131a2a;
+      --panel-2: #1b2438;
+      --border: #27324b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #f97316;
+      --accent-2: #fb923c;
+      --green: #22c55e;
+      --red: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top, #182238 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+    }
+
+    .container { max-width: 680px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 18px;
+      background: rgba(19, 26, 42, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      margin-bottom: 16px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .logo-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent), #ea580c);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 19px;
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(249, 115, 22, 0.38);
+      flex-shrink: 0;
+    }
+
+    .brand h1 { font-size: 22px; }
+    .brand p { font-size: 13px; color: var(--muted); }
+
+    .count-pill {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent-2);
+      white-space: nowrap;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .step-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .helper-txt {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .native-file-input {
+      width: 100%;
+      padding: 14px;
+      background: var(--panel-2);
+      border: 2px dashed var(--accent);
+      border-radius: 14px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .native-file-input::file-selector-button {
+      background: linear-gradient(135deg, var(--accent), #ea580c);
+      color: #fff;
+      border: none;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      margin-right: 10px;
+      cursor: pointer;
+    }
+
+    .single-wrap {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .single-input {
+      width: 100%;
+      padding: 8px 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .single-input::file-selector-button {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 12px;
+      margin-right: 8px;
+    }
+
+    .list-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 18px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .btn-clear {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .simple-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+
+    .empty-list {
+      text-align: center;
+      padding: 20px;
+      background: var(--panel-2);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .simple-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+
+    .simple-name {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .simple-num {
+      background: rgba(249, 115, 22, 0.16);
+      color: var(--accent-2);
+      font-weight: 800;
+      font-size: 12px;
+      padding: 4px 7px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .simple-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .item-btns {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      font-size: 12px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .mini-btn.del { color: var(--muted); }
+    .mini-btn.del:hover { color: var(--red); border-color: var(--red); }
+
+    .btn-make {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent), #ea580c);
+      color: #fff;
+      border: none;
+      padding: 18px;
+      border-radius: 14px;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(249, 115, 22, 0.35);
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn-make:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    #statusInfo {
+      display: none;
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+    }
+
+    #msgBox {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fecaca;
+    }
+
+    #progressBox {
+      display: none;
+      text-align: center;
+      padding: 26px 16px;
+    }
+
+    .progress-title { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+    .progress-sub { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+
+    .bar-bg {
+      width: 100%;
+      height: 10px;
+      background: var(--panel-2);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), #fbbf24);
+      transition: width 0.2s ease;
+    }
+
+    #resultBox {
+      display: none;
+      border: 1px solid rgba(34, 197, 94, 0.5);
+      background: linear-gradient(180deg, rgba(34, 197, 94, 0.1), var(--panel));
+    }
+
+    .result-badge {
+      display: inline-block;
+      background: rgba(34, 197, 94, 0.2);
+      color: #86efac;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .result-title { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+    .result-meta { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+
+    audio {
+      width: 100%;
+      margin-bottom: 14px;
+      border-radius: 10px;
+    }
+
+    .btn-download {
+      width: 100%;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #fff;
+      text-decoration: none;
+      padding: 16px;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 20px rgba(34, 197, 94, 0.3);
+      margin-bottom: 10px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-new {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 13px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo-badge">FM</div>
+        <div>
+          <h1>FM Mix</h1>
+          <p>Faça o Seu Mix • Transições Pro & Mais Duração</p>
+        </div>
+      </div>
+      <div class="count-pill" id="countPill">0 músicas</div>
+    </header>
+
+    <div class="card" id="setupBox">
+      <div class="step-title">
+        <span>1. Adicione suas músicas na lista</span>
+      </div>
+      <p class="helper-txt">Escolha suas músicas abaixo. As transições entram já com a música tocando mais avançada, de forma suave e profissional, e com maior duração.</p>
+
+      <input type="file" id="fileInput" multiple class="native-file-input" />
+
+      <div class="single-wrap">
+        <span>Ou adicione 1 música por vez:</span>
+        <input type="file" id="singleFileInput" class="single-input" />
+      </div>
+
+      <div id="statusInfo"></div>
+      <div id="msgBox"></div>
+
+      <div class="list-header">
+        <span id="listTitle">Lista do Mix (0)</span>
+        <button class="btn-clear" id="clearBtn" style="display:none;">Limpar lista</button>
+      </div>
+
+      <div class="simple-list" id="trackList">
+        <div class="empty-list">Nenhuma música na lista ainda. Escolha suas músicas acima!</div>
+      </div>
+
+      <button class="btn-make" id="makeMixBtn" disabled>
+        Adicione pelo menos 2 músicas
+      </button>
+    </div>
+
+    <div class="card" id="progressBox">
+      <div class="progress-title">🎧 Criando seu FM Mix...</div>
+      <div class="progress-sub" id="progressText">Preparando músicas...</div>
+      <div class="bar-bg"><div class="bar-fill" id="barFill"></div></div>
+    </div>
+
+    <div class="card" id="resultBox">
+      <div class="result-badge">✅ MIX PRONTO!</div>
+      <div class="result-title">Seu FM Mix está pronto para ouvir</div>
+      <div class="result-meta" id="resultMeta">0 músicas • Duração: 00:00</div>
+
+      <audio id="resultAudio" controls></audio>
+
+      <a class="btn-download" id="downloadBtn" href="#" download="FM-Mix-Pronto.wav">
+        ⬇️ Salvar / Partilhar Mix (.WAV)
+      </a>
+
+      <button class="btn-new" id="newMixBtn">🔄 Fazer Outro Mix</button>
+    </div>
+  </div>
+
+  <script>
+    const DB_NAME = 'FMMixStoreV1';
+    const STORE_NAME = 'tracks';
+    const ORDER_KEY = 'fmmix_order_v1';
+
+    const state = {
+      tracks: [],
+      resultUrl: null,
+      nativeUri: null,
+      isReading: false
+    };
+
+    const fileInput = document.getElementById('fileInput');
+    const singleFileInput = document.getElementById('singleFileInput');
+    const clearBtn = document.getElementById('clearBtn');
+    const trackListEl = document.getElementById('trackList');
+    const listTitle = document.getElementById('listTitle');
+    const countPill = document.getElementById('countPill');
+    const makeMixBtn = document.getElementById('makeMixBtn');
+    const statusInfo = document.getElementById('statusInfo');
+    const msgBox = document.getElementById('msgBox');
+
+    const setupBox = document.getElementById('setupBox');
+    const progressBox = document.getElementById('progressBox');
+    const progressText = document.getElementById('progressText');
+    const barFill = document.getElementById('barFill');
+
+    const resultBox = document.getElementById('resultBox');
+    const resultMeta = document.getElementById('resultMeta');
+    const resultAudio = document.getElementById('resultAudio');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const newMixBtn = document.getElementById('newMixBtn');
+
+    let audioCtx = null;
+
+    function isNativeCapacitor() {
+      return !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+    }
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function showError(msg) {
+      msgBox.textContent = msg;
+      msgBox.style.display = 'block';
+    }
+
+    function hideError() {
+      msgBox.style.display = 'none';
+    }
+
+    function showInfo(msg) {
+      statusInfo.textContent = msg;
+      statusInfo.style.display = msg ? 'block' : 'none';
+    }
+
+    function fmtTime(sec) {
+      sec = Math.max(0, Math.floor(sec || 0));
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function makeId() {
+      return Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+    }
+
+    function isAudioFile(file) {
+      if (file.type && file.type.startsWith('audio/')) return true;
+      return /\.(mp3|wav|m4a|aac|ogg|flac|opus|webm|3gp|amr|mp4)$/i.test(file.name || '');
+    }
+
+    function uint8ToBase64(u8) {
+      let bin = '';
+      const step = 0x8000;
+      for (let i = 0; i < u8.length; i += step) {
+        bin += String.fromCharCode.apply(null, u8.subarray(i, i + step));
+      }
+      return btoa(bin);
+    }
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('No IDB'));
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbPutTrack(id, arrayBuffer) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put({ id, buffer: arrayBuffer });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function dbGetTrack(id) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).get(id);
+        req.onsuccess = () => resolve(req.result ? req.result.buffer : null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function dbDeleteTrack(id) {
+      try {
+        const db = await openDB();
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).delete(id);
+      } catch (e) {}
+    }
+
+    async function dbClearAll() {
+      try {
+        const db = await openDB();
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).clear();
+      } catch (e) {}
+    }
+
+    function saveOrder() {
+      try {
+        const meta = state.tracks.map(t => ({ id: t.id, name: t.name }));
+        localStorage.setItem(ORDER_KEY, JSON.stringify(meta));
+      } catch (e) {}
+    }
+
+    async function loadSavedTracks() {
+      try {
+        const raw = localStorage.getItem(ORDER_KEY);
+        if (!raw) return;
+        const meta = JSON.parse(raw);
+        if (!Array.isArray(meta) || !meta.length) return;
+        const valid = [];
+        for (const item of meta) {
+          const buf = await dbGetTrack(item.id).catch(() => null);
+          if (buf) valid.push({ id: item.id, name: item.name });
+        }
+        state.tracks = valid;
+        saveOrder();
+        renderList();
+      } catch (e) {}
+    }
+
+    function renderList() {
+      const n = state.tracks.length;
+      countPill.textContent = n === 1 ? '1 música' : `${n} músicas`;
+      listTitle.textContent = `Lista do Mix (${n})`;
+      clearBtn.style.display = n > 0 ? 'inline-block' : 'none';
+      makeMixBtn.disabled = n < 2;
+      makeMixBtn.textContent = n < 2
+        ? 'Adicione pelo menos 2 músicas'
+        : `✨ Fazer Meu Mix Pronto (${n} músicas)`;
+
+      if (n === 0) {
+        trackListEl.innerHTML = `<div class="empty-list">Nenhuma música na lista ainda. Escolha suas músicas acima!</div>`;
+        return;
+      }
+
+      trackListEl.innerHTML = '';
+      state.tracks.forEach((t, idx) => {
+        const div = document.createElement('div');
+        div.className = 'simple-item';
+        div.innerHTML = `
+          <div class="simple-name">
+            <span class="simple-num">${String(idx + 1).padStart(2, '0')}</span>
+            <span class="simple-text">${t.name}</span>
+          </div>
+          <div class="item-btns">
+            <button class="mini-btn up" title="Subir" ${idx === 0 ? 'disabled' : ''}>▲</button>
+            <button class="mini-btn down" title="Descer" ${idx === n - 1 ? 'disabled' : ''}>▼</button>
+            <button class="mini-btn del" title="Tirar">✕</button>
+          </div>
+        `;
+
+        div.querySelector('.up').addEventListener('click', () => {
+          if (idx === 0) return;
+          const tmp = state.tracks[idx - 1];
+          state.tracks[idx - 1] = state.tracks[idx];
+          state.tracks[idx] = tmp;
+          saveOrder();
+          renderList();
+        });
+
+        div.querySelector('.down').addEventListener('click', () => {
+          if (idx >= n - 1) return;
+          const tmp = state.tracks[idx + 1];
+          state.tracks[idx + 1] = state.tracks[idx];
+          state.tracks[idx] = tmp;
+          saveOrder();
+          renderList();
+        });
+
+        div.querySelector('.del').addEventListener('click', () => {
+          const [rem] = state.tracks.splice(idx, 1);
+          if (rem) dbDeleteTrack(rem.id);
+          saveOrder();
+          renderList();
+        });
+
+        trackListEl.appendChild(div);
+      });
+    }
+
+    async function processInputFiles(inputEl) {
+      if (state.isReading || !inputEl.files || !inputEl.files.length) return;
+      state.isReading = true;
+      hideError();
+
+      try {
+        const picked = Array.from(inputEl.files);
+        let added = 0;
+
+        for (let i = 0; i < picked.length; i++) {
+          const f = picked[i];
+          if (!isAudioFile(f)) continue;
+
+          const cleanName = f.name.replace(/\.[^/.]+$/, '');
+          showInfo(`Adicionando na lista (${i + 1}/${picked.length}): ${cleanName}...`);
+
+          const arr = await f.arrayBuffer();
+          const id = makeId();
+
+          try {
+            await dbPutTrack(id, arr);
+            state.tracks.push({ id, name: cleanName });
+          } catch (dbErr) {
+            state.tracks.push({ id, name: cleanName, memBuffer: arr });
+          }
+
+          added++;
+          saveOrder();
+          renderList();
+        }
+
+        if (added === 0 && picked.length > 0) {
+          showError('Selecione apenas arquivos de música (MP3, WAV, M4A, etc.).');
+        }
+      } catch (err) {
+        console.error(err);
+        showError('Não foi possível ler uma das músicas selecionadas.');
+      } finally {
+        showInfo('');
+        inputEl.value = '';
+        state.isReading = false;
+      }
+    }
+
+    function checkAllInputs() {
+      if (fileInput.files && fileInput.files.length > 0) {
+        proces
