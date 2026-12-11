@@ -47,7 +47,7 @@ jobs:
           EOF
           cat << 'EOF' > capacitor.config.json
           {
-            "appId": "com.fmmix.novo.app",
+            "appId": "com.fmmix.pro.app",
             "appName": "FM Mix",
             "webDir": "www",
             "server": { "androidScheme": "https" }
@@ -55,6 +55,7 @@ jobs:
           EOF
           npm install
           npx cap add android
+          sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />\n    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />|g' android/app/src/main/AndroidManifest.xml
           npx cap sync android
 
       - name: Compilar e Assinar APK
@@ -70,4 +71,5 @@ jobs:
         with:
           name: FM-Mix-APK
           path: FM-Mix.apk
+          
           
