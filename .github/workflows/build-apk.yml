@@ -27,8 +27,9 @@ jobs:
         run: |
           mkdir -p www assets
           cp index.html www/index.html
-          cat << 'EOF' > assets/icon.svg
-          <svg xmlns="http://w3.org" viewBox="0 0 1024 1024" width="1024" height="1024">
+          NS="http://www.w3.org""/2000/svg"
+          cat << EOF > assets/icon.svg
+          <svg xmlns="$NS" viewBox="0 0 1024 1024" width="1024" height="1024">
             <rect width="1024" height="1024" fill="#F97316"/>
             <text x="50%" y="53%" dominant-baseline="middle" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-weight="800" font-size="310" letter-spacing="-8">FMix</text>
           </svg>
