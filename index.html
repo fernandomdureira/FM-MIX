@@ -78,13 +78,13 @@ audio{width:100%;display:block;border-radius:8px}
 <header>
   <div class="brand">
     <div class="logo-badge">FMix</div>
-    <div><h1>FMix Music</h1><p>Faça o Seu Mix • Transições DJ Pro</p></div>
+    <div><h1>FMix Music</h1><p>Faça o Seu Mix • Transições Suaves</p></div>
   </div>
   <div class="count-pill" id="topCount">0 músicas</div>
 </header>
 <div class="card" id="setupCard">
   <div class="step-title"><span>1. Adicione suas músicas na lista</span></div>
-  <p class="helper-txt">Escolha suas músicas abaixo. Cada faixa toca até ~2m45s e já puxa a próxima cravada na batida, com troca de grave e eco suave de rádio!</p>
+  <p class="helper-txt">Escolha suas músicas abaixo. Cada faixa toca até ~2m45s e já puxa a próxima tocando com transição suave e natural!</p>
   <input type="file" id="multiInput" class="native-file-input" accept="audio/*" multiple/>
   <div class="list-header">
     <span id="listTitle">LISTA DO MIX (0)</span>
@@ -192,22 +192,6 @@ function sanitizeFileName(name){
 }
 function fmtDur(sec){return `${String(Math.floor(sec/60)).padStart(2,'0')}:${String(Math.floor(sec%60)).padStart(2,'0')}`}
 
-function snapCueToBeat(ch,sr,cueSec){
-  const step=Math.floor(sr*.015),scanA=Math.max(0,Math.floor((cueSec-.55)*sr)),scanB=Math.min(ch.length-step-1,Math.floor((cueSec+.85)*sr));
-  let prevE=0,bestJump=0,bestPos=Math.floor(cueSec*sr);
-  for(let p=scanA;p<scanB;p+=step){
-    let e=0;for(let k=0;k<step;k+=4)e+=Math.abs(ch[p+k]);
-    const diff=e-prevE;
-    if(p>scanA&&diff>bestJump){bestJump=diff;bestPos=p}
-    prevE=e;
-  }
-  let snap=Math.max(0,bestPos-Math.floor(sr*.012));
-  for(let z=0;z<400&&snap+z+1<ch.length;z++){
-    if((ch[snap+z]<=0&&ch[snap+z+1]>=0)||(ch[snap+z]>=0&&ch[snap+z+1]<=0)){snap+=z;break}
-  }
-  return snap/sr;
-}
-
 function analyzeTrackClip(buf,idx,targetSr){
   const sr=buf.sampleRate,td=buf.duration,ch=buf.getChannelData(0);
   let bSq=0,bCnt=0;
@@ -218,7 +202,7 @@ function analyzeTrackClip(buf,idx,targetSr){
   for(let i=0;i<ch.length;i+=256){if(Math.abs(ch[i])>.035){cueIn=Math.max(0,(i/sr)-.05);break}}
 
   if(idx>0&&td>60){
-    const minJ=td>150?25:(td>95?17:10),maxJ=Math.min(td*.40,minJ+28),win=Math.floor(sr*1.0);
+    const minJ=td>150?24:(td>95?16:9),maxJ=Math.min(td*.38,minJ+26),win=Math.floor(sr*1.0);
     let bestT=minJ,bestR=0,found=false;
     for(let t=minJ;t<=maxJ;t+=1.0){
       const s0=Math.floor(t*sr),s1=Math.min(ch.length-1,s0+win);
@@ -228,7 +212,6 @@ function analyzeTrackClip(buf,idx,targetSr){
       if(wr>=bodyRms*.85){cueIn=t;found=true;break}
     }
     if(!found)cueIn=bestT;
-    cueIn=snapCueToBeat(ch,sr,cueIn);
   }
 
   let endS=ch.length-1;
@@ -242,7 +225,7 @@ function analyzeTrackClip(buf,idx,targetSr){
   let rSq=0,rC=0;
   for(let s=startFrame;s<startFrame+frameCount&&s<ch.length;s+=512){rSq+=ch[s]*ch[s];rC++}
   const rms=Math.sqrt(rSq/Math.max(1,rC));
-  const gain=Math.min(1.9,Math.max(.88,.26/Math.max(.03,rms)));
+  const gain=Math.min(1.85,Math.max(.88,.26/Math.max(.03,rms)));
   const outFrames=Math.floor((frameCount/sr)*targetSr);
 
   return{buf,startFrame,frameCount,sr,gain,outFrames};
@@ -257,12 +240,12 @@ btnMake.addEventListener('click',async()=>{
   try{
     const sampleRate=44100,audioCtx=new(window.AudioContext||window.webkitAudioContext)({sampleRate}),clips=[];
     for(let i=0;i<tracks.length;i++){
-      progressSub.textContent=`Analisando batida (${i+1} de ${tracks.length}): ${tracks[i].name}`;
+      progressSub.textContent=`Analisando faixa ${i+1} de ${tracks.length}: ${tracks[i].name}`;
       barFill.style.width=`${8+Math.round((i/tracks.length)*48)}%`;
       const buf=await audioCtx.decodeAudioData(await tracks[i].file.arrayBuffer());
       clips.push(analyzeTrackClip(buf,i,sampleRate));
     }
-    progressSub.textContent='Mixando com encaixe na batida e eco de rádio...';barFill.style.width='62%';
+    progressSub.textContent='Aplicando transições suaves e naturais...';barFill.style.width='62%';
     await new Promise(r=>setTimeout(r,40));
 
     const fadeFrames=Math.floor(7.5*sampleRate),pairFade=[];
@@ -274,7 +257,6 @@ btnMake.addEventListener('click',async()=>{
     for(let i=0;i<clips.length;i++){totalFrames+=clips[i].outFrames-(i>0?pairFade[i-1]:0)}
 
     const outL=new Float32Array(totalFrames),outR=new Float32Array(totalFrames);
-    const alpha=2*Math.PI*190/sampleRate,dLen=Math.floor(.36*sampleRate);
     let writePos=0;
 
     for(let i=0;i<clips.length;i++){
@@ -282,49 +264,15 @@ btnMake.addEventListener('click',async()=>{
       const outFade=i<clips.length-1?pairFade[i]:Math.min(Math.floor(3*sampleRate),Math.floor(cf*.2));
       const ip=i===0?0:Math.max(0,writePos-inFade);
       const sL=c.buf.getChannelData(0),sR=c.buf.numberOfChannels>1?c.buf.getChannelData(1):sL,ratio=c.sr/sampleRate;
-      const dL=new Float32Array(dLen),dR=new Float32Array(dLen);
-      let lpL=0,lpR=0,dp=0;
 
       for(let f=0;f<cf;f++){
         const oi=ip+f;if(oi>=totalFrames)break;
         const si=c.startFrame+Math.min(c.frameCount-1,Math.floor(f*ratio));
-        let vL=(sL[si]||0)*c.gain,vR=(sR[si]||0)*c.gain;
-        lpL+=alpha*(vL-lpL);lpR+=alpha*(vR-lpR);
-        const hpL=vL-lpL,hpR=vR-lpR;
-
-        let env=1,bassKeep=1;
-        if(i>0&&f<inFade){
-          const t=f/inFade;
-          env*=Math.sin(Math.min(1,t/.58)*Math.PI*.5);
-          bassKeep=Math.max(0,Math.min(1,(t-.22)/.40));
-        }
-        if(f>cf-outFade){
-          const t=1-((cf-f)/outFade);
-          env*=Math.cos(Math.min(1,t/.92)*Math.PI*.5);
-          if(i<clips.length-1)bassKeep*=Math.max(0,1-Math.min(1,t/.52));
-        }
-        if(bassKeep<1){vL=vL*bassKeep+hpL*(1-bassKeep);vR=vR*bassKeep+hpR*(1-bassKeep)}
-
-        if(i<clips.length-1&&f>cf-outFade){
-          const et=(f-(cf-outFade))/outFade;
-          const send=et<.7?(et/.7)*.22:.22*(1-(et-.7)/.3);
-          const wetL=dL[dp],wetR=dR[dp];
-          dL[dp]=hpL*send+wetL*.35;dR[dp]=hpR*send+wetR*.35;
-          dp=(dp+1)%dLen;
-          outL[oi]+=vL*env+wetL*.6;outR[oi]+=vR*env+wetR*.6;
-        }else{
-          outL[oi]+=vL*env;outR[oi]+=vR*env;
-        }
-      }
-
-      if(i<clips.length-1){
-        const tail=Math.floor(1.4*sampleRate);
-        for(let e=0;e<tail;e++){
-          const oi=ip+cf+e;if(oi>=totalFrames)break;
-          const ft=1-(e/tail),wetL=dL[dp],wetR=dR[dp];
-          dL[dp]=wetL*.34;dR[dp]=wetR*.34;dp=(dp+1)%dLen;
-          outL[oi]+=wetL*.6*ft;outR[oi]+=wetR*.6*ft;
-        }
+        let env=1;
+        if(i>0&&f<inFade)env*=Math.sin((f/inFade)*Math.PI*.5);
+        if(f>cf-outFade)env*=Math.cos((1-((cf-f)/outFade))*Math.PI*.5);
+        outL[oi]+=(sL[si]||0)*c.gain*env;
+        outR[oi]+=(sR[si]||0)*c.gain*env;
       }
 
       c.buf=null;writePos=ip+cf;
