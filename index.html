@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0b0f19" />
-  <title>FM Mix — Mix Automático</title>
+  <title>FMix — Mix Automático Pro</title>
   <style>
     :root {
       --bg: #0b0f19;
@@ -17,6 +17,7 @@
       --accent-2: #fb923c;
       --green: #22c55e;
       --red: #ef4444;
+      --blue: #38bdf8;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -53,7 +54,8 @@
       display: grid;
       place-items: center;
       font-weight: 900;
-      font-size: 19px;
+      font-size: 16px;
+      letter-spacing: -0.5px;
       color: #fff;
       box-shadow: 0 6px 20px rgba(249, 115, 22, 0.38);
       flex-shrink: 0;
@@ -100,7 +102,7 @@
 
     .native-file-input {
       width: 100%;
-      padding: 14px;
+      padding: 16px 14px;
       background: var(--panel-2);
       border: 2px dashed var(--accent);
       border-radius: 14px;
@@ -120,36 +122,6 @@
       font-size: 14px;
       margin-right: 10px;
       cursor: pointer;
-    }
-
-    .single-wrap {
-      margin-top: 10px;
-      font-size: 12px;
-      color: var(--muted);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .single-input {
-      width: 100%;
-      padding: 8px 10px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    .single-input::file-selector-button {
-      background: var(--panel);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 12px;
-      margin-right: 8px;
     }
 
     .list-header {
@@ -324,59 +296,267 @@
 
     #resultBox {
       display: none;
-      border: 1px solid rgba(34, 197, 94, 0.5);
-      background: linear-gradient(180deg, rgba(34, 197, 94, 0.1), var(--panel));
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      background: linear-gradient(180deg, rgba(34, 197, 94, 0.08), var(--panel) 35%);
+    }
+
+    .result-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
     }
 
     .result-badge {
-      display: inline-block;
-      background: rgba(34, 197, 94, 0.2);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(34, 197, 94, 0.18);
+      border: 1px solid rgba(34, 197, 94, 0.35);
       color: #86efac;
       padding: 6px 12px;
       border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      margin-bottom: 10px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
     }
 
-    .result-title { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+    .result-title { font-size: 21px; font-weight: 800; margin-bottom: 4px; }
     .result-meta { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+
+    .quality-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .q-tag {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+
+    .q-tag span { color: var(--green); }
+
+    .mix-tracks-summary {
+      background: rgba(11, 15, 25, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .summary-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-2);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .summary-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .song-chip {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .file-name-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .file-name-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .file-name-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-auto-name {
+      background: rgba(249, 115, 22, 0.14);
+      border: 1px solid rgba(249, 115, 22, 0.35);
+      color: var(--accent-2);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .file-name-input-wrap {
+      display: flex;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0 12px;
+    }
+
+    .file-name-input-wrap:focus-within { border-color: var(--accent); }
+
+    #mixFileNameInput {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 11px 0;
+      outline: none;
+      min-width: 0;
+    }
+
+    .ext-badge {
+      color: var(--accent-2);
+      font-size: 12px;
+      font-weight: 800;
+      padding-left: 8px;
+      user-select: none;
+    }
+
+    .player-wrap {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      margin-bottom: 14px;
+    }
 
     audio {
       width: 100%;
-      margin-bottom: 14px;
-      border-radius: 10px;
+      display: block;
+      border-radius: 8px;
+    }
+
+    .save-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
     .btn-download {
       width: 100%;
-      background: linear-gradient(135deg, #22c55e, #16a34a);
+      background: linear-gradient(135deg, #22c55e, #15803d);
       color: #fff;
-      text-decoration: none;
+      border: none;
       padding: 16px;
       border-radius: 14px;
       font-size: 16px;
       font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 22px rgba(34, 197, 94, 0.32);
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      box-shadow: 0 6px 20px rgba(34, 197, 94, 0.3);
-      margin-bottom: 10px;
-      border: none;
-      cursor: pointer;
+      transition: transform 0.12s;
     }
 
-    .btn-new {
+    .btn-download:active { transform: scale(0.99); }
+    .btn-download:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .btn-share {
       width: 100%;
       background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 13px;
-      border-radius: 12px;
+      padding: 14px;
+      border-radius: 14px;
       font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-share:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .btn-reset {
+      width: 100%;
+      background: transparent;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
+      margin-top: 2px;
+    }
+
+    #saveProgressWrap {
+      display: none;
+      margin-top: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .save-prog-text {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--blue);
+      margin-bottom: 8px;
+    }
+
+    #saveFeedback {
+      display: none;
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #dcfce7;
+      text-align: left;
+    }
+
+    .fb-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #86efac;
+      margin-bottom: 4px;
+    }
+
+    .fb-path {
+      font-size: 12px;
+      color: #cbd5e1;
+      word-break: break-word;
+      line-height: 1.4;
     }
   </style>
 </head>
@@ -384,142 +564,526 @@
   <div class="container">
     <header>
       <div class="brand">
-        <div class="logo-badge">FM</div>
+        <div class="logo-badge">FMix</div>
         <div>
           <h1>FM Mix</h1>
-          <p>Faça o Seu Mix • Transições Pro & Mais Duração</p>
+          <p>Faça o Seu Mix • Transições Pro & Master</p>
         </div>
       </div>
-      <div class="count-pill" id="countPill">0 músicas</div>
+      <div class="count-pill" id="topCount">0 músicas</div>
     </header>
 
-    <div class="card" id="setupBox">
+    <div class="card" id="setupCard">
       <div class="step-title">
         <span>1. Adicione suas músicas na lista</span>
       </div>
-      <p class="helper-txt">Escolha suas músicas abaixo. As transições entram já com a música tocando mais avançada, de forma suave e profissional, e com maior duração.</p>
+      <p class="helper-txt">
+        Escolha suas músicas abaixo. As transições entram já com a música tocando mais avançada, de forma suave e profissional, e com maior duração.
+      </p>
 
-      <input type="file" id="fileInput" multiple class="native-file-input" />
-
-      <div class="single-wrap">
-        <span>Ou adicione 1 música por vez:</span>
-        <input type="file" id="singleFileInput" class="single-input" />
-      </div>
-
-      <div id="statusInfo"></div>
-      <div id="msgBox"></div>
+      <input type="file" id="multiInput" class="native-file-input" accept="audio/*" multiple />
 
       <div class="list-header">
-        <span id="listTitle">Lista do Mix (0)</span>
-        <button class="btn-clear" id="clearBtn" style="display:none;">Limpar lista</button>
+        <span id="listTitle">LISTA DO MIX (0)</span>
+        <button type="button" class="btn-clear" id="btnClear">Limpar lista</button>
       </div>
 
       <div class="simple-list" id="trackList">
         <div class="empty-list">Nenhuma música na lista ainda. Escolha suas músicas acima!</div>
       </div>
 
-      <button class="btn-make" id="makeMixBtn" disabled>
+      <div id="statusInfo"></div>
+      <div id="msgBox"></div>
+
+      <button type="button" class="btn-make" id="btnMake" disabled>
         Adicione pelo menos 2 músicas
       </button>
     </div>
 
     <div class="card" id="progressBox">
-      <div class="progress-title">🎧 Criando seu FM Mix...</div>
-      <div class="progress-sub" id="progressText">Preparando músicas...</div>
-      <div class="bar-bg"><div class="bar-fill" id="barFill"></div></div>
+      <div class="progress-title">🎧 Criando seu FMix...</div>
+      <div class="progress-sub" id="progressSub">Preparando músicas...</div>
+      <div class="bar-bg">
+        <div class="bar-fill" id="barFill"></div>
+      </div>
     </div>
 
     <div class="card" id="resultBox">
-      <div class="result-badge">✅ MIX PRONTO!</div>
-      <div class="result-title">Seu FM Mix está pronto para ouvir</div>
+      <div class="result-top-row">
+        <div class="result-badge">● MASTERIZADO • 44.1kHz STEREO</div>
+      </div>
+      <div class="result-title">Seu FMix está pronto para ouvir</div>
       <div class="result-meta" id="resultMeta">0 músicas • Duração: 00:00</div>
 
-      <audio id="resultAudio" controls></audio>
+      <div class="quality-tags">
+        <div class="q-tag">Áudio: <span>WAV Pro Sem Perdas</span></div>
+        <div class="q-tag">Volume: <span>Normalizado (-0.5dB)</span></div>
+        <div class="q-tag" id="fileSizeTag">Tamanho: <span>0 MB</span></div>
+      </div>
 
-      <a class="btn-download" id="downloadBtn" href="#" download="FM-Mix-Pronto.wav">
-        ⬇️ Salvar / Partilhar Mix (.WAV)
-      </a>
+      <div class="mix-tracks-summary">
+        <div class="summary-label">Músicas compostas neste mix:</div>
+        <div class="summary-chips" id="summaryChips"></div>
+      </div>
 
-      <button class="btn-new" id="newMixBtn">🔄 Fazer Outro Mix</button>
+      <div class="file-name-box">
+        <div class="file-name-head">
+          <label class="file-name-label" for="mixFileNameInput">Nome do arquivo para salvar:</label>
+          <button type="button" class="btn-auto-name" id="btnAutoName">✨ Restaurar Títulos</button>
+        </div>
+        <div class="file-name-input-wrap">
+          <input type="text" id="mixFileNameInput" placeholder="FMix - Títulos do Mix" />
+          <span class="ext-badge">.wav</span>
+        </div>
+      </div>
+
+      <div class="player-wrap">
+        <audio id="audioPlayer" controls></audio>
+      </div>
+
+      <div class="save-actions">
+        <button type="button" class="btn-download" id="btnSave">
+          💾 Salvar Direto em Downloads
+        </button>
+        <button type="button" class="btn-share" id="btnShare">
+          📤 Partilhar Mix (WhatsApp / Bluetooth)
+        </button>
+        <button type="button" class="btn-reset" id="btnReset">
+          🔄 Fazer Outro Mix
+        </button>
+      </div>
+
+      <div id="saveProgressWrap">
+        <div class="save-prog-text">
+          <span id="saveProgLabel">Preparando arquivo...</span>
+          <span id="saveProgPct">0%</span>
+        </div>
+        <div class="bar-bg">
+          <div class="bar-fill" id="saveBarFill"></div>
+        </div>
+      </div>
+
+      <div id="saveFeedback"></div>
     </div>
   </div>
 
   <script>
-    const DB_NAME = 'FMMixStoreV1';
-    const STORE_NAME = 'tracks';
-    const ORDER_KEY = 'fmmix_order_v1';
+    let tracks = [];
+    let finalWavBlob = null;
+    let finalAudioUrl = null;
+    let cachedUri = null;
+    let cachedKey = '';
 
-    const state = {
-      tracks: [],
-      resultUrl: null,
-      nativeUri: null,
-      isReading: false
-    };
-
-    const fileInput = document.getElementById('fileInput');
-    const singleFileInput = document.getElementById('singleFileInput');
-    const clearBtn = document.getElementById('clearBtn');
-    const trackListEl = document.getElementById('trackList');
+    const multiInput = document.getElementById('multiInput');
+    const trackList = document.getElementById('trackList');
+    const topCount = document.getElementById('topCount');
     const listTitle = document.getElementById('listTitle');
-    const countPill = document.getElementById('countPill');
-    const makeMixBtn = document.getElementById('makeMixBtn');
+    const btnClear = document.getElementById('btnClear');
+    const btnMake = document.getElementById('btnMake');
     const statusInfo = document.getElementById('statusInfo');
     const msgBox = document.getElementById('msgBox');
 
-    const setupBox = document.getElementById('setupBox');
+    const setupCard = document.getElementById('setupCard');
     const progressBox = document.getElementById('progressBox');
-    const progressText = document.getElementById('progressText');
+    const progressSub = document.getElementById('progressSub');
     const barFill = document.getElementById('barFill');
 
     const resultBox = document.getElementById('resultBox');
     const resultMeta = document.getElementById('resultMeta');
-    const resultAudio = document.getElementById('resultAudio');
-    const downloadBtn = document.getElementById('downloadBtn');
-    const newMixBtn = document.getElementById('newMixBtn');
+    const fileSizeTag = document.getElementById('fileSizeTag');
+    const summaryChips = document.getElementById('summaryChips');
+    const audioPlayer = document.getElementById('audioPlayer');
+    const mixFileNameInput = document.getElementById('mixFileNameInput');
+    const btnAutoName = document.getElementById('btnAutoName');
+    const btnSave = document.getElementById('btnSave');
+    const btnShare = document.getElementById('btnShare');
+    const btnReset = document.getElementById('btnReset');
+    const saveProgressWrap = document.getElementById('saveProgressWrap');
+    const saveProgLabel = document.getElementById('saveProgLabel');
+    const saveProgPct = document.getElementById('saveProgPct');
+    const saveBarFill = document.getElementById('saveBarFill');
+    const saveFeedback = document.getElementById('saveFeedback');
 
-    let audioCtx = null;
-
-    function isNativeCapacitor() {
-      return !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+    function showError(text) {
+      msgBox.textContent = text;
+      msgBox.style.display = text ? 'block' : 'none';
     }
 
-    function getAudioCtx() {
-      if (!audioCtx) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new AC();
+    function showStatus(text) {
+      statusInfo.textContent = text;
+      statusInfo.style.display = text ? 'block' : 'none';
+    }
+
+    function addFiles(fileList) {
+      showError('');
+      if (!fileList || fileList.length === 0) return;
+      for (const file of fileList) {
+        tracks.push({
+          id: Math.random().toString(36).slice(2),
+          file: file,
+          name: file.name
+        });
       }
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      return audioCtx;
+      renderList();
     }
 
-    function showError(msg) {
-      msgBox.textContent = msg;
-      msgBox.style.display = 'block';
+    multiInput.addEventListener('change', (e) => {
+      addFiles(e.target.files);
+      multiInput.value = '';
+    });
+
+    btnClear.addEventListener('click', () => {
+      tracks = [];
+      renderList();
+      showError('');
+      showStatus('');
+    });
+
+    function moveTrack(index, dir) {
+      const target = index + dir;
+      if (target < 0 || target >= tracks.length) return;
+      const temp = tracks[index];
+      tracks[index] = tracks[target];
+      tracks[target] = temp;
+      renderList();
     }
 
-    function hideError() {
-      msgBox.style.display = 'none';
+    function removeTrack(index) {
+      tracks.splice(index, 1);
+      renderList();
     }
 
-    function showInfo(msg) {
-      statusInfo.textContent = msg;
-      statusInfo.style.display = msg ? 'block' : 'none';
+    function renderList() {
+      const count = tracks.length;
+      topCount.textContent = `${count} ${count === 1 ? 'música' : 'músicas'}`;
+      listTitle.textContent = `LISTA DO MIX (${count})`;
+
+      if (count === 0) {
+        trackList.innerHTML = '<div class="empty-list">Nenhuma música na lista ainda. Escolha suas músicas acima!</div>';
+      } else {
+        trackList.innerHTML = tracks.map((t, i) => `
+          <div class="simple-item">
+            <div class="simple-name">
+              <span class="simple-num">${String(i + 1).padStart(2, '0')}</span>
+              <span class="simple-text">${escapeHtml(t.name)}</span>
+            </div>
+            <div class="item-btns">
+              <button class="mini-btn" type="button" onclick="moveTrack(${i}, -1)" title="Subir">▲</button>
+              <button class="mini-btn" type="button" onclick="moveTrack(${i}, 1)" title="Descer">▼</button>
+              <button class="mini-btn del" type="button" onclick="removeTrack(${i})" title="Remover">✕</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      if (count < 2) {
+        btnMake.disabled = true;
+        btnMake.textContent = 'Adicione pelo menos 2 músicas';
+      } else {
+        btnMake.disabled = false;
+        btnMake.textContent = `🔥 Criar FMix Profissional (${count} músicas)`;
+      }
     }
 
-    function fmtTime(sec) {
-      sec = Math.max(0, Math.floor(sec || 0));
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function extractCleanSongTitle(rawName) {
+      let s = (rawName || '').replace(/\.[^/.]+$/, '');
+      s = s.replace(/^\d+[\s._-]+/, '');
+      s = s.replace(/[\(\[].*?[\)\]]/g, '');
+      s = s.replace(/\b(official\s*video|official\s*audio|clipe\s*oficial|audio\s*oficial|lyric\s*video|visualizer|lyrics|letra|hd|hq|128k|160k|192k|256k|320k|kbps|mp3|y2mate|snaptik)\b/gi, '');
+      s = s.replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim();
+
+      if (s.includes(' - ')) {
+        const parts = s.split(' - ').map(p => p.trim()).filter(Boolean);
+        if (parts.length >= 2) {
+          s = parts.slice(1).join(' ');
+        }
+      }
+
+      s = s.replace(/\s+(ft\.?|feat\.?|prod\.?)\s+.*/i, '').trim();
+      s = s.replace(/^[-–—\s]+|[-–—\s]+$/g, '').trim();
+
+      if (s.length > 20) {
+        const cut = s.slice(0, 20);
+        const lastSpace = cut.lastIndexOf(' ');
+        s = (lastSpace > 8 ? cut.slice(0, lastSpace) : cut).trim();
+      }
+      return s;
+    }
+
+    function generateSmartMixName(list) {
+      const titles = [];
+      const seen = new Set();
+
+      for (const t of list) {
+        const title = extractCleanSongTitle(t.name);
+        if (!title) continue;
+        const key = title.toLowerCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          titles.push(title);
+        }
+      }
+
+      if (titles.length === 0) return 'FMix - Seleção Especial';
+      if (titles.length === 1) return `FMix - ${titles[0]}`;
+      if (titles.length === 2) return `FMix - ${titles[0]} & ${titles[1]}`;
+      if (titles.length === 3) return `FMix - ${titles[0]}, ${titles[1]} & ${titles[2]}`;
+
+      const extras = list.length - 3;
+      return `FMix - ${titles[0]}, ${titles[1]}, ${titles[2]} (+${extras})`;
+    }
+
+    function sanitizeFileName(name) {
+      let clean = (name || 'FMix - Seleção Especial').trim();
+      clean = clean.replace(/\.wav$/i, '');
+      clean = clean.replace(/[\\/:*?"<>|]/g, '-');
+      clean = clean.replace(/\s+/g, ' ').trim();
+      if (clean.length > 85) clean = clean.slice(0, 85).trim();
+      return clean || 'FMix - Seleção Especial';
+    }
+
+    function formatDuration(sec) {
       const m = Math.floor(sec / 60);
-      const s = sec % 60;
+      const s = Math.floor(sec % 60);
       return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
     }
 
-    function makeId() {
-      return Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+    btnAutoName.addEventListener('click', () => {
+      mixFileNameInput.value = generateSmartMixName(tracks);
+    });
+
+    btnMake.addEventListener('click', async () => {
+      if (tracks.length < 2) return;
+      showError('');
+      saveFeedback.style.display = 'none';
+      saveProgressWrap.style.display = 'none';
+      cachedUri = null;
+      cachedKey = '';
+
+      setupCard.style.display = 'none';
+      resultBox.style.display = 'none';
+      progressBox.style.display = 'block';
+      barFill.style.width = '5%';
+
+      try {
+        const sampleRate = 44100;
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate });
+        const decodedBuffers = [];
+
+        for (let i = 0; i < tracks.length; i++) {
+          progressSub.textContent = `Analisando faixa ${i + 1} de ${tracks.length}: ${tracks[i].name}`;
+          barFill.style.width = `${10 + Math.round((i / tracks.length) * 45)}%`;
+
+          const arrayBuf = await tracks[i].file.arrayBuffer();
+          const audioBuf = await audioCtx.decodeAudioData(arrayBuf);
+          decodedBuffers.push(audioBuf);
+        }
+
+        progressSub.textContent = 'Aplicando transições suaves e nivelamento Pro...';
+        barFill.style.width = '65%';
+        await new Promise(r => setTimeout(r, 60));
+
+        const crossfadeSec = 8.0;
+        const trimStartSec = 6.0;
+
+        const processedClips = decodedBuffers.map((buf, idx) => {
+          const sr = buf.sampleRate;
+          const totalDur = buf.duration;
+          const startOffset = (idx === 0 || totalDur < 35) ? 0 : Math.min(trimStartSec, totalDur * 0.12);
+          const usableDur = Math.max(10, totalDur - startOffset);
+          const frameCount = Math.floor(usableDur * sr);
+          const startFrame = Math.floor(startOffset * sr);
+
+          let peak = 0;
+          for (let ch = 0; ch < buf.numberOfChannels; ch++) {
+            const data = buf.getChannelData(ch);
+            for (let s = startFrame; s < startFrame + frameCount && s < data.length; s += 4) {
+              const abs = Math.abs(data[s]);
+              if (abs > peak) peak = abs;
+            }
+          }
+          const normGain = peak > 0.01 ? Math.min(1.6, 0.92 / peak) : 1.0;
+
+          return { buf, startFrame, frameCount, sr, normGain };
+        });
+
+        let totalFrames = 0;
+        const fadeFrames = Math.floor(crossfadeSec * sampleRate);
+
+        for (let i = 0; i < processedClips.length; i++) {
+          const clipFrames = Math.floor((processedClips[i].frameCount / processedClips[i].sr) * sampleRate);
+          if (i === 0) {
+            totalFrames += clipFrames;
+          } else {
+            const actualFade = Math.min(fadeFrames, Math.floor(clipFrames * 0.35));
+            totalFrames += (clipFrames - actualFade);
+          }
+        }
+
+        const outL = new Float32Array(totalFrames);
+        const outR = new Float32Array(totalFrames);
+
+        let writePos = 0;
+        for (let i = 0; i < processedClips.length; i++) {
+          const clip = processedClips[i];
+          const clipFrames = Math.floor((clip.frameCount / clip.sr) * sampleRate);
+          const actualFade = i === 0 ? 0 : Math.min(fadeFrames, Math.floor(clipFrames * 0.35));
+          const insertPos = i === 0 ? 0 : Math.max(0, writePos - actualFade);
+
+          const srcL = clip.buf.getChannelData(0);
+          const srcR = clip.buf.numberOfChannels > 1 ? clip.buf.getChannelData(1) : srcL;
+          const ratio = clip.sr / sampleRate;
+
+          for (let f = 0; f < clipFrames; f++) {
+            const outIdx = insertPos + f;
+            if (outIdx >= totalFrames) break;
+
+            const srcIdx = clip.startFrame + Math.min(clip.frameCount - 1, Math.floor(f * ratio));
+            let sL = (srcL[srcIdx] || 0) * clip.normGain;
+            let sR = (srcR[srcIdx] || 0) * clip.normGain;
+
+            let env = 1.0;
+            if (i > 0 && f < actualFade) {
+              const t = f / actualFade;
+              env *= Math.sin(t * Math.PI * 0.5);
+            }
+            if (i < processedClips.length - 1 && f > clipFrames - fadeFrames) {
+              const rem = clipFrames - f;
+              const t = Math.max(0, rem / fadeFrames);
+              env *= Math.sin(t * Math.PI * 0.5);
+            }
+
+            outL[outIdx] += sL * env;
+            outR[outIdx] += sR * env;
+          }
+
+          writePos = insertPos + clipFrames;
+          barFill.style.width = `${65 + Math.round(((i + 1) / processedClips.length) * 20)}%`;
+          await new Promise(r => setTimeout(r, 20));
+        }
+
+        progressSub.textContent = 'Masterizando áudio final em alta definição...';
+        barFill.style.width = '90%';
+        await new Promise(r => setTimeout(r, 40));
+
+        let globalPeak = 0;
+        for (let i = 0; i < totalFrames; i += 2) {
+          const p = Math.max(Math.abs(outL[i]), Math.abs(outR[i]));
+          if (p > globalPeak) globalPeak = p;
+        }
+        const masterScale = globalPeak > 0.94 ? (0.94 / globalPeak) : 1.0;
+        if (masterScale < 1.0) {
+          for (let i = 0; i < totalFrames; i++) {
+            outL[i] *= masterScale;
+            outR[i] *= masterScale;
+          }
+        }
+
+        const autoTitle = generateSmartMixName(tracks);
+        const allTitles = tracks.map(t => extractCleanSongTitle(t.name) || t.name).join(' • ');
+
+        finalWavBlob = encodeWavStereo(outL, outR, sampleRate, autoTitle, allTitles);
+        if (finalAudioUrl) URL.revokeObjectURL(finalAudioUrl);
+        finalAudioUrl = URL.createObjectURL(finalWavBlob);
+
+        const totalSec = totalFrames / sampleRate;
+        const sizeMb = (finalWavBlob.size / (1024 * 1024)).toFixed(1);
+
+        mixFileNameInput.value = autoTitle;
+        summaryChips.innerHTML = tracks.map((t, idx) => {
+          const label = extractCleanSongTitle(t.name) || t.name.replace(/\.[^/.]+$/, '');
+          return `<span class="song-chip">${String(idx + 1).padStart(2, '0')}. ${escapeHtml(label)}</span>`;
+        }).join('');
+
+        resultMeta.textContent = `${tracks.length} músicas • Duração: ${formatDuration(totalSec)}`;
+        fileSizeTag.innerHTML = `Tamanho: <span>${sizeMb} MB</span>`;
+        audioPlayer.src = finalAudioUrl;
+
+        barFill.style.width = '100%';
+        await new Promise(r => setTimeout(r, 250));
+
+        progressBox.style.display = 'none';
+        resultBox.style.display = 'block';
+        audioCtx.close();
+
+      } catch (err) {
+        console.error(err);
+        progressBox.style.display = 'none';
+        setupCard.style.display = 'block';
+        showError('Erro ao processar as músicas. Verifique se os arquivos são áudios válidos (MP3, WAV, M4A).');
+      }
+    });
+
+    function buildInfoSubchunk(id, text) {
+      const textBytes = new TextEncoder().encode((text || '') + '\0');
+      const pad = textBytes.length % 2;
+      const buf = new Uint8Array(8 + textBytes.length + pad);
+      for (let i = 0; i < 4; i++) buf[i] = id.charCodeAt(i);
+      const view = new DataView(buf.buffer);
+      view.setUint32(4, textBytes.length, true);
+      buf.set(textBytes, 8);
+      return buf;
     }
 
-    function isAudioFile(file) {
-      if (file.type && file.type.startsWith('audio/')) return true;
-      return /\.(mp3|wav|m4a|aac|ogg|flac|opus|webm|3gp|amr|mp4)$/i.test(file.name || '');
+    function encodeWavStereo(left, right, sampleRate, mixTitle, trackSummary) {
+      const length = left.length;
+      const pcmBytes = length * 4;
+
+      const inam = buildInfoSubchunk('INAM', mixTitle || 'FMix');
+      const iart = buildInfoSubchunk('IART', 'FMix Pro');
+      const icmt = buildInfoSubchunk('ICMT', trackSummary || '');
+      const listPayloadSize = 4 + inam.length + iart.length + icmt.length;
+      const listTotalBytes = 8 + listPayloadSize;
+
+      const totalFileBytes = 44 + pcmBytes + listTotalBytes;
+      const buffer = new ArrayBuffer(totalFileBytes);
+      const view = new DataView(buffer);
+      const u8 = new Uint8Array(buffer);
+
+      function writeString(offset, str) {
+        for (let i = 0; i < str.length; i++) {
+          view.setUint8(offset + i, str.charCodeAt(i));
+        }
+      }
+
+      writeString(0, 'RIFF');
+      view.setUint32(4, totalFileBytes - 8, true);
+      writeString(8, 'WAVE');
+      writeString(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 2, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 4, true);
+      view.setUint16(32, 4, true);
+      view.setUint16(34, 16, true);
+      writeString(36, 'data');
+      view.setUint32(40, pcmBytes, true);
+
+      let offset = 44;
+      for (let i = 0; i < length; i++) {
+        const sL = Math.max(-1, Math.min(1, left[i]));
+        const sR = Math.max(-1, Math.min(1, right[i]));
+        view.setInt16(offset, sL < 0 ? sL * 0x8000 : sL * 0x7FFF, true);
+        view.setInt16(offset + 2, sR < 0 ? sR * 0x8000 : sR * 0x7FFF, true);
+        offset += 4;
+      }
+
+      writeString(offset, 'LIST');
+      view.setUint32(offset + 4, listPayloadSize, true);
+      writeString(offset + 8, 'INFO');
+      let metaOff = offset + 12;
+      u8.set(inam, metaOff); metaOff += inam.length;
+      u8.set(iart, metaOff); metaOff += iart.length;
+      u8.set(icmt, metaOff);
+
+      return new Blob([buffer], { type: 'audio/wav' });
     }
 
     function uint8ToBase64(u8) {
@@ -531,615 +1095,190 @@
       return btoa(bin);
     }
 
-    function openDB() {
-      return new Promise((resolve, reject) => {
-        if (!window.indexedDB) return reject(new Error('No IDB'));
-        const req = indexedDB.open(DB_NAME, 1);
-        req.onupgradeneeded = () => {
-          const db = req.result;
-          if (!db.objectStoreNames.contains(STORE_NAME)) {
-            db.createObjectStore(STORE_NAME, { keyPath: 'id' });
-          }
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
+    function updateSaveProgress(pct, label) {
+      saveProgressWrap.style.display = 'block';
+      saveBarFill.style.width = `${pct}%`;
+      saveProgPct.textContent = `${pct}%`;
+      if (label) saveProgLabel.textContent = label;
     }
 
-    async function dbPutTrack(id, arrayBuffer) {
-      const db = await openDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        tx.objectStore(STORE_NAME).put({ id, buffer: arrayBuffer });
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
-    }
+    async function ensureNativeCachedFile(fullFileName) {
+      const cap = window.Capacitor;
+      const fs = cap?.Plugins?.Filesystem;
+      if (!fs) return null;
 
-    async function dbGetTrack(id) {
-      const db = await openDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readonly');
-        const req = tx.objectStore(STORE_NAME).get(id);
-        req.onsuccess = () => resolve(req.result ? req.result.buffer : null);
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    async function dbDeleteTrack(id) {
-      try {
-        const db = await openDB();
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        tx.objectStore(STORE_NAME).delete(id);
-      } catch (e) {}
-    }
-
-    async function dbClearAll() {
-      try {
-        const db = await openDB();
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        tx.objectStore(STORE_NAME).clear();
-      } catch (e) {}
-    }
-
-    function saveOrder() {
-      try {
-        const meta = state.tracks.map(t => ({ id: t.id, name: t.name }));
-        localStorage.setItem(ORDER_KEY, JSON.stringify(meta));
-      } catch (e) {}
-    }
-
-    async function loadSavedTracks() {
-      try {
-        const raw = localStorage.getItem(ORDER_KEY);
-        if (!raw) return;
-        const meta = JSON.parse(raw);
-        if (!Array.isArray(meta) || !meta.length) return;
-        const valid = [];
-        for (const item of meta) {
-          const buf = await dbGetTrack(item.id).catch(() => null);
-          if (buf) valid.push({ id: item.id, name: item.name });
-        }
-        state.tracks = valid;
-        saveOrder();
-        renderList();
-      } catch (e) {}
-    }
-
-    function renderList() {
-      const n = state.tracks.length;
-      countPill.textContent = n === 1 ? '1 música' : `${n} músicas`;
-      listTitle.textContent = `Lista do Mix (${n})`;
-      clearBtn.style.display = n > 0 ? 'inline-block' : 'none';
-      makeMixBtn.disabled = n < 2;
-      makeMixBtn.textContent = n < 2
-        ? 'Adicione pelo menos 2 músicas'
-        : `✨ Fazer Meu Mix Pronto (${n} músicas)`;
-
-      if (n === 0) {
-        trackListEl.innerHTML = `<div class="empty-list">Nenhuma música na lista ainda. Escolha suas músicas acima!</div>`;
-        return;
+      const key = `${fullFileName}_${finalWavBlob.size}`;
+      if (cachedUri && cachedKey === key) {
+        return cachedUri;
       }
 
-      trackListEl.innerHTML = '';
-      state.tracks.forEach((t, idx) => {
-        const div = document.createElement('div');
-        div.className = 'simple-item';
-        div.innerHTML = `
-          <div class="simple-name">
-            <span class="simple-num">${String(idx + 1).padStart(2, '0')}</span>
-            <span class="simple-text">${t.name}</span>
-          </div>
-          <div class="item-btns">
-            <button class="mini-btn up" title="Subir" ${idx === 0 ? 'disabled' : ''}>▲</button>
-            <button class="mini-btn down" title="Descer" ${idx === n - 1 ? 'disabled' : ''}>▼</button>
-            <button class="mini-btn del" title="Tirar">✕</button>
-          </div>
+      const CHUNK = 1500000;
+      const total = finalWavBlob.size;
+
+      for (let off = 0; off < total; off += CHUNK) {
+        const end = Math.min(total, off + CHUNK);
+        const sliceBuf = await finalWavBlob.slice(off, end).arrayBuffer();
+        const b64 = uint8ToBase64(new Uint8Array(sliceBuf));
+
+        if (off === 0) {
+          await fs.writeFile({ path: fullFileName, data: b64, directory: 'CACHE' });
+        } else {
+          await fs.appendFile({ path: fullFileName, data: b64, directory: 'CACHE' });
+        }
+
+        const pct = Math.min(88, Math.round((end / total) * 88));
+        updateSaveProgress(pct, 'Preparando áudio de alta qualidade...');
+      }
+
+      const res = await fs.getUri({ path: fullFileName, directory: 'CACHE' });
+      cachedUri = res.uri;
+      cachedKey = key;
+      return cachedUri;
+    }
+
+    function triggerBrowserDownload(fullFileName) {
+      const a = document.createElement('a');
+      a.href = finalAudioUrl;
+      a.download = fullFileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    btnSave.addEventListener('click', async () => {
+      if (!finalWavBlob) return;
+      const cleanBase = sanitizeFileName(mixFileNameInput.value);
+      const fullFileName = `${cleanBase}.wav`;
+
+      btnSave.disabled = true;
+      btnShare.disabled = true;
+      btnSave.textContent = '⏳ Salvando em Downloads...';
+      saveFeedback.style.display = 'none';
+      updateSaveProgress(5, 'Iniciando salvamento...');
+
+      try {
+        const cap = window.Capacitor;
+        const isNative = !!(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
+
+        if (isNative && cap.Plugins?.FileSharer && cap.Plugins?.Filesystem) {
+          const uri = await ensureNativeCachedFile(fullFileName);
+          updateSaveProgress(94, 'Gravando na pasta Download do telefone...');
+
+          await cap.Plugins.FileSharer.save({
+            filename: fullFileName,
+            contentType: 'audio/wav',
+            path: uri,
+            android: {
+              saveDirectory: 'downloads',
+              relativePath: 'Download'
+            }
+          });
+
+          updateSaveProgress(100, 'Concluído!');
+          saveFeedback.innerHTML = `
+            <div class="fb-title">✅ Mix salvo na pasta Download do telefone!</div>
+            <div class="fb-path">📁 Armazenamento Interno / Download / <strong>${escapeHtml(fullFileName)}</strong></div>
+          `;
+          saveFeedback.style.display = 'block';
+
+        } else if (isNative && cap.Plugins?.Filesystem && cap.Plugins?.Share) {
+          const uri = await ensureNativeCachedFile(fullFileName);
+          updateSaveProgress(100, 'Pronto para guardar!');
+          await cap.Plugins.Share.share({
+            title: cleanBase,
+            text: `Salvar mix: ${fullFileName}`,
+            url: uri,
+            dialogTitle: 'Escolha onde salvar o Mix'
+          });
+          saveFeedback.innerHTML = `
+            <div class="fb-title">✅ Arquivo pronto!</div>
+            <div class="fb-path">Arquivo: <strong>${escapeHtml(fullFileName)}</strong></div>
+          `;
+          saveFeedback.style.display = 'block';
+
+        } else {
+          updateSaveProgress(100, 'Enviando para Downloads...');
+          triggerBrowserDownload(fullFileName);
+          saveFeedback.innerHTML = `
+            <div class="fb-title">✅ Transferência iniciada!</div>
+            <div class="fb-path">📁 Pasta Downloads: <strong>${escapeHtml(fullFileName)}</strong></div>
+          `;
+          saveFeedback.style.display = 'block';
+        }
+      } catch (err) {
+        console.error(err);
+        triggerBrowserDownload(fullFileName);
+        saveFeedback.innerHTML = `
+          <div class="fb-title">✅ Arquivo salvo!</div>
+          <div class="fb-path">Procure em Downloads: <strong>${escapeHtml(fullFileName)}</strong></div>
         `;
-
-        div.querySelector('.up').addEventListener('click', () => {
-          if (idx === 0) return;
-          const tmp = state.tracks[idx - 1];
-          state.tracks[idx - 1] = state.tracks[idx];
-          state.tracks[idx] = tmp;
-          saveOrder();
-          renderList();
-        });
-
-        div.querySelector('.down').addEventListener('click', () => {
-          if (idx >= n - 1) return;
-          const tmp = state.tracks[idx + 1];
-          state.tracks[idx + 1] = state.tracks[idx];
-          state.tracks[idx] = tmp;
-          saveOrder();
-          renderList();
-        });
-
-        div.querySelector('.del').addEventListener('click', () => {
-          const [rem] = state.tracks.splice(idx, 1);
-          if (rem) dbDeleteTrack(rem.id);
-          saveOrder();
-          renderList();
-        });
-
-        trackListEl.appendChild(div);
-      });
-    }
-
-    async function processInputFiles(inputEl) {
-      if (state.isReading || !inputEl.files || !inputEl.files.length) return;
-      state.isReading = true;
-      hideError();
-
-      try {
-        const picked = Array.from(inputEl.files);
-        let added = 0;
-
-        for (let i = 0; i < picked.length; i++) {
-          const f = picked[i];
-          if (!isAudioFile(f)) continue;
-
-          const cleanName = f.name.replace(/\.[^/.]+$/, '');
-          showInfo(`Adicionando na lista (${i + 1}/${picked.length}): ${cleanName}...`);
-
-          const arr = await f.arrayBuffer();
-          const id = makeId();
-
-          try {
-            await dbPutTrack(id, arr);
-            state.tracks.push({ id, name: cleanName });
-          } catch (dbErr) {
-            state.tracks.push({ id, name: cleanName, memBuffer: arr });
-          }
-
-          added++;
-          saveOrder();
-          renderList();
-        }
-
-        if (added === 0 && picked.length > 0) {
-          showError('Selecione apenas arquivos de música (MP3, WAV, M4A, etc.).');
-        }
-      } catch (err) {
-        console.error(err);
-        showError('Não foi possível ler uma das músicas selecionadas.');
+        saveFeedback.style.display = 'block';
       } finally {
-        showInfo('');
-        inputEl.value = '';
-        state.isReading = false;
-      }
-    }
-
-    function checkAllInputs() {
-      if (fileInput.files && fileInput.files.length > 0) {
-        processInputFiles(fileInput);
-      } else if (singleFileInput.files && singleFileInput.files.length > 0) {
-        processInputFiles(singleFileInput);
-      }
-    }
-
-    fileInput.addEventListener('change', () => processInputFiles(fileInput));
-    singleFileInput.addEventListener('change', () => processInputFiles(singleFileInput));
-    window.addEventListener('focus', checkAllInputs);
-    window.addEventListener('pageshow', checkAllInputs);
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) checkAllInputs();
-    });
-    setInterval(checkAllInputs, 450);
-
-    clearBtn.addEventListener('click', () => {
-      state.tracks = [];
-      dbClearAll();
-      saveOrder();
-      hideError();
-      renderList();
-    });
-
-    newMixBtn.addEventListener('click', () => {
-      resultAudio.pause();
-      resultBox.style.display = 'none';
-      setupBox.style.display = 'block';
-    });
-
-    downloadBtn.addEventListener('click', async (e) => {
-      if (isNativeCapacitor() && state.nativeUri && window.Capacitor?.Plugins?.Share) {
-        e.preventDefault();
-        try {
-          await window.Capacitor.Plugins.Share.share({
-            title: 'FM Mix Pronto',
-            text: 'Ouça meu mix feito no FM Mix!',
-            url: state.nativeUri,
-            dialogTitle: 'Salvar ou Partilhar Mix'
-          });
-        } catch (err) {}
+        btnSave.disabled = false;
+        btnShare.disabled = false;
+        btnSave.textContent = '💾 Salvar Direto em Downloads';
+        setTimeout(() => { saveProgressWrap.style.display = 'none'; }, 1800);
       }
     });
 
-    async function getTrackArrayBuffer(track) {
-      if (track.memBuffer) return track.memBuffer.slice(0);
-      const buf = await dbGetTrack(track.id);
-      if (!buf) throw new Error('Música não encontrada');
-      return buf.slice(0);
-    }
+    btnShare.addEventListener('click', async () => {
+      if (!finalWavBlob) return;
+      const cleanBase = sanitizeFileName(mixFileNameInput.value);
+      const fullFileName = `${cleanBase}.wav`;
 
-    function autoAnalyzeBuffer(buf, isIncoming) {
-      const dur = buf.duration;
-      const sr = buf.sampleRate;
-      const ch = buf.getChannelData(0);
-
-      let bodySq = 0;
-      let bodyCount = 0;
-      const bStart = Math.floor(ch.length * 0.25);
-      const bEnd = Math.floor(ch.length * 0.75);
-      for (let i = bStart; i < bEnd; i += 512) {
-        bodySq += ch[i] * ch[i];
-        bodyCount++;
-      }
-      const bodyRms = Math.sqrt(bodySq / Math.max(1, bodyCount));
-
-      let firstSoundSample = 0;
-      for (let i = 0; i < ch.length; i += 256) {
-        if (Math.abs(ch[i]) > 0.035) {
-          firstSoundSample = Math.max(0, i - Math.floor(sr * 0.05));
-          break;
-        }
-      }
-
-      let cueIn = Number((firstSoundSample / sr).toFixed(2));
-
-      if (isIncoming && dur > 60) {
-        const minJump = dur > 160 ? 26 : (dur > 100 ? 18 : 10);
-        const maxScan = Math.min(dur * 0.42, minJump + 30);
-        const winSamples = Math.floor(sr * 1.0);
-
-        let bestTime = minJump;
-        let bestRms = 0;
-        let foundHot = false;
-
-        for (let t = minJump; t <= maxScan; t += 1.0) {
-          const s0 = Math.floor(t * sr);
-          const s1 = Math.min(ch.length - 1, s0 + winSamples);
-          let wSq = 0;
-          let wCnt = 0;
-          for (let j = s0; j < s1; j += 256) {
-            wSq += ch[j] * ch[j];
-            wCnt++;
-          }
-          const wRms = Math.sqrt(wSq / Math.max(1, wCnt));
-          if (wRms > bestRms) {
-            bestRms = wRms;
-            bestTime = t;
-          }
-          if (wRms >= bodyRms * 0.86) {
-            cueIn = Number(t.toFixed(2));
-            foundHot = true;
-            break;
-          }
-        }
-        if (!foundHot) cueIn = Number(bestTime.toFixed(2));
-      }
-
-      let endSample = ch.length - 1;
-      for (let i = ch.length - 1; i >= 0; i -= 256) {
-        if (Math.abs(ch[i]) > 0.05) {
-          endSample = i;
-          break;
-        }
-      }
-
-      let rawEnd = Number((endSample / sr).toFixed(2));
-      if (rawEnd - cueIn > 35) rawEnd -= 6;
-
-      const avail = Math.max(8, rawEnd - cueIn);
-      const targetLen = avail > 210 ? 195 : avail;
-      const cueOut = Math.min(dur, cueIn + targetLen);
-      const len = Math.max(8, cueOut - cueIn);
-
-      const s0 = Math.floor(cueIn * sr);
-      const s1 = Math.min(ch.length - 1, Math.floor(cueOut * sr));
-      let sumSq = 0;
-      let count = 0;
-      for (let i = s0; i < s1; i += 512) {
-        sumSq += ch[i] * ch[i];
-        count++;
-      }
-      const rms = Math.sqrt(sumSq / Math.max(1, count));
-      const autoGain = Math.min(2.8, Math.max(0.95, 0.30 / Math.max(0.03, rms)));
-
-      return { cueIn, cueOut, len, autoGain };
-    }
-
-    function buildTrackNodes(ctx, destNode, buffer, trackGain) {
-      const source = ctx.createBufferSource();
-      source.buffer = buffer;
-
-      const normGain = ctx.createGain();
-      normGain.gain.value = trackGain;
-
-      const lowFilter = ctx.createBiquadFilter();
-      lowFilter.type = 'lowshelf';
-      lowFilter.frequency.value = 210;
-      lowFilter.gain.value = 0;
-
-      const fadeGain = ctx.createGain();
-      fadeGain.gain.value = 1;
-
-      const echoSend = ctx.createGain();
-      echoSend.gain.value = 0;
-
-      const delay = ctx.createDelay(1.0);
-      delay.delayTime.value = 0.375;
-
-      const feedback = ctx.createGain();
-      feedback.gain.value = 0.40;
-
-      const echoHP = ctx.createBiquadFilter();
-      echoHP.type = 'highpass';
-      echoHP.frequency.value = 400;
-
-      source.connect(normGain);
-      normGain.connect(lowFilter);
-      lowFilter.connect(fadeGain);
-      fadeGain.connect(destNode);
-
-      lowFilter.connect(echoSend);
-      echoSend.connect(delay);
-      delay.connect(feedback);
-      feedback.connect(delay);
-      delay.connect(echoHP);
-      echoHP.connect(destNode);
-
-      return { source, lowFilter, fadeGain, echoSend };
-    }
-
-    function makeCurve(steps, fn) {
-      const arr = new Float32Array(steps);
-      for (let i = 0; i < steps; i++) arr[i] = fn(i / (steps - 1));
-      return arr;
-    }
-
-    function applyProTransition(outNodes, inNodes, useEcho, dur) {
-      const steps = 64;
-
-      const inVolCurve = makeCurve(steps, (t) => {
-        const u = Math.min(1, t / 0.85);
-        return Math.sin(u * Math.PI * 0.5);
-      });
-
-      const outVolCurve = makeCurve(steps, (t) => {
-        const end = useEcho ? 0.88 : 1.0;
-        const u = Math.min(1, t / end);
-        return Math.cos(u * Math.PI * 0.5);
-      });
-
-      const inBassCurve = makeCurve(steps, (t) => {
-        if (t < 0.28) return -15;
-        if (t > 0.72) return 0;
-        return -15 * (1 - (t - 0.28) / 0.44);
-      });
-
-      const outBassCurve = makeCurve(steps, (t) => {
-        if (t < 0.25) return 0;
-        if (t > 0.68) return -16;
-        return -16 * ((t - 0.25) / 0.43);
-      });
-
-      inNodes.fadeGain.gain.setValueCurveAtTime(inVolCurve, 0, dur);
-      outNodes.fadeGain.gain.setValueCurveAtTime(outVolCurve, 0, dur);
-      inNodes.lowFilter.gain.setValueCurveAtTime(inBassCurve, 0, dur);
-      outNodes.lowFilter.gain.setValueCurveAtTime(outBassCurve, 0, dur);
-
-      if (useEcho) {
-        const echoCurve = makeCurve(steps, (t) => {
-          if (t < 0.2) return 0;
-          if (t < 0.55) return 0.40 * ((t - 0.2) / 0.35);
-          return 0.40 * (1 - (t - 0.55) / 0.45);
-        });
-        outNodes.echoSend.gain.setValueCurveAtTime(echoCurve, 0, dur);
-      }
-    }
-
-    function buildWavHeader(dataBytes, sampleRate) {
-      const buf = new ArrayBuffer(44);
-      const view = new DataView(buf);
-      const writeStr = (off, str) => {
-        for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
-      };
-      writeStr(0, 'RIFF');
-      view.setUint32(4, 36 + dataBytes, true);
-      writeStr(8, 'WAVE');
-      writeStr(12, 'fmt ');
-      view.setUint32(16, 16, true);
-      view.setUint16(20, 1, true);
-      view.setUint16(22, 2, true);
-      view.setUint32(24, sampleRate, true);
-      view.setUint32(28, sampleRate * 4, true);
-      view.setUint16(32, 4, true);
-      view.setUint16(34, 16, true);
-      writeStr(36, 'data');
-      view.setUint32(40, dataBytes, true);
-      return buf;
-    }
-
-    function softLimit(x) {
-      if (x > 0.95) return 0.95 + 0.05 * Math.tanh((x - 0.95) / 0.05);
-      if (x < -0.95) return -0.95 + 0.05 * Math.tanh((x + 0.95) / 0.05);
-      return x;
-    }
-
-    function bufferToPcmBytes(audioBuf) {
-      const len = audioBuf.length;
-      const left = audioBuf.getChannelData(0);
-      const right = audioBuf.numberOfChannels > 1 ? audioBuf.getChannelData(1) : left;
-      const pcm = new Int16Array(len * 2);
-      for (let i = 0; i < len; i++) {
-        const l = Math.max(-1, Math.min(1, softLimit(left[i])));
-        const r = Math.max(-1, Math.min(1, softLimit(right[i])));
-        pcm[i * 2] = l < 0 ? l * 0x8000 : l * 0x7FFF;
-        pcm[i * 2 + 1] = r < 0 ? r * 0x8000 : r * 0x7FFF;
-      }
-      return new Uint8Array(pcm.buffer);
-    }
-
-    async function writeNativeWav(header, pcmChunks) {
-      const Filesystem = window.Capacitor?.Plugins?.Filesystem;
-      if (!Filesystem) return null;
-      const fileName = 'FM-Mix-Pronto.wav';
-
-      await Filesystem.writeFile({
-        path: fileName,
-        data: uint8ToBase64(header),
-        directory: 'CACHE'
-      });
-
-      const SLICE = 1500000;
-      for (const chunk of pcmChunks) {
-        for (let off = 0; off < chunk.length; off += SLICE) {
-          const part = chunk.subarray(off, Math.min(chunk.length, off + SLICE));
-          await Filesystem.appendFile({
-            path: fileName,
-            data: uint8ToBase64(part),
-            directory: 'CACHE'
-          });
-        }
-      }
-
-      const uriRes = await Filesystem.getUri({ path: fileName, directory: 'CACHE' });
-      return uriRes.uri;
-    }
-
-    makeMixBtn.addEventListener('click', async () => {
-      const N = state.tracks.length;
-      if (N < 2) return;
-
-      hideError();
-      const ctx = getAudioCtx();
-      const SR = ctx.sampleRate;
-
-      setupBox.style.display = 'none';
-      resultBox.style.display = 'none';
-      progressBox.style.display = 'block';
-      barFill.style.width = '5%';
+      btnShare.disabled = true;
+      btnSave.disabled = true;
 
       try {
-        const pcmChunks = [];
-        let totalBytes = 0;
+        const cap = window.Capacitor;
+        const isNative = !!(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
 
-        progressText.textContent = `Analisando música 1 de ${N}...`;
-        let curBuf = await ctx.decodeAudioData(await getTrackArrayBuffer(state.tracks[0]));
-        let curPlan = autoAnalyzeBuffer(curBuf, false);
-
-        let prevBuf = null;
-        let prevPlan = null;
-        let prevConsumedSec = 0;
-        let prevCf = 0;
-
-        for (let i = 0; i < N; i++) {
-          const pct = Math.round(((i + 0.5) / N) * 88);
-          barFill.style.width = `${pct}%`;
-          progressText.textContent = `Mixando com entradas Pro (${i + 1} de ${N}): ${state.tracks[i].name}`;
-
-          let nextBuf = null;
-          let nextPlan = null;
-          let cfOut = 0;
-
-          if (i + 1 < N) {
-            nextBuf = await ctx.decodeAudioData(await getTrackArrayBuffer(state.tracks[i + 1]));
-            nextPlan = autoAnalyzeBuffer(nextBuf, true);
-            cfOut = Math.min(7.5, curPlan.len * 0.35, nextPlan.len * 0.35);
-          }
-
-          const curPlaySec = Math.max(0.5, curPlan.len - cfOut);
-          const chunkSamples = Math.max(1, Math.round(curPlaySec * SR));
-          const chunkDur = chunkSamples / SR;
-
-          const offCtx = new OfflineAudioContext(2, chunkSamples, SR);
-
-          const boost = offCtx.createGain();
-          boost.gain.value = 1.42;
-
-          const limiter = offCtx.createDynamicsCompressor();
-          limiter.threshold.value = -1.5;
-          limiter.knee.value = 4;
-          limiter.ratio.value = 12;
-          limiter.attack.value = 0.002;
-          limiter.release.value = 0.1;
-
-          const master = offCtx.createGain();
-          master.gain.value = 0.98;
-
-          boost.connect(limiter);
-          limiter.connect(master);
-          master.connect(offCtx.destination);
-
-          const inNodes = buildTrackNodes(offCtx, boost, curBuf, curPlan.autoGain);
-
-          if (i === 0) {
-            inNodes.fadeGain.gain.setValueAtTime(0, 0);
-            inNodes.fadeGain.gain.linearRampToValueAtTime(1, Math.min(0.25, chunkDur * 0.2));
-            inNodes.source.start(0, curPlan.cueIn, chunkDur + 0.1);
-          } else {
-            const prevOffset = prevPlan.cueIn + prevConsumedSec;
-            const transDur = Math.min(prevCf, chunkDur, Math.max(0.5, prevPlan.len - prevConsumedSec));
-            const useEcho = (i % 3 === 0);
-
-            const outNodes = buildTrackNodes(offCtx, boost, prevBuf, prevPlan.autoGain);
-            outNodes.source.start(0, prevOffset, transDur + (useEcho ? 1.5 : 0.1));
-            inNodes.source.start(0, curPlan.cueIn, chunkDur + 0.1);
-
-            applyProTransition(outNodes, inNodes, useEcho, transDur);
-          }
-
-          if (i === N - 1 && chunkDur > 2.5) {
-            inNodes.fadeGain.gain.setValueAtTime(1, chunkDur - 2.2);
-            inNodes.fadeGain.gain.linearRampToValueAtTime(0, chunkDur);
-          }
-
-          const rendered = await offCtx.startRendering();
-          const bytes = bufferToPcmBytes(rendered);
-          pcmChunks.push(bytes);
-          totalBytes += bytes.byteLength;
-
-          prevBuf = curBuf;
-          prevPlan = curPlan;
-          prevConsumedSec = chunkDur;
-          prevCf = cfOut;
-
-          curBuf = nextBuf;
-          curPlan = nextPlan;
+        if (isNative && cap.Plugins?.FileSharer && cap.Plugins?.Filesystem) {
+          updateSaveProgress(10, 'Preparando para partilhar...');
+          const uri = await ensureNativeCachedFile(fullFileName);
+          updateSaveProgress(100, 'Abrindo opções...');
+          await cap.Plugins.FileSharer.share({
+            filename: fullFileName,
+            contentType: 'audio/wav',
+            path: uri,
+            title: cleanBase,
+            text: `Ouça meu novo mix feito no FMix: ${cleanBase}`
+          });
+        } else if (isNative && cap.Plugins?.Filesystem && cap.Plugins?.Share) {
+          updateSaveProgress(10, 'Preparando para partilhar...');
+          const uri = await ensureNativeCachedFile(fullFileName);
+          updateSaveProgress(100, 'Abrindo opções...');
+          await cap.Plugins.Share.share({
+            title: cleanBase,
+            text: `Ouça meu novo mix feito no FMix: ${cleanBase}`,
+            url: uri,
+            dialogTitle: 'Partilhar FMix'
+          });
+        } else if (navigator.share) {
+          const file = new File([finalWavBlob], fullFileName, { type: 'audio/wav' });
+          await navigator.share({
+            title: cleanBase,
+            files: [file]
+          });
+        } else {
+          btnSave.click();
         }
-
-        barFill.style.width = '94%';
-        progressText.textContent = 'Finalizando arquivo do mix...';
-
-        if (state.resultUrl) URL.revokeObjectURL(state.resultUrl);
-        const header = new Uint8Array(buildWavHeader(totalBytes, SR));
-        const blob = new Blob([header, ...pcmChunks], { type: 'audio/wav' });
-        state.resultUrl = URL.createObjectURL(blob);
-
-        state.nativeUri = null;
-        if (isNativeCapacitor()) {
-          progressText.textContent = 'Preparando áudio para salvar no Android...';
-          state.nativeUri = await writeNativeWav(header, pcmChunks).catch(() => null);
-        }
-
-        const finalDurationSec = (totalBytes / 4) / SR;
-        resultMeta.textContent = `${N} músicas mixadas • Duração total: ${fmtTime(finalDurationSec)}`;
-        resultAudio.src = state.resultUrl;
-        downloadBtn.href = state.resultUrl;
-        downloadBtn.download = 'FM-Mix-Pronto.wav';
-
-        progressBox.style.display = 'none';
-        resultBox.style.display = 'block';
       } catch (err) {
-        console.error(err);
-        progressBox.style.display = 'none';
-        setupBox.style.display = 'block';
-        showError('Ops! Um dos arquivos de áudio não pôde ser lido. Tente remover o arquivo com problema e tentar de novo.');
+        console.log('Partilha cancelada ou indisponível', err);
+      } finally {
+        btnShare.disabled = false;
+        btnSave.disabled = false;
+        saveProgressWrap.style.display = 'none';
       }
     });
 
-    loadSavedTracks().then(checkAllInputs);
+    btnReset.addEventListener('click', () => {
+      audioPlayer.pause();
+      resultBox.style.display = 'none';
+      setupCard.style.display = 'block';
+      saveFeedback.style.display = 'none';
+      saveProgressWrap.style.display = 'none';
+    });
   </script>
 </body>
 </html>
