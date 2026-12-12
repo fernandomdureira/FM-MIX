@@ -1,1284 +1,384 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b0f19" />
-  <title>FMix — Mix Automático Pro</title>
-  <style>
-    :root {
-      --bg: #0b0f19;
-      --panel: #131a2a;
-      --panel-2: #1b2438;
-      --border: #27324b;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #f97316;
-      --accent-2: #fb923c;
-      --green: #22c55e;
-      --red: #ef4444;
-      --blue: #38bdf8;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: radial-gradient(circle at top, #182238 0%, var(--bg) 65%);
-      color: var(--text);
-      min-height: 100vh;
-      padding: calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
-    }
-
-    .container { max-width: 680px; margin: 0 auto; }
-
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 16px 18px;
-      background: rgba(19, 26, 42, 0.92);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      margin-bottom: 16px;
-    }
-
-    .brand { display: flex; align-items: center; gap: 12px; }
-
-    .logo-badge {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, var(--accent), #ea580c);
-      display: grid;
-      place-items: center;
-      font-weight: 900;
-      font-size: 16px;
-      letter-spacing: -0.5px;
-      color: #fff;
-      box-shadow: 0 6px 20px rgba(249, 115, 22, 0.38);
-      flex-shrink: 0;
-    }
-
-    .brand h1 { font-size: 22px; }
-    .brand p { font-size: 13px; color: var(--muted); }
-
-    .count-pill {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--accent-2);
-      white-space: nowrap;
-    }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px;
-      margin-bottom: 16px;
-    }
-
-    .step-title {
-      font-size: 15px;
-      font-weight: 700;
-      margin-bottom: 10px;
-      color: var(--text);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .helper-txt {
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 12px;
-      line-height: 1.4;
-    }
-
-    .native-file-input {
-      width: 100%;
-      padding: 16px 14px;
-      background: var(--panel-2);
-      border: 2px dashed var(--accent);
-      border-radius: 14px;
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .native-file-input::file-selector-button {
-      background: linear-gradient(135deg, var(--accent), #ea580c);
-      color: #fff;
-      border: none;
-      padding: 11px 16px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 14px;
-      margin-right: 10px;
-      cursor: pointer;
-    }
-
-    .list-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-top: 18px;
-      margin-bottom: 8px;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
-
-    .btn-clear {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-size: 12px;
-      cursor: pointer;
-    }
-
-    .simple-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 320px;
-      overflow-y: auto;
-    }
-
-    .empty-list {
-      text-align: center;
-      padding: 20px;
-      background: var(--panel-2);
-      border: 1px dashed var(--border);
-      border-radius: 12px;
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .simple-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 14px;
-    }
-
-    .simple-name {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-      flex: 1;
-    }
-
-    .simple-num {
-      background: rgba(249, 115, 22, 0.16);
-      color: var(--accent-2);
-      font-weight: 800;
-      font-size: 12px;
-      padding: 4px 7px;
-      border-radius: 6px;
-      flex-shrink: 0;
-    }
-
-    .simple-text {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .item-btns {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      flex-shrink: 0;
-    }
-
-    .mini-btn {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      color: var(--text);
-      width: 28px;
-      height: 28px;
-      border-radius: 7px;
-      font-size: 12px;
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-    }
-
-    .mini-btn.del { color: var(--muted); }
-    .mini-btn.del:hover { color: var(--red); border-color: var(--red); }
-
-    .btn-make {
-      width: 100%;
-      background: linear-gradient(135deg, var(--accent), #ea580c);
-      color: #fff;
-      border: none;
-      padding: 18px;
-      border-radius: 14px;
-      font-size: 17px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 8px 24px rgba(249, 115, 22, 0.35);
-      margin-top: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-    }
-
-    .btn-make:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-      box-shadow: none;
-    }
-
-    #statusInfo {
-      display: none;
-      margin-top: 10px;
-      padding: 9px 12px;
-      border-radius: 10px;
-      font-size: 13px;
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: #bae6fd;
-    }
-
-    #msgBox {
-      display: none;
-      margin-top: 10px;
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      background: rgba(239, 68, 68, 0.14);
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      color: #fecaca;
-    }
-
-    #progressBox {
-      display: none;
-      text-align: center;
-      padding: 26px 16px;
-    }
-
-    .progress-title { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
-    .progress-sub { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
-
-    .bar-bg {
-      width: 100%;
-      height: 10px;
-      background: var(--panel-2);
-      border-radius: 99px;
-      overflow: hidden;
-    }
-
-    .bar-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--accent), #fbbf24);
-      transition: width 0.2s ease;
-    }
-
-    #resultBox {
-      display: none;
-      border: 1px solid rgba(34, 197, 94, 0.45);
-      background: linear-gradient(180deg, rgba(34, 197, 94, 0.08), var(--panel) 35%);
-    }
-
-    .result-top-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
-
-    .result-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(34, 197, 94, 0.18);
-      border: 1px solid rgba(34, 197, 94, 0.35);
-      color: #86efac;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.4px;
-    }
-
-    .result-title { font-size: 21px; font-weight: 800; margin-bottom: 4px; }
-    .result-meta { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
-
-    .quality-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 14px;
-    }
-
-    .q-tag {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      color: #cbd5e1;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 8px;
-    }
-
-    .q-tag span { color: var(--green); }
-
-    .mix-tracks-summary {
-      background: rgba(11, 15, 25, 0.55);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 14px;
-    }
-
-    .summary-label {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--accent-2);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 6px;
-    }
-
-    .summary-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .song-chip {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-size: 11px;
-      font-weight: 600;
-      padding: 4px 8px;
-      border-radius: 6px;
-    }
-
-    .file-name-box {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-    }
-
-    .file-name-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .file-name-label {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .btn-auto-name {
-      background: rgba(249, 115, 22, 0.14);
-      border: 1px solid rgba(249, 115, 22, 0.35);
-      color: var(--accent-2);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-
-    .file-name-input-wrap {
-      display: flex;
-      align-items: center;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0 12px;
-    }
-
-    .file-name-input-wrap:focus-within { border-color: var(--accent); }
-
-    #mixFileNameInput {
-      flex: 1;
-      background: transparent;
-      border: none;
-      color: var(--text);
-      font-size: 14px;
-      font-weight: 700;
-      padding: 11px 0;
-      outline: none;
-      min-width: 0;
-    }
-
-    .ext-badge {
-      color: var(--accent-2);
-      font-size: 12px;
-      font-weight: 800;
-      padding-left: 8px;
-      user-select: none;
-    }
-
-    .player-wrap {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px;
-      margin-bottom: 14px;
-    }
-
-    audio {
-      width: 100%;
-      display: block;
-      border-radius: 8px;
-    }
-
-    .save-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .btn-download {
-      width: 100%;
-      background: linear-gradient(135deg, #22c55e, #15803d);
-      color: #fff;
-      border: none;
-      padding: 16px;
-      border-radius: 14px;
-      font-size: 16px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 6px 22px rgba(34, 197, 94, 0.32);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: transform 0.12s;
-    }
-
-    .btn-download:active { transform: scale(0.99); }
-    .btn-download:disabled { opacity: 0.65; cursor: not-allowed; }
-
-    .btn-share {
-      width: 100%;
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 14px;
-      border-radius: 14px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-
-    .btn-share:disabled { opacity: 0.65; cursor: not-allowed; }
-
-    .btn-reset {
-      width: 100%;
-      background: transparent;
-      color: var(--muted);
-      border: 1px dashed var(--border);
-      padding: 12px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      margin-top: 2px;
-    }
-
-    #saveProgressWrap {
-      display: none;
-      margin-top: 12px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-    }
-
-    .save-prog-text {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--blue);
-      margin-bottom: 8px;
-    }
-
-    #saveFeedback {
-      display: none;
-      margin-top: 12px;
-      padding: 14px;
-      border-radius: 12px;
-      background: rgba(34, 197, 94, 0.14);
-      border: 1px solid rgba(34, 197, 94, 0.45);
-      color: #dcfce7;
-      text-align: left;
-    }
-
-    .fb-title {
-      font-size: 14px;
-      font-weight: 800;
-      color: #86efac;
-      margin-bottom: 4px;
-    }
-
-    .fb-path {
-      font-size: 12px;
-      color: #cbd5e1;
-      word-break: break-word;
-      line-height: 1.4;
-    }
-  </style>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+<meta name="theme-color" content="#0b0f19"/>
+<title>FMix Music</title>
+<style>
+:root{--bg:#0b0f19;--panel:#131a2a;--panel-2:#1b2438;--border:#27324b;--text:#f1f5f9;--muted:#94a3b8;--accent:#f97316;--accent-2:#fb923c;--green:#22c55e;--red:#ef4444;--blue:#38bdf8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:radial-gradient(circle at top,#182238 0%,var(--bg) 65%);color:var(--text);min-height:100vh;padding:calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+.container{max-width:680px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;background:rgba(19,26,42,.92);border:1px solid var(--border);border-radius:18px;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo-badge{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,var(--accent),#ea580c);display:grid;place-items:center;font-weight:900;font-size:16px;letter-spacing:-.5px;color:#fff;box-shadow:0 6px 20px rgba(249,115,22,.38);flex-shrink:0}
+.brand h1{font-size:22px}.brand p{font-size:13px;color:var(--muted)}
+.count-pill{background:var(--panel-2);border:1px solid var(--border);padding:8px 14px;border-radius:999px;font-size:13px;font-weight:700;color:var(--accent-2);white-space:nowrap}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:18px;margin-bottom:16px}
+.step-title{font-size:15px;font-weight:700;margin-bottom:10px;color:var(--text);display:flex;align-items:center;justify-content:space-between}
+.helper-txt{font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.4}
+.native-file-input{width:100%;padding:16px 14px;background:var(--panel-2);border:2px dashed var(--accent);border-radius:14px;color:var(--muted);font-size:13px;font-weight:600;cursor:pointer}
+.native-file-input::file-selector-button{background:linear-gradient(135deg,var(--accent),#ea580c);color:#fff;border:none;padding:11px 16px;border-radius:10px;font-weight:700;font-size:14px;margin-right:10px;cursor:pointer}
+.list-header{display:flex;align-items:center;justify-content:space-between;margin-top:18px;margin-bottom:8px;font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.btn-clear{background:transparent;border:1px solid var(--border);color:var(--muted);padding:5px 10px;border-radius:8px;font-size:12px;cursor:pointer}
+.simple-list{display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto}
+.empty-list{text-align:center;padding:20px;background:var(--panel-2);border:1px dashed var(--border);border-radius:12px;font-size:13px;color:var(--muted)}
+.simple-item{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--panel-2);border:1px solid var(--border);padding:10px 12px;border-radius:10px;font-size:14px}
+.simple-name{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.simple-num{background:rgba(249,115,22,.16);color:var(--accent-2);font-weight:800;font-size:12px;padding:4px 7px;border-radius:6px;flex-shrink:0}
+.simple-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item-btns{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.mini-btn{background:var(--panel);border:1px solid var(--border);color:var(--text);width:28px;height:28px;border-radius:7px;font-size:12px;cursor:pointer;display:grid;place-items:center}
+.mini-btn.del{color:var(--muted)}.mini-btn.del:hover{color:var(--red);border-color:var(--red)}
+.btn-make{width:100%;background:linear-gradient(135deg,var(--accent),#ea580c);color:#fff;border:none;padding:18px;border-radius:14px;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 8px 24px rgba(249,115,22,.35);margin-top:16px;display:flex;align-items:center;justify-content:center;gap:10px}
+.btn-make:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+#statusInfo{display:none;margin-top:10px;padding:9px 12px;border-radius:10px;font-size:13px;background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.35);color:#bae6fd}
+#msgBox{display:none;margin-top:10px;padding:10px 14px;border-radius:10px;font-size:13px;background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.4);color:#fecaca}
+#progressBox{display:none;text-align:center;padding:26px 16px}
+.progress-title{font-size:17px;font-weight:700;margin-bottom:8px}.progress-sub{font-size:13px;color:var(--muted);margin-bottom:16px}
+.bar-bg{width:100%;height:10px;background:var(--panel-2);border-radius:99px;overflow:hidden}
+.bar-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),#fbbf24);transition:width .2s ease}
+#resultBox{display:none;border:1px solid rgba(34,197,94,.45);background:linear-gradient(180deg,rgba(34,197,94,.08),var(--panel) 35%)}
+.result-top-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.result-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(34,197,94,.18);border:1px solid rgba(34,197,94,.35);color:#86efac;padding:6px 12px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.4px}
+.result-title{font-size:21px;font-weight:800;margin-bottom:4px}.result-meta{font-size:13px;color:var(--muted);margin-bottom:14px}
+.quality-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.q-tag{background:var(--panel-2);border:1px solid var(--border);color:#cbd5e1;font-size:11px;font-weight:700;padding:5px 10px;border-radius:8px}
+.q-tag span{color:var(--green)}
+.mix-tracks-summary{background:rgba(11,15,25,.55);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:14px}
+.summary-label{font-size:11px;font-weight:700;color:var(--accent-2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.summary-chips{display:flex;flex-wrap:wrap;gap:6px}
+.song-chip{background:var(--panel-2);border:1px solid var(--border);color:var(--text);font-size:11px;font-weight:600;padding:4px 8px;border-radius:6px}
+.file-name-box{background:var(--panel-2);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.file-name-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.file-name-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.btn-auto-name{background:rgba(249,115,22,.14);border:1px solid rgba(249,115,22,.35);color:var(--accent-2);font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;cursor:pointer}
+.file-name-input-wrap{display:flex;align-items:center;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:0 12px}
+.file-name-input-wrap:focus-within{border-color:var(--accent)}
+#mixFileNameInput{flex:1;background:transparent;border:none;color:var(--text);font-size:14px;font-weight:700;padding:11px 0;outline:none;min-width:0}
+.ext-badge{color:var(--accent-2);font-size:12px;font-weight:800;padding-left:8px;user-select:none}
+.player-wrap{background:var(--panel-2);border:1px solid var(--border);border-radius:14px;padding:10px;margin-bottom:14px}
+audio{width:100%;display:block;border-radius:8px}
+.save-actions{display:flex;flex-direction:column;gap:10px}
+.btn-download{width:100%;background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;border:none;padding:16px;border-radius:14px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 6px 22px rgba(34,197,94,.32);display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-download:disabled,.btn-share:disabled{opacity:.65;cursor:not-allowed}
+.btn-share{width:100%;background:var(--panel-2);color:var(--text);border:1px solid var(--border);padding:14px;border-radius:14px;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-reset{width:100%;background:transparent;color:var(--muted);border:1px dashed var(--border);padding:12px;border-radius:12px;font-size:13px;font-weight:600;cursor:pointer;margin-top:2px}
+#saveProgressWrap{display:none;margin-top:12px;background:var(--panel-2);border:1px solid var(--border);border-radius:12px;padding:12px}
+.save-prog-text{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--blue);margin-bottom:8px}
+#saveFeedback{display:none;margin-top:12px;padding:14px;border-radius:12px;background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.45);color:#dcfce7;text-align:left}
+#saveFeedback.err{background:rgba(239,68,68,.14);border-color:rgba(239,68,68,.45);color:#fecaca}
+.fb-title{font-size:14px;font-weight:800;color:#86efac;margin-bottom:4px}.err .fb-title{color:#fca5a5}
+.fb-path{font-size:12px;color:#cbd5e1;word-break:break-word;line-height:1.4}
+</style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="brand">
-        <div class="logo-badge">FMix</div>
-        <div>
-          <h1>FM Mix</h1>
-          <p>Faça o Seu Mix • Transições Pro & Master</p>
-        </div>
-      </div>
-      <div class="count-pill" id="topCount">0 músicas</div>
-    </header>
-
-    <div class="card" id="setupCard">
-      <div class="step-title">
-        <span>1. Adicione suas músicas na lista</span>
-      </div>
-      <p class="helper-txt">
-        Escolha suas músicas abaixo. As transições entram já com a música tocando mais avançada, de forma suave e profissional, e com maior duração.
-      </p>
-
-      <input type="file" id="multiInput" class="native-file-input" accept="audio/*" multiple />
-
-      <div class="list-header">
-        <span id="listTitle">LISTA DO MIX (0)</span>
-        <button type="button" class="btn-clear" id="btnClear">Limpar lista</button>
-      </div>
-
-      <div class="simple-list" id="trackList">
-        <div class="empty-list">Nenhuma música na lista ainda. Escolha suas músicas acima!</div>
-      </div>
-
-      <div id="statusInfo"></div>
-      <div id="msgBox"></div>
-
-      <button type="button" class="btn-make" id="btnMake" disabled>
-        Adicione pelo menos 2 músicas
-      </button>
+<div class="container">
+<header>
+  <div class="brand">
+    <div class="logo-badge">FMix</div>
+    <div><h1>FMix Music</h1><p>Faça o Seu Mix • Transições Pro & Master</p></div>
+  </div>
+  <div class="count-pill" id="topCount">0 músicas</div>
+</header>
+<div class="card" id="setupCard">
+  <div class="step-title"><span>1. Adicione suas músicas na lista</span></div>
+  <p class="helper-txt">Escolha suas músicas abaixo. As transições entram já com a música tocando mais avançada, de forma suave e profissional, e com maior duração.</p>
+  <input type="file" id="multiInput" class="native-file-input" accept="audio/*" multiple/>
+  <div class="list-header">
+    <span id="listTitle">LISTA DO MIX (0)</span>
+    <button type="button" class="btn-clear" id="btnClear">Limpar lista</button>
+  </div>
+  <div class="simple-list" id="trackList"><div class="empty-list">Nenhuma música na lista ainda. Escolha suas músicas acima!</div></div>
+  <div id="statusInfo"></div>
+  <div id="msgBox"></div>
+  <button type="button" class="btn-make" id="btnMake" disabled>Adicione pelo menos 2 músicas</button>
+</div>
+<div class="card" id="progressBox">
+  <div class="progress-title">🎧 Criando seu FMix...</div>
+  <div class="progress-sub" id="progressSub">Preparando músicas...</div>
+  <div class="bar-bg"><div class="bar-fill" id="barFill"></div></div>
+</div>
+<div class="card" id="resultBox">
+  <div class="result-top-row"><div class="result-badge">● MASTERIZADO • 44.1kHz STEREO</div></div>
+  <div class="result-title">Seu FMix está pronto para ouvir</div>
+  <div class="result-meta" id="resultMeta">0 músicas • Duração: 00:00</div>
+  <div class="quality-tags">
+    <div class="q-tag">Áudio: <span>WAV Pro Sem Perdas</span></div>
+    <div class="q-tag">Volume: <span>Normalizado (-0.5dB)</span></div>
+    <div class="q-tag" id="fileSizeTag">Tamanho: <span>0 MB</span></div>
+  </div>
+  <div class="mix-tracks-summary">
+    <div class="summary-label">Músicas compostas neste mix:</div>
+    <div class="summary-chips" id="summaryChips"></div>
+  </div>
+  <div class="file-name-box">
+    <div class="file-name-head">
+      <label class="file-name-label" for="mixFileNameInput">Nome do arquivo para salvar:</label>
+      <button type="button" class="btn-auto-name" id="btnAutoName">✨ Restaurar Títulos</button>
     </div>
-
-    <div class="card" id="progressBox">
-      <div class="progress-title">🎧 Criando seu FMix...</div>
-      <div class="progress-sub" id="progressSub">Preparando músicas...</div>
-      <div class="bar-bg">
-        <div class="bar-fill" id="barFill"></div>
-      </div>
-    </div>
-
-    <div class="card" id="resultBox">
-      <div class="result-top-row">
-        <div class="result-badge">● MASTERIZADO • 44.1kHz STEREO</div>
-      </div>
-      <div class="result-title">Seu FMix está pronto para ouvir</div>
-      <div class="result-meta" id="resultMeta">0 músicas • Duração: 00:00</div>
-
-      <div class="quality-tags">
-        <div class="q-tag">Áudio: <span>WAV Pro Sem Perdas</span></div>
-        <div class="q-tag">Volume: <span>Normalizado (-0.5dB)</span></div>
-        <div class="q-tag" id="fileSizeTag">Tamanho: <span>0 MB</span></div>
-      </div>
-
-      <div class="mix-tracks-summary">
-        <div class="summary-label">Músicas compostas neste mix:</div>
-        <div class="summary-chips" id="summaryChips"></div>
-      </div>
-
-      <div class="file-name-box">
-        <div class="file-name-head">
-          <label class="file-name-label" for="mixFileNameInput">Nome do arquivo para salvar:</label>
-          <button type="button" class="btn-auto-name" id="btnAutoName">✨ Restaurar Títulos</button>
-        </div>
-        <div class="file-name-input-wrap">
-          <input type="text" id="mixFileNameInput" placeholder="FMix - Títulos do Mix" />
-          <span class="ext-badge">.wav</span>
-        </div>
-      </div>
-
-      <div class="player-wrap">
-        <audio id="audioPlayer" controls></audio>
-      </div>
-
-      <div class="save-actions">
-        <button type="button" class="btn-download" id="btnSave">
-          💾 Salvar Direto em Downloads
-        </button>
-        <button type="button" class="btn-share" id="btnShare">
-          📤 Partilhar Mix (WhatsApp / Bluetooth)
-        </button>
-        <button type="button" class="btn-reset" id="btnReset">
-          🔄 Fazer Outro Mix
-        </button>
-      </div>
-
-      <div id="saveProgressWrap">
-        <div class="save-prog-text">
-          <span id="saveProgLabel">Preparando arquivo...</span>
-          <span id="saveProgPct">0%</span>
-        </div>
-        <div class="bar-bg">
-          <div class="bar-fill" id="saveBarFill"></div>
-        </div>
-      </div>
-
-      <div id="saveFeedback"></div>
+    <div class="file-name-input-wrap">
+      <input type="text" id="mixFileNameInput" placeholder="FMix - Títulos do Mix"/>
+      <span class="ext-badge">.wav</span>
     </div>
   </div>
+  <div class="player-wrap"><audio id="audioPlayer" controls></audio></div>
+  <div class="save-actions">
+    <button type="button" class="btn-download" id="btnSave">💾 Salvar Direto em Downloads</button>
+    <button type="button" class="btn-share" id="btnShare">📤 Partilhar Mix (WhatsApp / Bluetooth)</button>
+    <button type="button" class="btn-reset" id="btnReset">🔄 Fazer Outro Mix</button>
+  </div>
+  <div id="saveProgressWrap">
+    <div class="save-prog-text"><span id="saveProgLabel">Preparando arquivo...</span><span id="saveProgPct">0%</span></div>
+    <div class="bar-bg"><div class="bar-fill" id="saveBarFill"></div></div>
+  </div>
+  <div id="saveFeedback"></div>
+</div>
+</div>
+<script>
+let tracks=[],finalWavBlob=null,finalAudioUrl=null,savedContentUri=null,cachedUri=null,cachedKey='';
+const multiInput=document.getElementById('multiInput'),trackList=document.getElementById('trackList'),topCount=document.getElementById('topCount'),listTitle=document.getElementById('listTitle'),btnClear=document.getElementById('btnClear'),btnMake=document.getElementById('btnMake'),statusInfo=document.getElementById('statusInfo'),msgBox=document.getElementById('msgBox'),setupCard=document.getElementById('setupCard'),progressBox=document.getElementById('progressBox'),progressSub=document.getElementById('progressSub'),barFill=document.getElementById('barFill'),resultBox=document.getElementById('resultBox'),resultMeta=document.getElementById('resultMeta'),fileSizeTag=document.getElementById('fileSizeTag'),summaryChips=document.getElementById('summaryChips'),audioPlayer=document.getElementById('audioPlayer'),mixFileNameInput=document.getElementById('mixFileNameInput'),btnAutoName=document.getElementById('btnAutoName'),btnSave=document.getElementById('btnSave'),btnShare=document.getElementById('btnShare'),btnReset=document.getElementById('btnReset'),saveProgressWrap=document.getElementById('saveProgressWrap'),saveProgLabel=document.getElementById('saveProgLabel'),saveProgPct=document.getElementById('saveProgPct'),saveBarFill=document.getElementById('saveBarFill'),saveFeedback=document.getElementById('saveFeedback');
 
-  <script>
-    let tracks = [];
-    let finalWavBlob = null;
-    let finalAudioUrl = null;
-    let cachedUri = null;
-    let cachedKey = '';
+function showError(t){msgBox.textContent=t;msgBox.style.display=t?'block':'none'}
+function escapeHtml(s){return s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
 
-    const multiInput = document.getElementById('multiInput');
-    const trackList = document.getElementById('trackList');
-    const topCount = document.getElementById('topCount');
-    const listTitle = document.getElementById('listTitle');
-    const btnClear = document.getElementById('btnClear');
-    const btnMake = document.getElementById('btnMake');
-    const statusInfo = document.getElementById('statusInfo');
-    const msgBox = document.getElementById('msgBox');
+function addFiles(fl){
+  showError('');
+  if(!fl||!fl.length)return;
+  for(const f of fl)tracks.push({id:Math.random().toString(36).slice(2),file:f,name:f.name});
+  renderList();
+}
+multiInput.addEventListener('change',e=>{addFiles(e.target.files);multiInput.value=''});
+btnClear.addEventListener('click',()=>{tracks=[];renderList();showError('')});
 
-    const setupCard = document.getElementById('setupCard');
-    const progressBox = document.getElementById('progressBox');
-    const progressSub = document.getElementById('progressSub');
-    const barFill = document.getElementById('barFill');
+function moveTrack(i,d){const t=i+d;if(t<0||t>=tracks.length)return;[tracks[i],tracks[t]]=[tracks[t],tracks[i]];renderList()}
+function removeTrack(i){tracks.splice(i,1);renderList()}
 
-    const resultBox = document.getElementById('resultBox');
-    const resultMeta = document.getElementById('resultMeta');
-    const fileSizeTag = document.getElementById('fileSizeTag');
-    const summaryChips = document.getElementById('summaryChips');
-    const audioPlayer = document.getElementById('audioPlayer');
-    const mixFileNameInput = document.getElementById('mixFileNameInput');
-    const btnAutoName = document.getElementById('btnAutoName');
-    const btnSave = document.getElementById('btnSave');
-    const btnShare = document.getElementById('btnShare');
-    const btnReset = document.getElementById('btnReset');
-    const saveProgressWrap = document.getElementById('saveProgressWrap');
-    const saveProgLabel = document.getElementById('saveProgLabel');
-    const saveProgPct = document.getElementById('saveProgPct');
-    const saveBarFill = document.getElementById('saveBarFill');
-    const saveFeedback = document.getElementById('saveFeedback');
+function renderList(){
+  const c=tracks.length;
+  topCount.textContent=`${c} ${c===1?'música':'músicas'}`;
+  listTitle.textContent=`LISTA DO MIX (${c})`;
+  trackList.innerHTML=c===0
+    ?'<div class="empty-list">Nenhuma música na lista ainda. Escolha suas músicas acima!</div>'
+    :tracks.map((t,i)=>`<div class="simple-item"><div class="simple-name"><span class="simple-num">${String(i+1).padStart(2,'0')}</span><span class="simple-text">${escapeHtml(t.name)}</span></div><div class="item-btns"><button class="mini-btn" type="button" onclick="moveTrack(${i},-1)">▲</button><button class="mini-btn" type="button" onclick="moveTrack(${i},1)">▼</button><button class="mini-btn del" type="button" onclick="removeTrack(${i})">✕</button></div></div>`).join('');
+  btnMake.disabled=c<2;
+  btnMake.textContent=c<2?'Adicione pelo menos 2 músicas':`🔥 Criar FMix Profissional (${c} músicas)`;
+}
 
-    function showError(text) {
-      msgBox.textContent = text;
-      msgBox.style.display = text ? 'block' : 'none';
+function extractCleanSongTitle(raw){
+  let s=(raw||'').replace(/\.[^/.]+$/,'').replace(/^\d+[\s._-]+/,'').replace(/[\(\[].*?[\)\]]/g,'');
+  s=s.replace(/\b(official\s*video|official\s*audio|clipe\s*oficial|audio\s*oficial|lyric\s*video|visualizer|lyrics|letra|hd|hq|128k|160k|192k|256k|320k|kbps|mp3|y2mate|snaptik)\b/gi,'');
+  s=s.replace(/[_]+/g,' ').replace(/\s+/g,' ').trim();
+  if(s.includes(' - ')){const p=s.split(' - ').map(x=>x.trim()).filter(Boolean);if(p.length>=2)s=p.slice(1).join(' ')}
+  s=s.replace(/\s+(ft\.?|feat\.?|prod\.?)\s+.*/i,'').replace(/^[-–—\s]+|[-–—\s]+$/g,'').trim();
+  if(s.length>20){const cut=s.slice(0,20),sp=cut.lastIndexOf(' ');s=(sp>8?cut.slice(0,sp):cut).trim()}
+  return s;
+}
+
+function generateSmartMixName(list){
+  const titles=[],seen=new Set();
+  for(const t of list){const title=extractCleanSongTitle(t.name);if(!title)continue;const k=title.toLowerCase();if(!seen.has(k)){seen.add(k);titles.push(title)}}
+  if(!titles.length)return 'FMix - Seleção Especial';
+  if(titles.length===1)return `FMix - ${titles[0]}`;
+  if(titles.length===2)return `FMix - ${titles[0]} & ${titles[1]}`;
+  if(titles.length===3)return `FMix - ${titles[0]}, ${titles[1]} & ${titles[2]}`;
+  return `FMix - ${titles[0]}, ${titles[1]}, ${titles[2]} (+${list.length-3})`;
+}
+
+function sanitizeFileName(name){
+  let c=(name||'FMix - Seleção Especial').trim().replace(/\.wav$/i,'').replace(/[\\/:*?"<>|]/g,'-').replace(/\s+/g,' ').trim();
+  return (c.length>85?c.slice(0,85).trim():c)||'FMix - Seleção Especial';
+}
+function fmtDur(sec){return `${String(Math.floor(sec/60)).padStart(2,'0')}:${String(Math.floor(sec%60)).padStart(2,'0')}`}
+
+btnAutoName.addEventListener('click',()=>{mixFileNameInput.value=generateSmartMixName(tracks)});
+
+btnMake.addEventListener('click',async()=>{
+  if(tracks.length<2)return;
+  showError('');saveFeedback.style.display='none';saveFeedback.classList.remove('err');saveProgressWrap.style.display='none';savedContentUri=null;cachedUri=null;cachedKey='';
+  setupCard.style.display='none';resultBox.style.display='none';progressBox.style.display='block';barFill.style.width='5%';
+  try{
+    const sampleRate=44100,audioCtx=new(window.AudioContext||window.webkitAudioContext)({sampleRate}),decoded=[];
+    for(let i=0;i<tracks.length;i++){
+      progressSub.textContent=`Analisando faixa ${i+1} de ${tracks.length}: ${tracks[i].name}`;
+      barFill.style.width=`${10+Math.round((i/tracks.length)*45)}%`;
+      decoded.push(await audioCtx.decodeAudioData(await tracks[i].file.arrayBuffer()));
     }
+    progressSub.textContent='Aplicando transições suaves e nivelamento Pro...';barFill.style.width='65%';
+    await new Promise(r=>setTimeout(r,60));
 
-    function showStatus(text) {
-      statusInfo.textContent = text;
-      statusInfo.style.display = text ? 'block' : 'none';
-    }
-
-    function addFiles(fileList) {
-      showError('');
-      if (!fileList || fileList.length === 0) return;
-      for (const file of fileList) {
-        tracks.push({
-          id: Math.random().toString(36).slice(2),
-          file: file,
-          name: file.name
-        });
+    const crossfadeSec=8.0,trimStartSec=8.0;
+    const clips=decoded.map((buf,idx)=>{
+      const sr=buf.sampleRate,td=buf.duration,off=(idx===0||td<35)?0:Math.min(trimStartSec,td*.12);
+      const uDur=Math.max(10,td-off),fc=Math.floor(uDur*sr),sf=Math.floor(off*sr);
+      let peak=0;
+      for(let ch=0;ch<buf.numberOfChannels;ch++){
+        const d=buf.getChannelData(ch);
+        for(let s=sf;s<sf+fc&&s<d.length;s+=4){const a=Math.abs(d[s]);if(a>peak)peak=a}
       }
-      renderList();
-    }
-
-    multiInput.addEventListener('change', (e) => {
-      addFiles(e.target.files);
-      multiInput.value = '';
+      return{buf,sf,fc,sr,gain:peak>.01?Math.min(1.6,.92/peak):1};
     });
 
-    btnClear.addEventListener('click', () => {
-      tracks = [];
-      renderList();
-      showError('');
-      showStatus('');
-    });
-
-    function moveTrack(index, dir) {
-      const target = index + dir;
-      if (target < 0 || target >= tracks.length) return;
-      const temp = tracks[index];
-      tracks[index] = tracks[target];
-      tracks[target] = temp;
-      renderList();
+    let totalFrames=0,fadeFrames=Math.floor(crossfadeSec*sampleRate);
+    for(let i=0;i<clips.length;i++){
+      const cf=Math.floor((clips[i].fc/clips[i].sr)*sampleRate);
+      totalFrames+=i===0?cf:(cf-Math.min(fadeFrames,Math.floor(cf*.35)));
     }
-
-    function removeTrack(index) {
-      tracks.splice(index, 1);
-      renderList();
-    }
-
-    function renderList() {
-      const count = tracks.length;
-      topCount.textContent = `${count} ${count === 1 ? 'música' : 'músicas'}`;
-      listTitle.textContent = `LISTA DO MIX (${count})`;
-
-      if (count === 0) {
-        trackList.innerHTML = '<div class="empty-list">Nenhuma música na lista ainda. Escolha suas músicas acima!</div>';
-      } else {
-        trackList.innerHTML = tracks.map((t, i) => `
-          <div class="simple-item">
-            <div class="simple-name">
-              <span class="simple-num">${String(i + 1).padStart(2, '0')}</span>
-              <span class="simple-text">${escapeHtml(t.name)}</span>
-            </div>
-            <div class="item-btns">
-              <button class="mini-btn" type="button" onclick="moveTrack(${i}, -1)" title="Subir">▲</button>
-              <button class="mini-btn" type="button" onclick="moveTrack(${i}, 1)" title="Descer">▼</button>
-              <button class="mini-btn del" type="button" onclick="removeTrack(${i})" title="Remover">✕</button>
-            </div>
-          </div>
-        `).join('');
+    const outL=new Float32Array(totalFrames),outR=new Float32Array(totalFrames);
+    let writePos=0;
+    for(let i=0;i<clips.length;i++){
+      const c=clips[i],cf=Math.floor((c.fc/c.sr)*sampleRate),af=i===0?0:Math.min(fadeFrames,Math.floor(cf*.35));
+      const ip=i===0?0:Math.max(0,writePos-af),sL=c.buf.getChannelData(0),sR=c.buf.numberOfChannels>1?c.buf.getChannelData(1):sL,ratio=c.sr/sampleRate;
+      for(let f=0;f<cf;f++){
+        const oi=ip+f;if(oi>=totalFrames)break;
+        const si=c.sf+Math.min(c.fc-1,Math.floor(f*ratio));
+        let env=1;
+        if(i>0&&f<af)env*=Math.sin((f/af)*Math.PI*.5);
+        if(i<clips.length-1&&f>cf-fadeFrames)env*=Math.sin(Math.max(0,(cf-f)/fadeFrames)*Math.PI*.5);
+        outL[oi]+=(sL[si]||0)*c.gain*env;outR[oi]+=(sR[si]||0)*c.gain*env;
       }
-
-      if (count < 2) {
-        btnMake.disabled = true;
-        btnMake.textContent = 'Adicione pelo menos 2 músicas';
-      } else {
-        btnMake.disabled = false;
-        btnMake.textContent = `🔥 Criar FMix Profissional (${count} músicas)`;
-      }
+      writePos=ip+cf;barFill.style.width=`${65+Math.round(((i+1)/clips.length)*20)}%`;
+      await new Promise(r=>setTimeout(r,20));
     }
 
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
+    progressSub.textContent='Masterizando áudio final em alta definição...';barFill.style.width='90%';
+    await new Promise(r=>setTimeout(r,40));
+    let gp=0;
+    for(let i=0;i<totalFrames;i+=2){const p=Math.max(Math.abs(outL[i]),Math.abs(outR[i]));if(p>gp)gp=p}
+    if(gp>.94){const ms=.94/gp;for(let i=0;i<totalFrames;i++){outL[i]*=ms;outR[i]*=ms}}
+
+    const autoTitle=generateSmartMixName(tracks),allTitles=tracks.map(t=>extractCleanSongTitle(t.name)||t.name).join(' • ');
+    finalWavBlob=encodeWavStereo(outL,outR,sampleRate,autoTitle,allTitles);
+    if(finalAudioUrl)URL.revokeObjectURL(finalAudioUrl);
+    finalAudioUrl=URL.createObjectURL(finalWavBlob);
+
+    mixFileNameInput.value=autoTitle;
+    summaryChips.innerHTML=tracks.map((t,idx)=>`<span class="song-chip">${String(idx+1).padStart(2,'0')}. ${escapeHtml(extractCleanSongTitle(t.name)||t.name.replace(/\.[^/.]+$/,''))}</span>`).join('');
+    resultMeta.textContent=`${tracks.length} músicas • Duração: ${fmtDur(totalFrames/sampleRate)}`;
+    fileSizeTag.innerHTML=`Tamanho: <span>${(finalWavBlob.size/1048576).toFixed(1)} MB</span>`;
+    audioPlayer.src=finalAudioUrl;
+    barFill.style.width='100%';await new Promise(r=>setTimeout(r,250));
+    progressBox.style.display='none';resultBox.style.display='block';audioCtx.close();
+  }catch(err){
+    console.error(err);progressBox.style.display='none';setupCard.style.display='block';
+    showError('Erro ao processar as músicas. Verifique se os arquivos são áudios válidos (MP3, WAV, M4A).');
+  }
+});
+
+function buildInfoSubchunk(id,txt){
+  const tb=new TextEncoder().encode((txt||'')+'\0'),pad=tb.length%2,buf=new Uint8Array(8+tb.length+pad);
+  for(let i=0;i<4;i++)buf[i]=id.charCodeAt(i);
+  new DataView(buf.buffer).setUint32(4,tb.length,true);buf.set(tb,8);return buf;
+}
+
+function encodeWavStereo(left,right,sr,mixTitle,trackSummary){
+  const len=left.length,pcmBytes=len*4,inam=buildInfoSubchunk('INAM',mixTitle||'FMix'),iart=buildInfoSubchunk('IART','FMix Music'),icmt=buildInfoSubchunk('ICMT',trackSummary||'');
+  const listPay=4+inam.length+iart.length+icmt.length,totalBytes=44+pcmBytes+8+listPay,buf=new ArrayBuffer(totalBytes),v=new DataView(buf),u8=new Uint8Array(buf);
+  const ws=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  ws(0,'RIFF');v.setUint32(4,totalBytes-8,true);ws(8,'WAVE');ws(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);
+  v.setUint32(24,sr,true);v.setUint32(28,sr*4,true);v.setUint16(32,4,true);v.setUint16(34,16,true);ws(36,'data');v.setUint32(40,pcmBytes,true);
+  let o=44;
+  for(let i=0;i<len;i++){
+    const l=Math.max(-1,Math.min(1,left[i])),r=Math.max(-1,Math.min(1,right[i]));
+    v.setInt16(o,l<0?l*0x8000:l*0x7FFF,true);v.setInt16(o+2,r<0?r*0x8000:r*0x7FFF,true);o+=4;
+  }
+  ws(o,'LIST');v.setUint32(o+4,listPay,true);ws(o+8,'INFO');
+  let mo=o+12;u8.set(inam,mo);mo+=inam.length;u8.set(iart,mo);mo+=iart.length;u8.set(icmt,mo);
+  return new Blob([buf],{type:'audio/wav'});
+}
+
+function u8ToB64(u8){let b='';for(let i=0;i<u8.length;i+=0x8000)b+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(b)}
+function upSaveProg(p,l){saveProgressWrap.style.display='block';saveBarFill.style.width=`${p}%`;saveProgPct.textContent=`${p}%`;if(l)saveProgLabel.textContent=l}
+
+async function saveViaFMixSaver(fn){
+  const saver=window.Capacitor?.Plugins?.FMixSaver;
+  if(!saver)return null;
+  await saver.startSave({filename:fn,mimeType:'audio/wav'});
+  const CHUNK=1200000,total=finalWavBlob.size;
+  for(let off=0;off<total;off+=CHUNK){
+    const end=Math.min(total,off+CHUNK);
+    const b64=u8ToB64(new Uint8Array(await finalWavBlob.slice(off,end).arrayBuffer()));
+    await saver.writeChunk({base64:b64});
+    upSaveProg(Math.min(95,Math.round((end/total)*95)),'Gravando na pasta Download...');
+  }
+  const res=await saver.finishSave();
+  return res?.uri||'ok';
+}
+
+async function ensureCached(fn){
+  const fs=window.Capacitor?.Plugins?.Filesystem;if(!fs)return null;
+  const k=`${fn}_${finalWavBlob.size}`;if(cachedUri&&cachedKey===k)return cachedUri;
+  const CHUNK=1200000,total=finalWavBlob.size;
+  for(let off=0;off<total;off+=CHUNK){
+    const end=Math.min(total,off+CHUNK),b64=u8ToB64(new Uint8Array(await finalWavBlob.slice(off,end).arrayBuffer()));
+    if(off===0)await fs.writeFile({path:fn,data:b64,directory:'CACHE'});
+    else await fs.appendFile({path:fn,data:b64,directory:'CACHE'});
+    upSaveProg(Math.min(88,Math.round((end/total)*88)),'Preparando arquivo...');
+  }
+  cachedUri=(await fs.getUri({path:fn,directory:'CACHE'})).uri;cachedKey=k;return cachedUri;
+}
+
+function browserDl(fn){const a=document.createElement('a');a.href=finalAudioUrl;a.download=fn;document.body.appendChild(a);a.click();document.body.removeChild(a)}
+
+btnSave.addEventListener('click',async()=>{
+  if(!finalWavBlob)return;
+  const clean=sanitizeFileName(mixFileNameInput.value),fn=`${clean}.wav`;
+  btnSave.disabled=true;btnShare.disabled=true;btnSave.textContent='⏳ Salvando em Downloads...';
+  saveFeedback.style.display='none';saveFeedback.classList.remove('err');upSaveProg(2,'Iniciando salvamento...');
+  try{
+    const cap=window.Capacitor,isNat=!!(cap&&typeof cap.isNativePlatform==='function'&&cap.isNativePlatform());
+    if(isNat&&cap.Plugins?.FMixSaver){
+      savedContentUri=await saveViaFMixSaver(fn);
+      upSaveProg(100,'Concluído!');
+      saveFeedback.innerHTML=`<div class="fb-title">✅ Mix salvo direto em Downloads!</div><div class="fb-path">📁 Pasta Download / <strong>${escapeHtml(fn)}</strong></div>`;
+      saveFeedback.style.display='block';
+    }else if(isNat&&cap.Plugins?.FileSharer&&cap.Plugins?.Filesystem){
+      const uri=await ensureCached(fn);upSaveProg(94,'Gravando em Downloads...');
+      await cap.Plugins.FileSharer.save({filename:fn,contentType:'audio/wav',path:uri});
+      upSaveProg(100,'Concluído!');
+      saveFeedback.innerHTML=`<div class="fb-title">✅ Mix salvo direto em Downloads!</div><div class="fb-path">📁 Pasta Download / <strong>${escapeHtml(fn)}</strong></div>`;
+      saveFeedback.style.display='block';
+    }else if(!isNat){
+      upSaveProg(100,'Enviando para Downloads...');browserDl(fn);
+      saveFeedback.innerHTML=`<div class="fb-title">✅ Transferência iniciada!</div><div class="fb-path">📁 Downloads / <strong>${escapeHtml(fn)}</strong></div>`;
+      saveFeedback.style.display='block';
+    }else{
+      throw new Error('Plugin de salvamento não disponível neste APK.');
     }
-
-    function extractCleanSongTitle(rawName) {
-      let s = (rawName || '').replace(/\.[^/.]+$/, '');
-      s = s.replace(/^\d+[\s._-]+/, '');
-      s = s.replace(/[\(\[].*?[\)\]]/g, '');
-      s = s.replace(/\b(official\s*video|official\s*audio|clipe\s*oficial|audio\s*oficial|lyric\s*video|visualizer|lyrics|letra|hd|hq|128k|160k|192k|256k|320k|kbps|mp3|y2mate|snaptik)\b/gi, '');
-      s = s.replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim();
-
-      if (s.includes(' - ')) {
-        const parts = s.split(' - ').map(p => p.trim()).filter(Boolean);
-        if (parts.length >= 2) {
-          s = parts.slice(1).join(' ');
-        }
-      }
-
-      s = s.replace(/\s+(ft\.?|feat\.?|prod\.?)\s+.*/i, '').trim();
-      s = s.replace(/^[-–—\s]+|[-–—\s]+$/g, '').trim();
-
-      if (s.length > 20) {
-        const cut = s.slice(0, 20);
-        const lastSpace = cut.lastIndexOf(' ');
-        s = (lastSpace > 8 ? cut.slice(0, lastSpace) : cut).trim();
-      }
-      return s;
-    }
-
-    function generateSmartMixName(list) {
-      const titles = [];
-      const seen = new Set();
-
-      for (const t of list) {
-        const title = extractCleanSongTitle(t.name);
-        if (!title) continue;
-        const key = title.toLowerCase();
-        if (!seen.has(key)) {
-          seen.add(key);
-          titles.push(title);
-        }
-      }
-
-      if (titles.length === 0) return 'FMix - Seleção Especial';
-      if (titles.length === 1) return `FMix - ${titles[0]}`;
-      if (titles.length === 2) return `FMix - ${titles[0]} & ${titles[1]}`;
-      if (titles.length === 3) return `FMix - ${titles[0]}, ${titles[1]} & ${titles[2]}`;
-
-      const extras = list.length - 3;
-      return `FMix - ${titles[0]}, ${titles[1]}, ${titles[2]} (+${extras})`;
-    }
-
-    function sanitizeFileName(name) {
-      let clean = (name || 'FMix - Seleção Especial').trim();
-      clean = clean.replace(/\.wav$/i, '');
-      clean = clean.replace(/[\\/:*?"<>|]/g, '-');
-      clean = clean.replace(/\s+/g, ' ').trim();
-      if (clean.length > 85) clean = clean.slice(0, 85).trim();
-      return clean || 'FMix - Seleção Especial';
-    }
-
-    function formatDuration(sec) {
-      const m = Math.floor(sec / 60);
-      const s = Math.floor(sec % 60);
-      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-    }
-
-    btnAutoName.addEventListener('click', () => {
-      mixFileNameInput.value = generateSmartMixName(tracks);
-    });
-
-    btnMake.addEventListener('click', async () => {
-      if (tracks.length < 2) return;
-      showError('');
-      saveFeedback.style.display = 'none';
-      saveProgressWrap.style.display = 'none';
-      cachedUri = null;
-      cachedKey = '';
-
-      setupCard.style.display = 'none';
-      resultBox.style.display = 'none';
-      progressBox.style.display = 'block';
-      barFill.style.width = '5%';
-
-      try {
-        const sampleRate = 44100;
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate });
-        const decodedBuffers = [];
-
-        for (let i = 0; i < tracks.length; i++) {
-          progressSub.textContent = `Analisando faixa ${i + 1} de ${tracks.length}: ${tracks[i].name}`;
-          barFill.style.width = `${10 + Math.round((i / tracks.length) * 45)}%`;
-
-          const arrayBuf = await tracks[i].file.arrayBuffer();
-          const audioBuf = await audioCtx.decodeAudioData(arrayBuf);
-          decodedBuffers.push(audioBuf);
-        }
-
-        progressSub.textContent = 'Aplicando transições suaves e nivelamento Pro...';
-        barFill.style.width = '65%';
-        await new Promise(r => setTimeout(r, 60));
-
-        const crossfadeSec = 8.0;
-        const trimStartSec = 6.0;
-
-        const processedClips = decodedBuffers.map((buf, idx) => {
-          const sr = buf.sampleRate;
-          const totalDur = buf.duration;
-          const startOffset = (idx === 0 || totalDur < 35) ? 0 : Math.min(trimStartSec, totalDur * 0.12);
-          const usableDur = Math.max(10, totalDur - startOffset);
-          const frameCount = Math.floor(usableDur * sr);
-          const startFrame = Math.floor(startOffset * sr);
-
-          let peak = 0;
-          for (let ch = 0; ch < buf.numberOfChannels; ch++) {
-            const data = buf.getChannelData(ch);
-            for (let s = startFrame; s < startFrame + frameCount && s < data.length; s += 4) {
-              const abs = Math.abs(data[s]);
-              if (abs > peak) peak = abs;
-            }
-          }
-          const normGain = peak > 0.01 ? Math.min(1.6, 0.92 / peak) : 1.0;
-
-          return { buf, startFrame, frameCount, sr, normGain };
-        });
-
-        let totalFrames = 0;
-        const fadeFrames = Math.floor(crossfadeSec * sampleRate);
-
-        for (let i = 0; i < processedClips.length; i++) {
-          const clipFrames = Math.floor((processedClips[i].frameCount / processedClips[i].sr) * sampleRate);
-          if (i === 0) {
-            totalFrames += clipFrames;
-          } else {
-            const actualFade = Math.min(fadeFrames, Math.floor(clipFrames * 0.35));
-            totalFrames += (clipFrames - actualFade);
-          }
-        }
-
-        const outL = new Float32Array(totalFrames);
-        const outR = new Float32Array(totalFrames);
-
-        let writePos = 0;
-        for (let i = 0; i < processedClips.length; i++) {
-          const clip = processedClips[i];
-          const clipFrames = Math.floor((clip.frameCount / clip.sr) * sampleRate);
-          const actualFade = i === 0 ? 0 : Math.min(fadeFrames, Math.floor(clipFrames * 0.35));
-          const insertPos = i === 0 ? 0 : Math.max(0, writePos - actualFade);
-
-          const srcL = clip.buf.getChannelData(0);
-          const srcR = clip.buf.numberOfChannels > 1 ? clip.buf.getChannelData(1) : srcL;
-          const ratio = clip.sr / sampleRate;
-
-          for (let f = 0; f < clipFrames; f++) {
-            const outIdx = insertPos + f;
-            if (outIdx >= totalFrames) break;
-
-            const srcIdx = clip.startFrame + Math.min(clip.frameCount - 1, Math.floor(f * ratio));
-            let sL = (srcL[srcIdx] || 0) * clip.normGain;
-            let sR = (srcR[srcIdx] || 0) * clip.normGain;
-
-            let env = 1.0;
-            if (i > 0 && f < actualFade) {
-              const t = f / actualFade;
-              env *= Math.sin(t * Math.PI * 0.5);
-            }
-            if (i < processedClips.length - 1 && f > clipFrames - fadeFrames) {
-              const rem = clipFrames - f;
-              const t = Math.max(0, rem / fadeFrames);
-              env *= Math.sin(t * Math.PI * 0.5);
-            }
-
-            outL[outIdx] += sL * env;
-            outR[outIdx] += sR * env;
-          }
-
-          writePos = insertPos + clipFrames;
-          barFill.style.width = `${65 + Math.round(((i + 1) / processedClips.length) * 20)}%`;
-          await new Promise(r => setTimeout(r, 20));
-        }
-
-        progressSub.textContent = 'Masterizando áudio final em alta definição...';
-        barFill.style.width = '90%';
-        await new Promise(r => setTimeout(r, 40));
-
-        let globalPeak = 0;
-        for (let i = 0; i < totalFrames; i += 2) {
-          const p = Math.max(Math.abs(outL[i]), Math.abs(outR[i]));
-          if (p > globalPeak) globalPeak = p;
-        }
-        const masterScale = globalPeak > 0.94 ? (0.94 / globalPeak) : 1.0;
-        if (masterScale < 1.0) {
-          for (let i = 0; i < totalFrames; i++) {
-            outL[i] *= masterScale;
-            outR[i] *= masterScale;
-          }
-        }
-
-        const autoTitle = generateSmartMixName(tracks);
-        const allTitles = tracks.map(t => extractCleanSongTitle(t.name) || t.name).join(' • ');
-
-        finalWavBlob = encodeWavStereo(outL, outR, sampleRate, autoTitle, allTitles);
-        if (finalAudioUrl) URL.revokeObjectURL(finalAudioUrl);
-        finalAudioUrl = URL.createObjectURL(finalWavBlob);
-
-        const totalSec = totalFrames / sampleRate;
-        const sizeMb = (finalWavBlob.size / (1024 * 1024)).toFixed(1);
-
-        mixFileNameInput.value = autoTitle;
-        summaryChips.innerHTML = tracks.map((t, idx) => {
-          const label = extractCleanSongTitle(t.name) || t.name.replace(/\.[^/.]+$/, '');
-          return `<span class="song-chip">${String(idx + 1).padStart(2, '0')}. ${escapeHtml(label)}</span>`;
-        }).join('');
-
-        resultMeta.textContent = `${tracks.length} músicas • Duração: ${formatDuration(totalSec)}`;
-        fileSizeTag.innerHTML = `Tamanho: <span>${sizeMb} MB</span>`;
-        audioPlayer.src = finalAudioUrl;
-
-        barFill.style.width = '100%';
-        await new Promise(r => setTimeout(r, 250));
-
-        progressBox.style.display = 'none';
-        resultBox.style.display = 'block';
-        audioCtx.close();
-
-      } catch (err) {
-        console.error(err);
-        progressBox.style.display = 'none';
-        setupCard.style.display = 'block';
-        showError('Erro ao processar as músicas. Verifique se os arquivos são áudios válidos (MP3, WAV, M4A).');
-      }
-    });
-
-    function buildInfoSubchunk(id, text) {
-      const textBytes = new TextEncoder().encode((text || '') + '\0');
-      const pad = textBytes.length % 2;
-      const buf = new Uint8Array(8 + textBytes.length + pad);
-      for (let i = 0; i < 4; i++) buf[i] = id.charCodeAt(i);
-      const view = new DataView(buf.buffer);
-      view.setUint32(4, textBytes.length, true);
-      buf.set(textBytes, 8);
-      return buf;
-    }
-
-    function encodeWavStereo(left, right, sampleRate, mixTitle, trackSummary) {
-      const length = left.length;
-      const pcmBytes = length * 4;
-
-      const inam = buildInfoSubchunk('INAM', mixTitle || 'FMix');
-      const iart = buildInfoSubchunk('IART', 'FMix Pro');
-      const icmt = buildInfoSubchunk('ICMT', trackSummary || '');
-      const listPayloadSize = 4 + inam.length + iart.length + icmt.length;
-      const listTotalBytes = 8 + listPayloadSize;
-
-      const totalFileBytes = 44 + pcmBytes + listTotalBytes;
-      const buffer = new ArrayBuffer(totalFileBytes);
-      const view = new DataView(buffer);
-      const u8 = new Uint8Array(buffer);
-
-      function writeString(offset, str) {
-        for (let i = 0; i < str.length; i++) {
-          view.setUint8(offset + i, str.charCodeAt(i));
-        }
-      }
-
-      writeString(0, 'RIFF');
-      view.setUint32(4, totalFileBytes - 8, true);
-      writeString(8, 'WAVE');
-      writeString(12, 'fmt ');
-      view.setUint32(16, 16, true);
-      view.setUint16(20, 1, true);
-      view.setUint16(22, 2, true);
-      view.setUint32(24, sampleRate, true);
-      view.setUint32(28, sampleRate * 4, true);
-      view.setUint16(32, 4, true);
-      view.setUint16(34, 16, true);
-      writeString(36, 'data');
-      view.setUint32(40, pcmBytes, true);
-
-      let offset = 44;
-      for (let i = 0; i < length; i++) {
-        const sL = Math.max(-1, Math.min(1, left[i]));
-        const sR = Math.max(-1, Math.min(1, right[i]));
-        view.setInt16(offset, sL < 0 ? sL * 0x8000 : sL * 0x7FFF, true);
-        view.setInt16(offset + 2, sR < 0 ? sR * 0x8000 : sR * 0x7FFF, true);
-        offset += 4;
-      }
-
-      writeString(offset, 'LIST');
-      view.setUint32(offset + 4, listPayloadSize, true);
-      writeString(offset + 8, 'INFO');
-      let metaOff = offset + 12;
-      u8.set(inam, metaOff); metaOff += inam.length;
-      u8.set(iart, metaOff); metaOff += iart.length;
-      u8.set(icmt, metaOff);
-
-      return new Blob([buffer], { type: 'audio/wav' });
-    }
-
-    function uint8ToBase64(u8) {
-      let bin = '';
-      const step = 0x8000;
-      for (let i = 0; i < u8.length; i += step) {
-        bin += String.fromCharCode.apply(null, u8.subarray(i, i + step));
-      }
-      return btoa(bin);
-    }
-
-    function updateSaveProgress(pct, label) {
-      saveProgressWrap.style.display = 'block';
-      saveBarFill.style.width = `${pct}%`;
-      saveProgPct.textContent = `${pct}%`;
-      if (label) saveProgLabel.textContent = label;
-    }
-
-    async function ensureNativeCachedFile(fullFileName) {
-      const cap = window.Capacitor;
-      const fs = cap?.Plugins?.Filesystem;
-      if (!fs) return null;
-
-      const key = `${fullFileName}_${finalWavBlob.size}`;
-      if (cachedUri && cachedKey === key) {
-        return cachedUri;
-      }
-
-      const CHUNK = 1500000;
-      const total = finalWavBlob.size;
-
-      for (let off = 0; off < total; off += CHUNK) {
-        const end = Math.min(total, off + CHUNK);
-        const sliceBuf = await finalWavBlob.slice(off, end).arrayBuffer();
-        const b64 = uint8ToBase64(new Uint8Array(sliceBuf));
-
-        if (off === 0) {
-          await fs.writeFile({ path: fullFileName, data: b64, directory: 'CACHE' });
-        } else {
-          await fs.appendFile({ path: fullFileName, data: b64, directory: 'CACHE' });
-        }
-
-        const pct = Math.min(88, Math.round((end / total) * 88));
-        updateSaveProgress(pct, 'Preparando áudio de alta qualidade...');
-      }
-
-      const res = await fs.getUri({ path: fullFileName, directory: 'CACHE' });
-      cachedUri = res.uri;
-      cachedKey = key;
-      return cachedUri;
-    }
-
-    function triggerBrowserDownload(fullFileName) {
-      const a = document.createElement('a');
-      a.href = finalAudioUrl;
-      a.download = fullFileName;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-    }
-
-    btnSave.addEventListener('click', async () => {
-      if (!finalWavBlob) return;
-      const cleanBase = sanitizeFileName(mixFileNameInput.value);
-      const fullFileName = `${cleanBase}.wav`;
-
-      btnSave.disabled = true;
-      btnShare.disabled = true;
-      btnSave.textContent = '⏳ Salvando em Downloads...';
-      saveFeedback.style.display = 'none';
-      updateSaveProgress(5, 'Iniciando salvamento...');
-
-      try {
-        const cap = window.Capacitor;
-        const isNative = !!(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
-
-        if (isNative && cap.Plugins?.FileSharer && cap.Plugins?.Filesystem) {
-          const uri = await ensureNativeCachedFile(fullFileName);
-          updateSaveProgress(94, 'Gravando na pasta Download do telefone...');
-
-          await cap.Plugins.FileSharer.save({
-            filename: fullFileName,
-            contentType: 'audio/wav',
-            path: uri,
-            android: {
-              saveDirectory: 'downloads',
-              relativePath: 'Download'
-            }
-          });
-
-          updateSaveProgress(100, 'Concluído!');
-          saveFeedback.innerHTML = `
-            <div class="fb-title">✅ Mix salvo na pasta Download do telefone!</div>
-            <div class="fb-path">📁 Armazenamento Interno / Download / <strong>${escapeHtml(fullFileName)}</strong></div>
-          `;
-          saveFeedback.style.display = 'block';
-
-        } else if (isNative && cap.Plugins?.Filesystem && cap.Plugins?.Share) {
-          const uri = await ensureNativeCachedFile(fullFileName);
-          updateSaveProgress(100, 'Pronto para guardar!');
-          await cap.Plugins.Share.share({
-            title: cleanBase,
-            text: `Salvar mix: ${fullFileName}`,
-            url: uri,
-            dialogTitle: 'Escolha onde salvar o Mix'
-          });
-          saveFeedback.innerHTML = `
-            <div class="fb-title">✅ Arquivo pronto!</div>
-            <div class="fb-path">Arquivo: <strong>${escapeHtml(fullFileName)}</strong></div>
-          `;
-          saveFeedback.style.display = 'block';
-
-        } else {
-          updateSaveProgress(100, 'Enviando para Downloads...');
-          triggerBrowserDownload(fullFileName);
-          saveFeedback.innerHTML = `
-            <div class="fb-title">✅ Transferência iniciada!</div>
-            <div class="fb-path">📁 Pasta Downloads: <strong>${escapeHtml(fullFileName)}</strong></div>
-          `;
-          saveFeedback.style.display = 'block';
-        }
-      } catch (err) {
-        console.error(err);
-        triggerBrowserDownload(fullFileName);
-        saveFeedback.innerHTML = `
-          <div class="fb-title">✅ Arquivo salvo!</div>
-          <div class="fb-path">Procure em Downloads: <strong>${escapeHtml(fullFileName)}</strong></div>
-        `;
-        saveFeedback.style.display = 'block';
-      } finally {
-        btnSave.disabled = false;
-        btnShare.disabled = false;
-        btnSave.textContent = '💾 Salvar Direto em Downloads';
-        setTimeout(() => { saveProgressWrap.style.display = 'none'; }, 1800);
-      }
-    });
-
-    btnShare.addEventListener('click', async () => {
-      if (!finalWavBlob) return;
-      const cleanBase = sanitizeFileName(mixFileNameInput.value);
-      const fullFileName = `${cleanBase}.wav`;
-
-      btnShare.disabled = true;
-      btnSave.disabled = true;
-
-      try {
-        const cap = window.Capacitor;
-        const isNative = !!(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
-
-        if (isNative && cap.Plugins?.FileSharer && cap.Plugins?.Filesystem) {
-          updateSaveProgress(10, 'Preparando para partilhar...');
-          const uri = await ensureNativeCachedFile(fullFileName);
-          updateSaveProgress(100, 'Abrindo opções...');
-          await cap.Plugins.FileSharer.share({
-            filename: fullFileName,
-            contentType: 'audio/wav',
-            path: uri,
-            title: cleanBase,
-            text: `Ouça meu novo mix feito no FMix: ${cleanBase}`
-          });
-        } else if (isNative && cap.Plugins?.Filesystem && cap.Plugins?.Share) {
-          updateSaveProgress(10, 'Preparando para partilhar...');
-          const uri = await ensureNativeCachedFile(fullFileName);
-          updateSaveProgress(100, 'Abrindo opções...');
-          await cap.Plugins.Share.share({
-            title: cleanBase,
-            text: `Ouça meu novo mix feito no FMix: ${cleanBase}`,
-            url: uri,
-            dialogTitle: 'Partilhar FMix'
-          });
-        } else if (navigator.share) {
-          const file = new File([finalWavBlob], fullFileName, { type: 'audio/wav' });
-          await navigator.share({
-            title: cleanBase,
-            files: [file]
-          });
-        } else {
-          btnSave.click();
-        }
-      } catch (err) {
-        console.log('Partilha cancelada ou indisponível', err);
-      } finally {
-        btnShare.disabled = false;
-        btnSave.disabled = false;
-        saveProgressWrap.style.display = 'none';
-      }
-    });
-
-    btnReset.addEventListener('click', () => {
-      audioPlayer.pause();
-      resultBox.style.display = 'none';
-      setupCard.style.display = 'block';
-      saveFeedback.style.display = 'none';
-      saveProgressWrap.style.display = 'none';
-    });
-  </script>
+  }catch(err){
+    console.error(err);
+    saveFeedback.classList.add('err');
+    saveFeedback.innerHTML=`<div class="fb-title">❌ Não foi possível salvar direto</div><div class="fb-path">${escapeHtml(err?.message||'Erro desconhecido')}. Tente o botão "Partilhar Mix" abaixo!</div>`;
+    saveFeedback.style.display='block';
+  }finally{
+    btnSave.disabled=false;btnShare.disabled=false;btnSave.textContent='💾 Salvar Direto em Downloads';
+    setTimeout(()=>{saveProgressWrap.style.display='none'},1800);
+  }
+});
+
+btnShare.addEventListener('click',async()=>{
+  if(!finalWavBlob)return;
+  const clean=sanitizeFileName(mixFileNameInput.value),fn=`${clean}.wav`;
+  btnShare.disabled=true;btnSave.disabled=true;
+  try{
+    const cap=window.Capacitor,isNat=!!(cap&&typeof cap.isNativePlatform==='function'&&cap.isNativePlatform());
+    if(isNat&&savedContentUri&&cap.Plugins?.Share){
+      await cap.Plugins.Share.share({title:clean,text:`Ouça meu novo mix feito no FMix Music: ${clean}`,url:savedContentUri,dialogTitle:'Partilhar FMix'});
+    }else if(isNat&&cap.Plugins?.FileSharer&&cap.Plugins?.Filesystem){
+      upSaveProg(10,'Preparando para partilhar...');const uri=await ensureCached(fn);upSaveProg(100,'Abrindo opções...');
+      await cap.Plugins.FileSharer.share({filename:fn,contentType:'audio/wav',path:uri,title:clean,text:`Ouça meu novo mix feito no FMix Music: ${clean}`});
+    }else if(isNat&&cap.Plugins?.Filesystem&&cap.Plugins?.Share){
+      upSaveProg(10,'Preparando para partilhar...');const uri=await ensureCached(fn);upSaveProg(100,'Abrindo opções...');
+      await cap.Plugins.Share.share({title:clean,text:`Ouça meu novo mix feito no FMix Music: ${clean}`,url:uri,dialogTitle:'Partilhar FMix'});
+    }else if(navigator.share){
+      await navigator.share({title:clean,files:[new File([finalWavBlob],fn,{type:'audio/wav'})]});
+    }else{btnSave.click()}
+  }catch(e){console.log(e)}
+  finally{btnShare.disabled=false;btnSave.disabled=false;saveProgressWrap.style.display='none'}
+});
+
+btnReset.addEventListener('click',()=>{audioPlayer.pause();resultBox.style.display='none';setupCard.style.display='block';saveFeedback.style.display='none';saveFeedback.classList.remove('err');saveProgressWrap.style.display='none'});
+</script>
 </body>
 </html>
