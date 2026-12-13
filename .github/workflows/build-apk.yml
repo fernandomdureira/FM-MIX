@@ -1,4 +1,4 @@
-name: Gerar FM Mix APK
+name: Gerar FMix APK e AAB Play Store
 
 on:
   push:
@@ -23,7 +23,7 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Preparar Capacitor
+      - name: Preparar Capacitor, MP3 e AdMob
         run: |
           mkdir -p www
           cp index.html www/index.html
@@ -38,7 +38,9 @@ jobs:
               "@capacitor/android": "^8.0.0",
               "@capacitor/filesystem": "^8.0.0",
               "@capacitor/share": "^8.0.0",
-              "@capgo/capacitor-file-sharer": "^8.0.0"
+              "@capgo/capacitor-file-sharer": "^8.0.0",
+              "@capacitor-community/admob": "^8.0.0",
+              "@breezystack/lamejs": "^1.2.7"
             },
             "devDependencies": {
               "@capacitor/cli": "^8.0.0"
@@ -54,10 +56,13 @@ jobs:
           }
           EOF
           npm install
+          find node_modules/@breezystack/lamejs -name "lamejs.iife.js" -exec cp {} www/lamejs.iife.js \;
           npx cap add android
           npx cap sync android
 
-      - name: Configurar Icone Laranja FMix e Gravador Nativo
+      - name: Configurar Icone, AdMob e Gravador Nativo
+        env:
+          ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin fonts-dejavu-core
           cat << 'EOF' > icon_full.svg
@@ -102,6 +107,39 @@ jobs:
           EOF
           cp "$RES/mipmap-anydpi-v26/ic_launcher.xml" "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
 
+          python3 - << 'PYEOF'
+          import os, re
+          admob_id = os.environ.get("ADMOB_APP_ID") or "ca-app-pub-3940256099942544~3347511713"
+          run_num = int(os.environ.get("GITHUB_RUN_NUMBER", "1"))
+          vcode = run_num + 10
+          vname = f"1.0.{run_num}"
+
+          sp = "android/app/src/main/res/values/strings.xml"
+          with open(sp, "r", encoding="utf-8") as f:
+              st = f.read()
+          if "admob_app_id" not in st:
+              st = st.replace("</resources>", f'    <string name="admob_app_id">{admob_id}</string>\n</resources>')
+              with open(sp, "w", encoding="utf-8") as f:
+                  f.write(st)
+
+          mp = "android/app/src/main/AndroidManifest.xml"
+          with open(mp, "r", encoding="utf-8") as f:
+              mt = f.read()
+          if "com.google.android.gms.ads.APPLICATION_ID" not in mt:
+              meta = '        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="@string/admob_app_id"/>\n    </application>'
+              mt = mt.replace("</application>", meta)
+              with open(mp, "w", encoding="utf-8") as f:
+                  f.write(mt)
+
+          gp = "android/app/build.gradle"
+          with open(gp, "r", encoding="utf-8") as f:
+              gt = f.read()
+          gt = re.sub(r'versionCode\s+\d+', f'versionCode {vcode}', gt)
+          gt = re.sub(r'versionName\s+"[^"]*"', f'versionName "{vname}"', gt)
+          with open(gp, "w", encoding="utf-8") as f:
+              f.write(gt)
+          PYEOF
+
           JAVA_DIR="android/app/src/main/java/com/fmmix/app"
           cat << 'EOF' > "$JAVA_DIR/FMixSaverPlugin.java"
           package com.fmmix.app;
@@ -129,8 +167,8 @@ jobs:
 
               @PluginMethod
               public void startSave(PluginCall call) {
-                  String filename = call.getString("filename", "FMix-Mix.wav");
-                  String mime = call.getString("mimeType", "audio/wav");
+                  String filename = call.getString("filename", "FMix-Mix.mp3");
+                  String mime = call.getString("mimeType", "audio/mpeg");
                   try {
                       closeQuietly();
                       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -221,16 +259,35 @@ jobs:
           }
           EOF
 
-      - name: Compilar APK Android
+      - name: Compilar APK e AAB
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk ../FM-Mix.apk
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > app/fmmix-release.keystore
+            ./gradlew bundleRelease assembleRelease \
+              -Pandroid.injected.signing.store.file="$PWD/app/fmmix-release.keystore" \
+              -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
+              -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+              -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+            cp app/build/outputs/bundle/release/app-release.aab ../FMix-Music-PlayStore.aab
+            cp app/build/outputs/apk/release/app-release.apk ../FMix-Music.apk
+          else
+            ./gradlew assembleDebug bundleRelease
+            cp app/build/outputs/apk/debug/app-debug.apk ../FMix-Music.apk
+            cp app/build/outputs/bundle/release/app-release.aab ../FMix-Music-SEM-ASSINATURA.aab
+          fi
 
-      - name: Disponibilizar APK para baixar
+      - name: Disponibilizar arquivos
         uses: actions/upload-artifact@v4
         with:
-          name: FM-Mix-APK
-          path: FM-Mix.apk
+          name: FMix-Music-Arquivos
+          path: |
+            FMix-Music.apk
+            *.aab
