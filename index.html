@@ -50,6 +50,14 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .summary-label{font-size:11px;font-weight:700;color:var(--accent-2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
 .summary-chips{display:flex;flex-wrap:wrap;gap:6px}
 .song-chip{background:var(--panel-2);border:1px solid var(--border);color:var(--text);font-size:11px;font-weight:600;padding:4px 8px;border-radius:6px}
+.format-box{background:var(--panel-2);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.format-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.fmt-btn{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 8px;text-align:center;cursor:pointer;color:var(--text);transition:all .15s ease;display:flex;flex-direction:column;gap:3px}
+.fmt-btn:hover{border-color:var(--accent-2)}
+.fmt-btn.active{background:rgba(249,115,22,.16);border-color:var(--accent);box-shadow:0 0 0 1px rgba(249,115,22,.35)}
+.fmt-name{font-size:13px;font-weight:800;color:var(--text)}
+.fmt-btn.active .fmt-name{color:var(--accent-2)}
+.fmt-desc{font-size:10px;color:var(--muted);line-height:1.2}
 .file-name-box{background:var(--panel-2);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:14px}
 .file-name-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .file-name-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
@@ -84,7 +92,7 @@ audio{width:100%;display:block;border-radius:8px}
 </header>
 <div class="card" id="setupCard">
   <div class="step-title"><span>1. Adicione suas músicas na lista</span></div>
-  <p class="helper-txt">Escolha suas músicas abaixo. Cada faixa toca até ~2m45s e já puxa a próxima tocando com transição suave e natural!</p>
+  <p class="helper-txt">Escolha suas músicas abaixo. Cada faixa toca até ~2m45s e já puxa a próxima com transição suave de 2,20s!</p>
   <input type="file" id="multiInput" class="native-file-input" accept="audio/*" multiple/>
   <div class="list-header">
     <span id="listTitle">LISTA DO MIX (0)</span>
@@ -105,13 +113,30 @@ audio{width:100%;display:block;border-radius:8px}
   <div class="result-title">Seu FMix está pronto para ouvir</div>
   <div class="result-meta" id="resultMeta">0 músicas • Duração: 00:00</div>
   <div class="quality-tags">
-    <div class="q-tag">Áudio: <span>WAV Pro Sem Perdas</span></div>
+    <div class="q-tag" id="audioQualityTag">Áudio: <span>WAV Pro Sem Perdas</span></div>
     <div class="q-tag">Volume: <span>Normalizado (-0.5dB)</span></div>
     <div class="q-tag" id="fileSizeTag">Tamanho: <span>0 MB</span></div>
   </div>
   <div class="mix-tracks-summary">
     <div class="summary-label">Músicas compostas neste mix:</div>
     <div class="summary-chips" id="summaryChips"></div>
+  </div>
+  <div class="format-box">
+    <div class="file-name-label">Escolha o formato na melhor qualidade:</div>
+    <div class="format-grid" id="formatGrid">
+      <button type="button" class="fmt-btn active" data-fmt="wav">
+        <span class="fmt-name">WAV Pro</span>
+        <span class="fmt-desc">Sem perdas (Offline)</span>
+      </button>
+      <button type="button" class="fmt-btn" data-fmt="mp3">
+        <span class="fmt-name">MP3 320k</span>
+        <span class="fmt-desc">Alta qualidade • Leve</span>
+      </button>
+      <button type="button" class="fmt-btn" data-fmt="mp4">
+        <span class="fmt-name">MP4 HD</span>
+        <span class="fmt-desc">Capa Vídeo + AAC</span>
+      </button>
+    </div>
   </div>
   <div class="file-name-box">
     <div class="file-name-head">
@@ -120,7 +145,7 @@ audio{width:100%;display:block;border-radius:8px}
     </div>
     <div class="file-name-input-wrap">
       <input type="text" id="mixFileNameInput" placeholder="FMix - Títulos do Mix"/>
-      <span class="ext-badge">.wav</span>
+      <span class="ext-badge" id="extBadge">.wav</span>
     </div>
   </div>
   <div class="player-wrap"><audio id="audioPlayer" controls></audio></div>
@@ -137,11 +162,17 @@ audio{width:100%;display:block;border-radius:8px}
 </div>
 </div>
 <script>
-let tracks=[],finalWavBlob=null,finalAudioUrl=null,savedContentUri=null,cachedUri=null,cachedKey='';
-const multiInput=document.getElementById('multiInput'),trackList=document.getElementById('trackList'),topCount=document.getElementById('topCount'),listTitle=document.getElementById('listTitle'),btnClear=document.getElementById('btnClear'),btnMake=document.getElementById('btnMake'),statusInfo=document.getElementById('statusInfo'),msgBox=document.getElementById('msgBox'),setupCard=document.getElementById('setupCard'),progressBox=document.getElementById('progressBox'),progressSub=document.getElementById('progressSub'),barFill=document.getElementById('barFill'),resultBox=document.getElementById('resultBox'),resultMeta=document.getElementById('resultMeta'),fileSizeTag=document.getElementById('fileSizeTag'),summaryChips=document.getElementById('summaryChips'),audioPlayer=document.getElementById('audioPlayer'),mixFileNameInput=document.getElementById('mixFileNameInput'),btnAutoName=document.getElementById('btnAutoName'),btnSave=document.getElementById('btnSave'),btnShare=document.getElementById('btnShare'),btnReset=document.getElementById('btnReset'),saveProgressWrap=document.getElementById('saveProgressWrap'),saveProgLabel=document.getElementById('saveProgLabel'),saveProgPct=document.getElementById('saveProgPct'),saveBarFill=document.getElementById('saveBarFill'),saveFeedback=document.getElementById('saveFeedback');
+const TRANSITION_SEC = 2.2; // Tempo de transição: 2,20s antes de entrar a próxima música
+
+let tracks=[],finalWavBlob=null,finalAudioUrl=null,savedContentUri=null,savedUriKey='',cachedUri=null,cachedKey='';
+let currentFormat='wav',convertedBlobs={wav:null,mp3:null,mp4:null},mp4HasVideo=true;
+let masterSampleRate=44100,masterTotalFrames=0,currentMixTitle='FMix',currentTrackTitles=[];
+
+const multiInput=document.getElementById('multiInput'),trackList=document.getElementById('trackList'),topCount=document.getElementById('topCount'),listTitle=document.getElementById('listTitle'),btnClear=document.getElementById('btnClear'),btnMake=document.getElementById('btnMake'),statusInfo=document.getElementById('statusInfo'),msgBox=document.getElementById('msgBox'),setupCard=document.getElementById('setupCard'),progressBox=document.getElementById('progressBox'),progressSub=document.getElementById('progressSub'),barFill=document.getElementById('barFill'),resultBox=document.getElementById('resultBox'),resultMeta=document.getElementById('resultMeta'),audioQualityTag=document.getElementById('audioQualityTag'),fileSizeTag=document.getElementById('fileSizeTag'),summaryChips=document.getElementById('summaryChips'),formatGrid=document.getElementById('formatGrid'),extBadge=document.getElementById('extBadge'),audioPlayer=document.getElementById('audioPlayer'),mixFileNameInput=document.getElementById('mixFileNameInput'),btnAutoName=document.getElementById('btnAutoName'),btnSave=document.getElementById('btnSave'),btnShare=document.getElementById('btnShare'),btnReset=document.getElementById('btnReset'),saveProgressWrap=document.getElementById('saveProgressWrap'),saveProgLabel=document.getElementById('saveProgLabel'),saveProgPct=document.getElementById('saveProgPct'),saveBarFill=document.getElementById('saveBarFill'),saveFeedback=document.getElementById('saveFeedback');
 
 function showError(t){msgBox.textContent=t;msgBox.style.display=t?'block':'none'}
 function escapeHtml(s){return s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 function addFiles(fl){
   showError('');
@@ -187,7 +218,7 @@ function generateSmartMixName(list){
 }
 
 function sanitizeFileName(name){
-  let c=(name||'FMix - Seleção Especial').trim().replace(/\.wav$/i,'').replace(/[\\/:*?"<>|]/g,'-').replace(/\s+/g,' ').trim();
+  let c=(name||'FMix - Seleção Especial').trim().replace(/\.(wav|mp3|mp4|m4a)$/i,'').replace(/[\\/:*?"<>|]/g,'-').replace(/\s+/g,' ').trim();
   return (c.length>85?c.slice(0,85).trim():c)||'FMix - Seleção Especial';
 }
 function fmtDur(sec){return `${String(Math.floor(sec/60)).padStart(2,'0')}:${String(Math.floor(sec%60)).padStart(2,'0')}`}
@@ -231,11 +262,43 @@ function analyzeTrackClip(buf,idx,targetSr){
   return{buf,startFrame,frameCount,sr,gain,outFrames};
 }
 
+function updateFormatUI(){
+  formatGrid.querySelectorAll('.fmt-btn').forEach(b=>b.classList.toggle('active',b.dataset.fmt===currentFormat));
+  extBadge.textContent=`.${currentFormat}`;
+  const activeBlob=convertedBlobs[currentFormat];
+  if(currentFormat==='wav'){
+    audioQualityTag.innerHTML='Áudio: <span>WAV Pro Sem Perdas</span>';
+    btnSave.textContent='💾 Salvar WAV em Downloads';
+    if(activeBlob)fileSizeTag.innerHTML=`Tamanho: <span>${(activeBlob.size/1048576).toFixed(1)} MB</span>`;
+  }else if(currentFormat==='mp3'){
+    audioQualityTag.innerHTML='Áudio: <span>MP3 320 kbps (Máxima)</span>';
+    btnSave.textContent='💾 Converter e Salvar MP3';
+    const estMB=((masterTotalFrames/masterSampleRate)*(320000/8))/1048576;
+    fileSizeTag.innerHTML=activeBlob?`Tamanho: <span>${(activeBlob.size/1048576).toFixed(1)} MB</span>`:`Tamanho: <span>~${estMB.toFixed(1)} MB (MP3)</span>`;
+  }else{
+    audioQualityTag.innerHTML='Formato: <span>MP4 HD (Capa + AAC)</span>';
+    btnSave.textContent='💾 Converter e Salvar MP4';
+    const estMB=((masterTotalFrames/masterSampleRate)*((256000+250000)/8))/1048576;
+    fileSizeTag.innerHTML=activeBlob?`Tamanho: <span>${(activeBlob.size/1048576).toFixed(1)} MB</span>`:`Tamanho: <span>~${estMB.toFixed(1)} MB (MP4)</span>`;
+  }
+}
+
+formatGrid.addEventListener('click',e=>{
+  const btn=e.target.closest('.fmt-btn');
+  if(!btn||btnSave.disabled)return;
+  currentFormat=btn.dataset.fmt;
+  saveFeedback.style.display='none';
+  saveFeedback.classList.remove('err');
+  updateFormatUI();
+});
+
 btnAutoName.addEventListener('click',()=>{mixFileNameInput.value=generateSmartMixName(tracks)});
 
 btnMake.addEventListener('click',async()=>{
   if(tracks.length<2)return;
-  showError('');saveFeedback.style.display='none';saveFeedback.classList.remove('err');saveProgressWrap.style.display='none';savedContentUri=null;cachedUri=null;cachedKey='';
+  showError('');saveFeedback.style.display='none';saveFeedback.classList.remove('err');saveProgressWrap.style.display='none';
+  savedContentUri=null;savedUriKey='';cachedUri=null;cachedKey='';
+  convertedBlobs={wav:null,mp3:null,mp4:null};currentFormat='wav';
   setupCard.style.display='none';resultBox.style.display='none';progressBox.style.display='block';barFill.style.width='5%';
   try{
     const sampleRate=44100,audioCtx=new(window.AudioContext||window.webkitAudioContext)({sampleRate}),clips=[];
@@ -245,10 +308,10 @@ btnMake.addEventListener('click',async()=>{
       const buf=await audioCtx.decodeAudioData(await tracks[i].file.arrayBuffer());
       clips.push(analyzeTrackClip(buf,i,sampleRate));
     }
-    progressSub.textContent='Aplicando transições suaves e naturais...';barFill.style.width='62%';
-    await new Promise(r=>setTimeout(r,40));
+    progressSub.textContent=`Aplicando transições suaves (${TRANSITION_SEC.toFixed(2).replace('.',',')}s)...`;barFill.style.width='62%';
+    await sleep(40);
 
-    const fadeFrames=Math.floor(7.5*sampleRate),pairFade=[];
+    const fadeFrames=Math.floor(TRANSITION_SEC*sampleRate),pairFade=[];
     for(let i=0;i<clips.length-1;i++){
       pairFade[i]=Math.min(fadeFrames,Math.floor(clips[i].outFrames*.35),Math.floor(clips[i+1].outFrames*.35));
     }
@@ -261,7 +324,7 @@ btnMake.addEventListener('click',async()=>{
 
     for(let i=0;i<clips.length;i++){
       const c=clips[i],cf=c.outFrames,inFade=i===0?0:pairFade[i-1];
-      const outFade=i<clips.length-1?pairFade[i]:Math.min(Math.floor(3*sampleRate),Math.floor(cf*.2));
+      const outFade=i<clips.length-1?pairFade[i]:Math.min(Math.floor(TRANSITION_SEC*sampleRate),Math.floor(cf*.2));
       const ip=i===0?0:Math.max(0,writePos-inFade);
       const sL=c.buf.getChannelData(0),sR=c.buf.numberOfChannels>1?c.buf.getChannelData(1):sL,ratio=c.sr/sampleRate;
 
@@ -277,26 +340,33 @@ btnMake.addEventListener('click',async()=>{
 
       c.buf=null;writePos=ip+cf;
       barFill.style.width=`${62+Math.round(((i+1)/clips.length)*25)}%`;
-      await new Promise(r=>setTimeout(r,20));
+      await sleep(20);
     }
 
     progressSub.textContent='Masterizando áudio final em alta definição...';barFill.style.width='90%';
-    await new Promise(r=>setTimeout(r,40));
+    await sleep(40);
     let gp=0;
     for(let i=0;i<totalFrames;i+=2){const p=Math.max(Math.abs(outL[i]),Math.abs(outR[i]));if(p>gp)gp=p}
     if(gp>.94){const ms=.94/gp;for(let i=0;i<totalFrames;i++){outL[i]*=ms;outR[i]*=ms}}
 
-    const autoTitle=generateSmartMixName(tracks),allTitles=tracks.map(t=>extractCleanSongTitle(t.name)||t.name).join(' • ');
+    const autoTitle=generateSmartMixName(tracks);
+    currentTrackTitles=tracks.map(t=>extractCleanSongTitle(t.name)||t.name.replace(/\.[^/.]+$/,''));
+    const allTitles=currentTrackTitles.join(' • ');
+    currentMixTitle=autoTitle;
+    masterSampleRate=sampleRate;
+    masterTotalFrames=totalFrames;
+
     finalWavBlob=encodeWavStereo(outL,outR,sampleRate,autoTitle,allTitles);
+    convertedBlobs.wav=finalWavBlob;
     if(finalAudioUrl)URL.revokeObjectURL(finalAudioUrl);
     finalAudioUrl=URL.createObjectURL(finalWavBlob);
 
     mixFileNameInput.value=autoTitle;
-    summaryChips.innerHTML=tracks.map((t,idx)=>`<span class="song-chip">${String(idx+1).padStart(2,'0')}. ${escapeHtml(extractCleanSongTitle(t.name)||t.name.replace(/\.[^/.]+$/,''))}</span>`).join('');
+    summaryChips.innerHTML=currentTrackTitles.map((title,idx)=>`<span class="song-chip">${String(idx+1).padStart(2,'0')}. ${escapeHtml(title)}</span>`).join('');
     resultMeta.textContent=`${tracks.length} músicas • Duração: ${fmtDur(totalFrames/sampleRate)}`;
-    fileSizeTag.innerHTML=`Tamanho: <span>${(finalWavBlob.size/1048576).toFixed(1)} MB</span>`;
     audioPlayer.src=finalAudioUrl;
-    barFill.style.width='100%';await new Promise(r=>setTimeout(r,250));
+    updateFormatUI();
+    barFill.style.width='100%';await sleep(250);
     progressBox.style.display='none';resultBox.style.display='block';audioCtx.close();
   }catch(err){
     console.error(err);progressBox.style.display='none';setupCard.style.display='block';
@@ -326,60 +396,305 @@ function encodeWavStereo(left,right,sr,mixTitle,trackSummary){
   return new Blob([buf],{type:'audio/wav'});
 }
 
+function loadClassicScript(url){
+  return new Promise((res,rej)=>{
+    const s=document.createElement('script');
+    s.src=url;s.crossOrigin='anonymous';
+    s.onload=()=>res();s.onerror=()=>rej(new Error('Falha ao carregar '+url));
+    document.head.appendChild(s);
+  });
+}
+
+let cachedMp3EncoderCtor=null;
+async function getMp3EncoderCtor(){
+  if(cachedMp3EncoderCtor)return cachedMp3EncoderCtor;
+  if(window.lamejs?.Mp3Encoder){cachedMp3EncoderCtor=window.lamejs.Mp3Encoder;return cachedMp3EncoderCtor}
+  try{
+    const mod=await import('https://cdn.jsdelivr.net/npm/@breezystack/lamejs@1.2.7/+esm');
+    const ctor=mod.Mp3Encoder||mod.default?.Mp3Encoder;
+    if(ctor){cachedMp3EncoderCtor=ctor;return ctor}
+  }catch(e){console.warn('ESM lamejs falhou, tentando fallback...',e)}
+  try{
+    await loadClassicScript('https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js');
+    if(window.lamejs?.Mp3Encoder){cachedMp3EncoderCtor=window.lamejs.Mp3Encoder;return cachedMp3EncoderCtor}
+  }catch(e){console.warn('Script lamejs falhou',e)}
+  throw new Error('Não foi possível carregar o conversor MP3 (verifique sua ligação à internet ou use WAV offline).');
+}
+
+async function getMp4MuxerLib(){
+  if(window.Mp4Muxer?.Muxer)return window.Mp4Muxer;
+  try{
+    await loadClassicScript('https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js');
+    if(window.Mp4Muxer?.Muxer)return window.Mp4Muxer;
+  }catch(e){console.warn('Script mp4-muxer falhou, tentando ESM...',e)}
+  try{
+    const mod=await import('https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/+esm');
+    if(mod?.Muxer)return mod;
+  }catch(e){console.warn('ESM mp4-muxer falhou',e)}
+  throw new Error('Não foi possível carregar o conversor MP4 (verifique sua ligação à internet ou use WAV offline).');
+}
+
+async function convertWavToMp3(){
+  upSaveProg(3,'Carregando codificador MP3 320 kbps...');
+  const Mp3Encoder=await getMp3EncoderCtor();
+  const encoder=new Mp3Encoder(2,masterSampleRate,320);
+  const BLOCK_FRAMES=1152*40;
+  const mp3Chunks=[];
+  for(let startFrame=0;startFrame<masterTotalFrames;startFrame+=BLOCK_FRAMES){
+    const frames=Math.min(BLOCK_FRAMES,masterTotalFrames-startFrame);
+    const ab=await finalWavBlob.slice(44+startFrame*4,44+(startFrame+frames)*4).arrayBuffer();
+    const dv=new DataView(ab);
+    const left=new Int16Array(frames),right=new Int16Array(frames);
+    for(let i=0;i<frames;i++){
+      left[i]=dv.getInt16(i*4,true);
+      right[i]=dv.getInt16(i*4+2,true);
+    }
+    const out=encoder.encodeBuffer(left,right);
+    if(out&&out.length>0)mp3Chunks.push(new Uint8Array(out));
+    const pct=Math.min(72,5+Math.round(((startFrame+frames)/masterTotalFrames)*67));
+    upSaveProg(pct,`Convertendo para MP3 320 kbps (${Math.round(((startFrame+frames)/masterTotalFrames)*100)}%)...`);
+    await sleep(0);
+  }
+  const tail=encoder.flush();
+  if(tail&&tail.length>0)mp3Chunks.push(new Uint8Array(tail));
+  return new Blob(mp3Chunks,{type:'audio/mpeg'});
+}
+
+function drawCoverCanvas(titleText,songs,durationSec){
+  const W=720,H=720,c=document.createElement('canvas');
+  c.width=W;c.height=H;
+  const ctx=c.getContext('2d');
+  const bg=ctx.createRadialGradient(W*.5,H*.18,40,W*.5,H*.55,W*.85);
+  bg.addColorStop(0,'#1e293b');bg.addColorStop(1,'#0b0f19');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+
+  ctx.strokeStyle='#27324b';ctx.lineWidth=3;
+  ctx.beginPath();ctx.roundRect(28,28,W-56,H-56,32);ctx.stroke();
+
+  const badgeGrad=ctx.createLinearGradient(56,56,160,160);
+  badgeGrad.addColorStop(0,'#f97316');badgeGrad.addColorStop(1,'#ea580c');
+  ctx.fillStyle=badgeGrad;
+  ctx.beginPath();ctx.roundRect(56,56,104,104,24);ctx.fill();
+  ctx.fillStyle='#ffffff';ctx.font='900 32px sans-serif';ctx.textBaseline='middle';ctx.textAlign='center';
+  ctx.fillText('FMix',108,108);
+
+  ctx.textAlign='left';ctx.fillStyle='#f1f5f9';ctx.font='800 38px sans-serif';
+  ctx.fillText('FMix Music',182,92);
+  ctx.fillStyle='#fb923c';ctx.font='700 20px sans-serif';
+  ctx.fillText(`MASTERIZADO • 44.1kHz • ${fmtDur(durationSec)}`,182,132);
+
+  ctx.fillStyle='#f8fafc';ctx.font='800 28px sans-serif';
+  const safeTitle=(titleText||'FMix Music').slice(0,42);
+  ctx.fillText(safeTitle,56,216);
+
+  ctx.fillStyle='#94a3b8';ctx.font='700 17px sans-serif';
+  ctx.fillText('FAIXAS DESTE MIX:',56,268);
+
+  const maxShow=Math.min(songs.length,8);
+  for(let i=0;i<maxShow;i++){
+    const y=310+i*42;
+    ctx.fillStyle='rgba(27,36,56,0.9)';
+    ctx.beginPath();ctx.roundRect(56,y-18,W-112,34,10);ctx.fill();
+    ctx.fillStyle='#fb923c';ctx.font='800 16px sans-serif';
+    ctx.fillText(String(i+1).padStart(2,'0'),72,y);
+    ctx.fillStyle='#e2e8f0';ctx.font='600 16px sans-serif';
+    ctx.fillText((songs[i]||'').slice(0,48),110,y);
+  }
+  if(songs.length>maxShow){
+    ctx.fillStyle='#94a3b8';ctx.font='600 16px sans-serif';
+    ctx.fillText(`+ ${songs.length-maxShow} música(s)...`,56,310+maxShow*42);
+  }
+  return c;
+}
+
+async function convertWavToMp4(mixName){
+  if(!('AudioEncoder' in window)||!('AudioData' in window)){
+    throw new Error('Este aparelho não suporta WebCodecs para exportar MP4. Use MP3 320k ou WAV.');
+  }
+  upSaveProg(3,'Carregando codificador MP4 HD...');
+  const Mp4Muxer=await getMp4MuxerLib();
+
+  let audioCfg=null;
+  for(const br of [320000,256000,192000,128000]){
+    const cfg={codec:'mp4a.40.2',numberOfChannels:2,sampleRate:masterSampleRate,bitrate:br};
+    try{const sup=await AudioEncoder.isConfigSupported(cfg);if(sup.supported){audioCfg=cfg;break}}catch(_){}
+  }
+  if(!audioCfg)throw new Error('Codificador AAC para MP4 não disponível neste dispositivo. Use MP3 320k ou WAV.');
+
+  const W=720,H=720,FPS=2;
+  let videoCfg=null;
+  if('VideoEncoder' in window&&'VideoFrame' in window){
+    for(const vc of ['avc1.42001f','avc1.4d001f','avc1.42E01E']){
+      const cfg={codec:vc,width:W,height:H,bitrate:600000,framerate:FPS};
+      try{const sup=await VideoEncoder.isConfigSupported(cfg);if(sup.supported){videoCfg=cfg;break}}catch(_){}
+    }
+  }
+  mp4HasVideo=!!videoCfg;
+
+  const muxOpts={
+    target:new Mp4Muxer.ArrayBufferTarget(),
+    fastStart:'in-memory',
+    firstTimestampBehavior:'offset',
+    audio:{codec:'aac',numberOfChannels:2,sampleRate:masterSampleRate}
+  };
+  if(mp4HasVideo)muxOpts.video={codec:'avc',width:W,height:H,frameRate:FPS};
+
+  const muxer=new Mp4Muxer.Muxer(muxOpts);
+  let encoderErr=null;
+  const audioEncoder=new AudioEncoder({
+    output:(chunk,meta)=>muxer.addAudioChunk(chunk,meta),
+    error:e=>{encoderErr=e}
+  });
+  audioEncoder.configure(audioCfg);
+
+  let videoEncoder=null,bitmap=null;
+  if(mp4HasVideo){
+    videoEncoder=new VideoEncoder({
+      output:(chunk,meta)=>muxer.addVideoChunk(chunk,meta),
+      error:e=>{encoderErr=e}
+    });
+    videoEncoder.configure(videoCfg);
+    const canvas=drawCoverCanvas(mixName,currentTrackTitles,masterTotalFrames/masterSampleRate);
+    bitmap=await createImageBitmap(canvas);
+  }
+
+  try{
+    const durationSec=masterTotalFrames/masterSampleRate;
+    if(videoEncoder&&bitmap){
+      const totalVFrames=Math.max(1,Math.ceil(durationSec*FPS));
+      for(let vf=0;vf<totalVFrames;vf++){
+        if(encoderErr)throw encoderErr;
+        while(videoEncoder.encodeQueueSize>8)await sleep(10);
+        const frame=new VideoFrame(bitmap,{
+          timestamp:Math.round((vf/FPS)*1e6),
+          duration:Math.round((1/FPS)*1e6)
+        });
+        videoEncoder.encode(frame,{keyFrame:vf%4===0});
+        frame.close();
+        if(vf%12===0){
+          upSaveProg(5+Math.round((vf/totalVFrames)*25),'Gerando capa em vídeo HD...');
+          await sleep(0);
+        }
+      }
+      await videoEncoder.flush();
+    }
+
+    const AUDIO_CHUNK_FRAMES=4410;
+    for(let startFrame=0;startFrame<masterTotalFrames;startFrame+=AUDIO_CHUNK_FRAMES){
+      if(encoderErr)throw encoderErr;
+      while(audioEncoder.encodeQueueSize>16)await sleep(8);
+      const frames=Math.min(AUDIO_CHUNK_FRAMES,masterTotalFrames-startFrame);
+      const ab=await finalWavBlob.slice(44+startFrame*4,44+(startFrame+frames)*4).arrayBuffer();
+      const dv=new DataView(ab);
+      const planar=new Float32Array(frames*2);
+      for(let i=0;i<frames;i++){
+        const l=dv.getInt16(i*4,true),r=dv.getInt16(i*4+2,true);
+        planar[i]=l<0?l/32768:l/32767;
+        planar[frames+i]=r<0?r/32768:r/32767;
+      }
+      const ad=new AudioData({
+        format:'f32-planar',
+        sampleRate:masterSampleRate,
+        numberOfFrames:frames,
+        numberOfChannels:2,
+        timestamp:Math.round((startFrame/masterSampleRate)*1e6),
+        data:planar
+      });
+      audioEncoder.encode(ad);
+      ad.close();
+
+      if(startFrame%(AUDIO_CHUNK_FRAMES*8)===0){
+        const ratio=(startFrame+frames)/masterTotalFrames;
+        upSaveProg(Math.min(72,30+Math.round(ratio*42)),`Codificando áudio AAC (${Math.round(ratio*100)}%)...`);
+        await sleep(0);
+      }
+    }
+    await audioEncoder.flush();
+    if(encoderErr)throw encoderErr;
+
+    muxer.finalize();
+    const mime=mp4HasVideo?'video/mp4':'audio/mp4';
+    return new Blob([muxer.target.buffer],{type:mime});
+  }finally{
+    if(bitmap)bitmap.close();
+    try{if(audioEncoder.state!=='closed')audioEncoder.close()}catch(_){}
+    try{if(videoEncoder&&videoEncoder.state!=='closed')videoEncoder.close()}catch(_){}
+  }
+}
+
+async function getActiveBlob(fmt,mixName){
+  if(fmt==='wav')return{blob:finalWavBlob,mime:'audio/wav',ext:'wav'};
+  if(fmt==='mp3'){
+    if(!convertedBlobs.mp3)convertedBlobs.mp3=await convertWavToMp3();
+    fileSizeTag.innerHTML=`Tamanho: <span>${(convertedBlobs.mp3.size/1048576).toFixed(1)} MB</span>`;
+    return{blob:convertedBlobs.mp3,mime:'audio/mpeg',ext:'mp3'};
+  }
+  if(!convertedBlobs.mp4)convertedBlobs.mp4=await convertWavToMp4(mixName);
+  fileSizeTag.innerHTML=`Tamanho: <span>${(convertedBlobs.mp4.size/1048576).toFixed(1)} MB</span>`;
+  return{blob:convertedBlobs.mp4,mime:mp4HasVideo?'video/mp4':'audio/mp4',ext:'mp4'};
+}
+
 function u8ToB64(u8){let b='';for(let i=0;i<u8.length;i+=0x8000)b+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(b)}
 function upSaveProg(p,l){saveProgressWrap.style.display='block';saveBarFill.style.width=`${p}%`;saveProgPct.textContent=`${p}%`;if(l)saveProgLabel.textContent=l}
 
-async function saveViaFMixSaver(fn){
+async function saveViaFMixSaver(blob,fn,mime){
   const saver=window.Capacitor?.Plugins?.FMixSaver;
   if(!saver)return null;
-  await saver.startSave({filename:fn,mimeType:'audio/wav'});
-  const CHUNK=1200000,total=finalWavBlob.size;
+  await saver.startSave({filename:fn,mimeType:mime});
+  const CHUNK=1200000,total=blob.size;
   for(let off=0;off<total;off+=CHUNK){
     const end=Math.min(total,off+CHUNK);
-    const b64=u8ToB64(new Uint8Array(await finalWavBlob.slice(off,end).arrayBuffer()));
+    const b64=u8ToB64(new Uint8Array(await blob.slice(off,end).arrayBuffer()));
     await saver.writeChunk({base64:b64});
-    upSaveProg(Math.min(95,Math.round((end/total)*95)),'Gravando na pasta Download...');
+    upSaveProg(Math.min(97,75+Math.round((end/total)*22)),'Gravando na pasta Download...');
   }
   const res=await saver.finishSave();
   return res?.uri||'ok';
 }
 
-async function ensureCached(fn){
+async function ensureCached(blob,fn){
   const fs=window.Capacitor?.Plugins?.Filesystem;if(!fs)return null;
-  const k=`${fn}_${finalWavBlob.size}`;if(cachedUri&&cachedKey===k)return cachedUri;
-  const CHUNK=1200000,total=finalWavBlob.size;
+  const k=`${fn}_${blob.size}_${blob.type}`;if(cachedUri&&cachedKey===k)return cachedUri;
+  const CHUNK=1200000,total=blob.size;
   for(let off=0;off<total;off+=CHUNK){
-    const end=Math.min(total,off+CHUNK),b64=u8ToB64(new Uint8Array(await finalWavBlob.slice(off,end).arrayBuffer()));
+    const end=Math.min(total,off+CHUNK),b64=u8ToB64(new Uint8Array(await blob.slice(off,end).arrayBuffer()));
     if(off===0)await fs.writeFile({path:fn,data:b64,directory:'CACHE'});
     else await fs.appendFile({path:fn,data:b64,directory:'CACHE'});
-    upSaveProg(Math.min(88,Math.round((end/total)*88)),'Preparando arquivo...');
+    upSaveProg(Math.min(92,75+Math.round((end/total)*17)),'Preparando arquivo...');
   }
   cachedUri=(await fs.getUri({path:fn,directory:'CACHE'})).uri;cachedKey=k;return cachedUri;
 }
 
-function browserDl(fn){const a=document.createElement('a');a.href=finalAudioUrl;a.download=fn;document.body.appendChild(a);a.click();document.body.removeChild(a)}
+function browserDl(blob,fn){
+  const u=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=u;a.download=fn;document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(u),10000);
+}
 
 btnSave.addEventListener('click',async()=>{
   if(!finalWavBlob)return;
-  const clean=sanitizeFileName(mixFileNameInput.value),fn=`${clean}.wav`;
-  btnSave.disabled=true;btnShare.disabled=true;btnSave.textContent='⏳ Salvando em Downloads...';
-  saveFeedback.style.display='none';saveFeedback.classList.remove('err');upSaveProg(2,'Iniciando salvamento...');
+  const fmt=currentFormat,clean=sanitizeFileName(mixFileNameInput.value),fn=`${clean}.${fmt}`;
+  btnSave.disabled=true;btnShare.disabled=true;btnSave.textContent='⏳ Processando...';
+  saveFeedback.style.display='none';saveFeedback.classList.remove('err');upSaveProg(2,'Iniciando...');
   try{
+    const {blob,mime}=await getActiveBlob(fmt,clean);
+    const uriKey=`${fn}_${blob.size}_${mime}`;
     const cap=window.Capacitor,isNat=!!(cap&&typeof cap.isNativePlatform==='function'&&cap.isNativePlatform());
     if(isNat&&cap.Plugins?.FMixSaver){
-      savedContentUri=await saveViaFMixSaver(fn);
+      savedContentUri=await saveViaFMixSaver(blob,fn,mime);
+      savedUriKey=uriKey;
       upSaveProg(100,'Concluído!');
-      saveFeedback.innerHTML=`<div class="fb-title">✅ Mix salvo direto em Downloads!</div><div class="fb-path">📁 Pasta Download / <strong>${escapeHtml(fn)}</strong></div>`;
+      saveFeedback.innerHTML=`<div class="fb-title">✅ Mix ${fmt.toUpperCase()} salvo direto em Downloads!</div><div class="fb-path">📁 Pasta Download / <strong>${escapeHtml(fn)}</strong></div>`;
       saveFeedback.style.display='block';
     }else if(isNat&&cap.Plugins?.FileSharer&&cap.Plugins?.Filesystem){
-      const uri=await ensureCached(fn);upSaveProg(94,'Gravando em Downloads...');
-      await cap.Plugins.FileSharer.save({filename:fn,contentType:'audio/wav',path:uri});
+      const uri=await ensureCached(blob,fn);upSaveProg(95,'Gravando em Downloads...');
+      await cap.Plugins.FileSharer.save({filename:fn,contentType:mime,path:uri});
       upSaveProg(100,'Concluído!');
-      saveFeedback.innerHTML=`<div class="fb-title">✅ Mix salvo direto em Downloads!</div><div class="fb-path">📁 Pasta Download / <strong>${escapeHtml(fn)}</strong></div>`;
+      saveFeedback.innerHTML=`<div class="fb-title">✅ Mix ${fmt.toUpperCase()} salvo direto em Downloads!</div><div class="fb-path">📁 Pasta Download / <strong>${escapeHtml(fn)}</strong></div>`;
       saveFeedback.style.display='block';
     }else if(!isNat){
-      upSaveProg(100,'Enviando para Downloads...');browserDl(fn);
-      saveFeedback.innerHTML=`<div class="fb-title">✅ Transferência iniciada!</div><div class="fb-path">📁 Downloads / <strong>${escapeHtml(fn)}</strong></div>`;
+      upSaveProg(100,'Enviando para Downloads...');browserDl(blob,fn);
+      saveFeedback.innerHTML=`<div class="fb-title">✅ Transferência (${fmt.toUpperCase()}) iniciada!</div><div class="fb-path">📁 Downloads / <strong>${escapeHtml(fn)}</strong></div>`;
       saveFeedback.style.display='block';
     }else{
       throw new Error('Plugin de salvamento não disponível neste APK.');
@@ -387,36 +702,49 @@ btnSave.addEventListener('click',async()=>{
   }catch(err){
     console.error(err);
     saveFeedback.classList.add('err');
-    saveFeedback.innerHTML=`<div class="fb-title">❌ Não foi possível salvar direto</div><div class="fb-path">${escapeHtml(err?.message||'Erro desconhecido')}. Tente o botão "Partilhar Mix" abaixo!</div>`;
+    saveFeedback.innerHTML=`<div class="fb-title">❌ Não foi possível salvar</div><div class="fb-path">${escapeHtml(err?.message||'Erro desconhecido')}</div>`;
     saveFeedback.style.display='block';
   }finally{
-    btnSave.disabled=false;btnShare.disabled=false;btnSave.textContent='💾 Salvar Direto em Downloads';
+    btnSave.disabled=false;btnShare.disabled=false;updateFormatUI();
     setTimeout(()=>{saveProgressWrap.style.display='none'},1800);
   }
 });
 
 btnShare.addEventListener('click',async()=>{
   if(!finalWavBlob)return;
-  const clean=sanitizeFileName(mixFileNameInput.value),fn=`${clean}.wav`;
+  const fmt=currentFormat,clean=sanitizeFileName(mixFileNameInput.value),fn=`${clean}.${fmt}`;
   btnShare.disabled=true;btnSave.disabled=true;
+  saveFeedback.style.display='none';saveFeedback.classList.remove('err');
   try{
+    const {blob,mime}=await getActiveBlob(fmt,clean);
+    const uriKey=`${fn}_${blob.size}_${mime}`;
     const cap=window.Capacitor,isNat=!!(cap&&typeof cap.isNativePlatform==='function'&&cap.isNativePlatform());
-    if(isNat&&savedContentUri&&cap.Plugins?.Share){
+    if(isNat&&savedContentUri&&savedUriKey===uriKey&&cap.Plugins?.Share){
       await cap.Plugins.Share.share({title:clean,text:`Ouça meu novo mix feito no FMix Music: ${clean}`,url:savedContentUri,dialogTitle:'Partilhar FMix'});
     }else if(isNat&&cap.Plugins?.FileSharer&&cap.Plugins?.Filesystem){
-      upSaveProg(10,'Preparando para partilhar...');const uri=await ensureCached(fn);upSaveProg(100,'Abrindo opções...');
-      await cap.Plugins.FileSharer.share({filename:fn,contentType:'audio/wav',path:uri,title:clean,text:`Ouça meu novo mix feito no FMix Music: ${clean}`});
+      upSaveProg(75,'Preparando para partilhar...');const uri=await ensureCached(blob,fn);upSaveProg(100,'Abrindo opções...');
+      await cap.Plugins.FileSharer.share({filename:fn,contentType:mime,path:uri,title:clean,text:`Ouça meu novo mix feito no FMix Music: ${clean}`});
     }else if(isNat&&cap.Plugins?.Filesystem&&cap.Plugins?.Share){
-      upSaveProg(10,'Preparando para partilhar...');const uri=await ensureCached(fn);upSaveProg(100,'Abrindo opções...');
+      upSaveProg(75,'Preparando para partilhar...');const uri=await ensureCached(blob,fn);upSaveProg(100,'Abrindo opções...');
       await cap.Plugins.Share.share({title:clean,text:`Ouça meu novo mix feito no FMix Music: ${clean}`,url:uri,dialogTitle:'Partilhar FMix'});
     }else if(navigator.share){
-      await navigator.share({title:clean,files:[new File([finalWavBlob],fn,{type:'audio/wav'})]});
+      await navigator.share({title:clean,files:[new File([blob],fn,{type:mime})]});
     }else{btnSave.click()}
-  }catch(e){console.log(e)}
-  finally{btnShare.disabled=false;btnSave.disabled=false;saveProgressWrap.style.display='none'}
+  }catch(err){
+    console.log(err);
+    if(err?.name!=='AbortError'){
+      saveFeedback.classList.add('err');
+      saveFeedback.innerHTML=`<div class="fb-title">❌ Erro ao partilhar</div><div class="fb-path">${escapeHtml(err?.message||'Erro desconhecido')}</div>`;
+      saveFeedback.style.display='block';
+    }
+  }finally{btnShare.disabled=false;btnSave.disabled=false;saveProgressWrap.style.display='none'}
 });
 
-btnReset.addEventListener('click',()=>{audioPlayer.pause();resultBox.style.display='none';setupCard.style.display='block';saveFeedback.style.display='none';saveFeedback.classList.remove('err');saveProgressWrap.style.display='none'});
+btnReset.addEventListener('click',()=>{
+  audioPlayer.pause();resultBox.style.display='none';setupCard.style.display='block';
+  saveFeedback.style.display='none';saveFeedback.classList.remove('err');saveProgressWrap.style.display='none';
+  convertedBlobs={wav:null,mp3:null,mp4:null};finalWavBlob=null;
+});
 </script>
 </body>
 </html>
