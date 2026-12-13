@@ -90,7 +90,7 @@ audio{width:100%;display:block;border-radius:8px}
 </header>
 <div class="card" id="setupCard">
   <div class="step-title"><span>1. Adicione suas músicas na lista</span></div>
-  <p class="helper-txt">Escolha quantas músicas quiser! Cada faixa toca até ~2m20s e já puxa a próxima cravada na batida, com troca de grave, eco suave e motor rápido.</p>
+  <p class="helper-txt">Escolha quantas músicas quiser! Cada faixa toca até ~2m20s e já puxa a próxima cravada na batida, com troca de grave, eco suave e finalização elegante.</p>
   <input type="file" id="multiInput" class="native-file-input" accept="audio/*" multiple/>
   <div class="list-header">
     <span id="listTitle">LISTA DO MIX (0)</span>
@@ -374,9 +374,8 @@ btnMake.addEventListener('click',async()=>{
     const wavParts=!useMp3?[null]:null;
     let totalWavPcmBytes=0;
 
-    // Buffer de sobra para manter blocos exatos de 1152 amostras no MP3
     let remL=new Int16Array(0),remR=new Int16Array(0);
-    const BLOCK=1152*64; // blocos grandes de ~1.67s (muito mais rapido!)
+    const BLOCK=1152*64;
 
     async function pushChunkToEncoder(cL,cR){
       const len=cL.length;
@@ -423,15 +422,18 @@ btnMake.addEventListener('click',async()=>{
         next=analyzeTrackClip(nb,i+1,sampleRate);
       }
 
+      // Ultima musica faz fade-out suave de 6.5s baixando a intensidade devagar + 0.5s silencio limpo
       const outFade=next
         ?Math.min(fadeMax,Math.floor(cur.outFrames*.35),Math.floor(next.outFrames*.35))
-        :Math.min(Math.floor(3*sampleRate),Math.floor(cur.outFrames*.2));
+        :Math.min(Math.floor(6.5*sampleRate),Math.floor(cur.outFrames*.30));
 
-      const chunkLen=Math.max(1,cur.outFrames-inFade);
+      const baseLen=Math.max(1,cur.outFrames-inFade);
+      const padEnd=next?0:Math.floor(.5*sampleRate);
+      const chunkLen=baseLen+padEnd;
       const chunkL=new Float32Array(chunkLen),chunkR=new Float32Array(chunkLen);
 
       if(carryL){
-        const cl=Math.min(carryL.length,chunkLen);
+        const cl=Math.min(carryL.length,baseLen);
         for(let k=0;k<cl;k++){chunkL[k]+=carryL[k];chunkR[k]+=carryR[k]}
         carryL=null;carryR=null;
       }
@@ -440,17 +442,17 @@ btnMake.addEventListener('click',async()=>{
       const nL=next?next.buf.getChannelData(0):null,nR=next?(next.buf.numberOfChannels>1?next.buf.getChannelData(1):nL):null,nRatio=next?(next.sr/sampleRate):1;
       const dL=next?new Float32Array(dLen):null,dR=next?new Float32Array(dLen):null;
       let lpL=0,lpR=0,nLpL=0,nLpR=0,dp=0;
-      const fadeStartK=chunkLen-outFade;
+      const fadeStartK=baseLen-outFade;
 
-      for(let k=0;k<chunkLen;k++){
+      for(let k=0;k<baseLen;k++){
         const f=inFade+k;
         const si=cur.startFrame+Math.min(cur.frameCount-1,Math.floor(f*ratio));
         let vL=(sL[si]||0)*cur.gain,vR=(sR[si]||0)*cur.gain;
 
         if(k>=fadeStartK){
           const t=(k-fadeStartK)/outFade;
-          const envOut=Math.cos(Math.min(1,t/.92)*Math.PI*.5);
           if(next){
+            const envOut=Math.cos(Math.min(1,t/.92)*Math.PI*.5);
             lpL+=alpha*(vL-lpL);lpR+=alpha*(vR-lpR);
             const hpL=vL-lpL,hpR=vR-lpR;
             const bOut=Math.max(0,1-Math.min(1,t/.52));
@@ -470,6 +472,7 @@ btnMake.addEventListener('click',async()=>{
             chunkL[k]+=vL*envOut+wetL*.6+nvL*envIn;
             chunkR[k]+=vR*envOut+wetR*.6+nvR*envIn;
           }else{
+            const envOut=Math.pow(Math.max(0,1-t),1.85);
             chunkL[k]+=vL*envOut;chunkR[k]+=vR*envOut;
           }
         }else{
