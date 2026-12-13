@@ -90,7 +90,7 @@ audio{width:100%;display:block;border-radius:8px}
 </header>
 <div class="card" id="setupCard">
   <div class="step-title"><span>1. Adicione suas músicas na lista</span></div>
-  <p class="helper-txt">Escolha suas músicas abaixo. Cada faixa toca até ~2m20s e já puxa a próxima cravada na batida, com troca de grave e eco suave de rádio!</p>
+  <p class="helper-txt">Escolha quantas músicas quiser! Cada faixa toca até ~2m20s e já puxa a próxima cravada na batida, com troca de grave, eco suave e motor rápido.</p>
   <input type="file" id="multiInput" class="native-file-input" accept="audio/*" multiple/>
   <div class="list-header">
     <span id="listTitle">LISTA DO MIX (0)</span>
@@ -276,7 +276,6 @@ function analyzeTrackClip(buf,idx,targetSr){
   return{buf,startFrame,frameCount,sr,gain,outFrames:Math.floor((frameCount/sr)*targetSr)};
 }
 
-// Gera capa 512x512 laranja oficial do FMix Music em JPEG
 async function makeCoverJpeg(){
   const cv=document.createElement('canvas');cv.width=512;cv.height=512;
   const ctx=cv.getContext('2d'),g=ctx.createLinearGradient(0,0,512,512);
@@ -286,7 +285,6 @@ async function makeCoverJpeg(){
   ctx.fillStyle='#ffffff';ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.font='900 154px sans-serif';ctx.fillText('FMix',256,220);
   ctx.fillStyle='rgba(255,255,255,0.92)';ctx.font='700 34px sans-serif';ctx.fillText('FMix Music',256,315);
-  // Barras estilizadas de som abaixo do titulo
   const bars=[24,44,68,52,76,48,64,36,22];
   ctx.fillStyle='rgba(255,255,255,0.85)';
   bars.forEach((h,i)=>{ctx.fillRect(154+i*24,385-h/2,12,h)});
@@ -328,110 +326,190 @@ function buildId3v23Tag(title,artist,album,jpegBytes){
   return tag;
 }
 
-async function encodeMp3Stereo(left,right,sr,mixTitle,coverBytes,onProg){
-  const enc=new lamejs.Mp3Encoder(2,sr,192),block=1152,len=left.length,parts=[];
-  const lBuf=new Int16Array(block),rBuf=new Int16Array(block);
-  let lastY=performance.now();
-  for(let i=0;i<len;i+=block){
-    const cnt=Math.min(block,len-i),ls=cnt===block?lBuf:new Int16Array(cnt),rs=cnt===block?rBuf:new Int16Array(cnt);
-    for(let j=0;j<cnt;j++){
-      const sL=Math.max(-1,Math.min(1,left[i+j])),sR=Math.max(-1,Math.min(1,right[i+j]));
-      ls[j]=sL<0?sL*0x8000:sL*0x7FFF;rs[j]=sR<0?sR*0x8000:sR*0x7FFF;
-    }
-    const mb=enc.encodeBuffer(ls,rs);
-    if(mb.length>0)parts.push(new Int8Array(mb));
-    if(performance.now()-lastY>65){
-      if(onProg)onProg(Math.round((i/len)*100));
-      await new Promise(r=>setTimeout(r,0));
-      lastY=performance.now();
-    }
-  }
-  const eb=enc.flush();
-  if(eb.length>0)parts.push(new Int8Array(eb));
-  const id3=buildId3v23Tag(mixTitle,'FMix Music','FMix Music',coverBytes);
-  return new Blob([id3,...parts],{type:'audio/mpeg'});
+function buildInfoSubchunk(id,txt){
+  const tb=new TextEncoder().encode((txt||'')+'\0'),pad=tb.length%2,buf=new Uint8Array(8+tb.length+pad);
+  for(let i=0;i<4;i++)buf[i]=id.charCodeAt(i);
+  new DataView(buf.buffer).setUint32(4,tb.length,true);buf.set(tb,8);return buf;
+}
+function buildWavHeader(pcmBytes,listSize,sr){
+  const totalBytes=44+pcmBytes+listSize,buf=new ArrayBuffer(44),v=new DataView(buf);
+  const ws=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  ws(0,'RIFF');v.setUint32(4,totalBytes-8,true);ws(8,'WAVE');ws(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);
+  v.setUint32(24,sr,true);v.setUint32(28,sr*4,true);v.setUint16(32,4,true);v.setUint16(34,16,true);ws(36,'data');v.setUint32(40,pcmBytes,true);
+  return new Uint8Array(buf);
+}
+function buildWavListChunk(mixTitle,trackSummary){
+  const inam=buildInfoSubchunk('INAM',mixTitle||'FMix'),iart=buildInfoSubchunk('IART','FMix Music'),icmt=buildInfoSubchunk('ICMT',trackSummary||'');
+  const pay=4+inam.length+iart.length+icmt.length,buf=new Uint8Array(8+pay),v=new DataView(buf.buffer);
+  'LIST'.split('').forEach((c,i)=>buf[i]=c.charCodeAt(i));
+  v.setUint32(4,pay,true);
+  'INFO'.split('').forEach((c,i)=>buf[8+i]=c.charCodeAt(i));
+  let mo=12;buf.set(inam,mo);mo+=inam.length;buf.set(iart,mo);mo+=iart.length;buf.set(icmt,mo);
+  return buf;
+}
+
+function softLimit(x){
+  if(x>0.94)return 0.94+0.05*Math.tanh((x-0.94)/0.05);
+  if(x<-0.94)return -0.94+0.05*Math.tanh((x+0.94)/0.05);
+  return x;
 }
 
 btnAutoName.addEventListener('click',()=>{mixFileNameInput.value=generateSmartMixName(tracks)});
 
 btnMake.addEventListener('click',async()=>{
-  if(tracks.length<2)return;
+  const N=tracks.length;if(N<2)return;
   showError('');saveFeedback.style.display='none';saveFeedback.classList.remove('err');saveProgressWrap.style.display='none';savedContentUri=null;cachedUri=null;cachedKey='';
-  setupCard.style.display='none';resultBox.style.display='none';progressBox.style.display='block';barFill.style.width='5%';
+  setupCard.style.display='none';resultBox.style.display='none';progressBox.style.display='block';barFill.style.width='4%';
+
+  let audioCtx=null;
   try{
-    const sampleRate=44100,audioCtx=new(window.AudioContext||window.webkitAudioContext)({sampleRate}),clips=[];
-    for(let i=0;i<tracks.length;i++){
-      progressSub.textContent=`Analisando batida (${i+1} de ${tracks.length}): ${tracks[i].name}`;
-      barFill.style.width=`${6+Math.round((i/tracks.length)*38)}%`;
-      const buf=await audioCtx.decodeAudioData(await tracks[i].file.arrayBuffer());
-      clips.push(analyzeTrackClip(buf,i,sampleRate));
-    }
-    progressSub.textContent='Mixando com encaixe na batida e eco de rádio...';barFill.style.width='48%';
-    await new Promise(r=>setTimeout(r,40));
-
-    const fadeFrames=Math.floor(7.5*sampleRate),pairFade=[];
-    for(let i=0;i<clips.length-1;i++){pairFade[i]=Math.min(fadeFrames,Math.floor(clips[i].outFrames*.35),Math.floor(clips[i+1].outFrames*.35))}
-    let totalFrames=0;
-    for(let i=0;i<clips.length;i++){totalFrames+=clips[i].outFrames-(i>0?pairFade[i-1]:0)}
-
-    const outL=new Float32Array(totalFrames),outR=new Float32Array(totalFrames);
-    const alpha=2*Math.PI*190/sampleRate,dLen=Math.floor(.36*sampleRate);
-    let writePos=0;
-
-    for(let i=0;i<clips.length;i++){
-      const c=clips[i],cf=c.outFrames,inFade=i===0?0:pairFade[i-1];
-      const outFade=i<clips.length-1?pairFade[i]:Math.min(Math.floor(3*sampleRate),Math.floor(cf*.2));
-      const ip=i===0?0:Math.max(0,writePos-inFade),sL=c.buf.getChannelData(0),sR=c.buf.numberOfChannels>1?c.buf.getChannelData(1):sL,ratio=c.sr/sampleRate;
-      const dL=new Float32Array(dLen),dR=new Float32Array(dLen);
-      let lpL=0,lpR=0,dp=0;
-
-      for(let f=0;f<cf;f++){
-        const oi=ip+f;if(oi>=totalFrames)break;
-        const si=c.startFrame+Math.min(c.frameCount-1,Math.floor(f*ratio));
-        let vL=(sL[si]||0)*c.gain,vR=(sR[si]||0)*c.gain;
-        lpL+=alpha*(vL-lpL);lpR+=alpha*(vR-lpR);
-        const hpL=vL-lpL,hpR=vR-lpR;
-        let env=1,bassKeep=1;
-        if(i>0&&f<inFade){const t=f/inFade;env*=Math.sin(Math.min(1,t/.58)*Math.PI*.5);bassKeep=Math.max(0,Math.min(1,(t-.22)/.40))}
-        if(f>cf-outFade){const t=1-((cf-f)/outFade);env*=Math.cos(Math.min(1,t/.92)*Math.PI*.5);if(i<clips.length-1)bassKeep*=Math.max(0,1-Math.min(1,t/.52))}
-        if(bassKeep<1){vL=vL*bassKeep+hpL*(1-bassKeep);vR=vR*bassKeep+hpR*(1-bassKeep)}
-        if(i<clips.length-1&&f>cf-outFade){
-          const et=(f-(cf-outFade))/outFade,send=et<.7?(et/.7)*.22:.22*(1-(et-.7)/.3),wetL=dL[dp],wetR=dR[dp];
-          dL[dp]=hpL*send+wetL*.35;dR[dp]=hpR*send+wetR*.35;dp=(dp+1)%dLen;
-          outL[oi]+=vL*env+wetL*.6;outR[oi]+=vR*env+wetR*.6;
-        }else{outL[oi]+=vL*env;outR[oi]+=vR*env}
-      }
-      if(i<clips.length-1){
-        const tail=Math.floor(1.4*sampleRate);
-        for(let e=0;e<tail;e++){const oi=ip+cf+e;if(oi>=totalFrames)break;const ft=1-(e/tail),wetL=dL[dp],wetR=dR[dp];dL[dp]=wetL*.34;dR[dp]=wetR*.34;dp=(dp+1)%dLen;outL[oi]+=wetL*.6*ft;outR[oi]+=wetR*.6*ft}
-      }
-      c.buf=null;writePos=ip+cf;
-      barFill.style.width=`${48+Math.round(((i+1)/clips.length)*22)}%`;
-      await new Promise(r=>setTimeout(r,15));
-    }
-
-    let gp=0;for(let i=0;i<totalFrames;i+=2){const p=Math.max(Math.abs(outL[i]),Math.abs(outR[i]));if(p>gp)gp=p}
-    if(gp>.94){const ms=.94/gp;for(let i=0;i<totalFrames;i++){outL[i]*=ms;outR[i]*=ms}}
-
+    const sampleRate=44100;
+    audioCtx=new(window.AudioContext||window.webkitAudioContext)({sampleRate});
     const autoTitle=generateSmartMixName(tracks),allTitles=tracks.map(t=>extractCleanSongTitle(t.name)||t.name).join(' • ');
     const coverBytes=await makeCoverJpeg();
-    const canMp3=(outFormat==='mp3'&&typeof lamejs!=='undefined'&&lamejs.Mp3Encoder);
 
-    if(canMp3){
+    const useMp3=(outFormat==='mp3'&&typeof lamejs!=='undefined'&&lamejs.Mp3Encoder);
+    const enc=useMp3?new lamejs.Mp3Encoder(2,sampleRate,192):null;
+    const mp3Parts=useMp3?[buildId3v23Tag(autoTitle,'FMix Music','FMix Music',coverBytes)]:null;
+    const wavParts=!useMp3?[null]:null;
+    let totalWavPcmBytes=0;
+
+    // Buffer de sobra para manter blocos exatos de 1152 amostras no MP3
+    let remL=new Int16Array(0),remR=new Int16Array(0);
+    const BLOCK=1152*64; // blocos grandes de ~1.67s (muito mais rapido!)
+
+    async function pushChunkToEncoder(cL,cR){
+      const len=cL.length;
+      if(!useMp3){
+        const pcm=new Int16Array(len*2);
+        for(let j=0;j<len;j++){
+          const l=softLimit(cL[j]),r=softLimit(cR[j]);
+          pcm[j*2]=l<0?l*0x8000:l*0x7FFF;pcm[j*2+1]=r<0?r*0x8000:r*0x7FFF;
+        }
+        const bytes=new Uint8Array(pcm.buffer);
+        wavParts.push(bytes);totalWavPcmBytes+=bytes.byteLength;
+        return;
+      }
+      const tot=remL.length+len,allL=new Int16Array(tot),allR=new Int16Array(tot);
+      if(remL.length){allL.set(remL,0);allR.set(remR,0)}
+      for(let j=0;j<len;j++){
+        const l=softLimit(cL[j]),r=softLimit(cR[j]);
+        allL[remL.length+j]=l<0?l*0x8000:l*0x7FFF;
+        allR[remL.length+j]=r<0?r*0x8000:r*0x7FFF;
+      }
+      const full=Math.floor(tot/1152)*1152;
+      for(let p=0;p<full;p+=BLOCK){
+        const end=Math.min(full,p+BLOCK);
+        const mb=enc.encodeBuffer(allL.subarray(p,end),allR.subarray(p,end));
+        if(mb.length>0)mp3Parts.push(new Int8Array(mb));
+        await new Promise(r=>setTimeout(r,0));
+      }
+      remL=allL.slice(full);remR=allR.slice(full);
+    }
+
+    const fadeMax=Math.floor(7.5*sampleRate),tailMax=Math.floor(1.4*sampleRate),alpha=2*Math.PI*190/sampleRate,dLen=Math.floor(.36*sampleRate);
+
+    progressSub.textContent=`Carregando faixa 1 de ${N}: ${tracks[0].name}`;
+    let cur=analyzeTrackClip(await audioCtx.decodeAudioData(await tracks[0].file.arrayBuffer()),0,sampleRate);
+    let inFade=0,carryL=null,carryR=null,totalFrames=0;
+
+    for(let i=0;i<N;i++){
+      progressSub.textContent=`Mixando faixa ${i+1} de ${N}: ${tracks[i].name}`;
+      barFill.style.width=`${8+Math.round((i/N)*86)}%`;
+
+      let next=null;
+      if(i+1<N){
+        const nb=await audioCtx.decodeAudioData(await tracks[i+1].file.arrayBuffer());
+        next=analyzeTrackClip(nb,i+1,sampleRate);
+      }
+
+      const outFade=next
+        ?Math.min(fadeMax,Math.floor(cur.outFrames*.35),Math.floor(next.outFrames*.35))
+        :Math.min(Math.floor(3*sampleRate),Math.floor(cur.outFrames*.2));
+
+      const chunkLen=Math.max(1,cur.outFrames-inFade);
+      const chunkL=new Float32Array(chunkLen),chunkR=new Float32Array(chunkLen);
+
+      if(carryL){
+        const cl=Math.min(carryL.length,chunkLen);
+        for(let k=0;k<cl;k++){chunkL[k]+=carryL[k];chunkR[k]+=carryR[k]}
+        carryL=null;carryR=null;
+      }
+
+      const sL=cur.buf.getChannelData(0),sR=cur.buf.numberOfChannels>1?cur.buf.getChannelData(1):sL,ratio=cur.sr/sampleRate;
+      const nL=next?next.buf.getChannelData(0):null,nR=next?(next.buf.numberOfChannels>1?next.buf.getChannelData(1):nL):null,nRatio=next?(next.sr/sampleRate):1;
+      const dL=next?new Float32Array(dLen):null,dR=next?new Float32Array(dLen):null;
+      let lpL=0,lpR=0,nLpL=0,nLpR=0,dp=0;
+      const fadeStartK=chunkLen-outFade;
+
+      for(let k=0;k<chunkLen;k++){
+        const f=inFade+k;
+        const si=cur.startFrame+Math.min(cur.frameCount-1,Math.floor(f*ratio));
+        let vL=(sL[si]||0)*cur.gain,vR=(sR[si]||0)*cur.gain;
+
+        if(k>=fadeStartK){
+          const t=(k-fadeStartK)/outFade;
+          const envOut=Math.cos(Math.min(1,t/.92)*Math.PI*.5);
+          if(next){
+            lpL+=alpha*(vL-lpL);lpR+=alpha*(vR-lpR);
+            const hpL=vL-lpL,hpR=vR-lpR;
+            const bOut=Math.max(0,1-Math.min(1,t/.52));
+            if(bOut<1){vL=vL*bOut+hpL*(1-bOut);vR=vR*bOut+hpR*(1-bOut)}
+
+            const send=t<.7?(t/.7)*.22:.22*(1-(t-.7)/.3),wetL=dL[dp],wetR=dR[dp];
+            dL[dp]=hpL*send+wetL*.35;dR[dp]=hpR*send+wetR*.35;dp=(dp+1)%dLen;
+
+            const nf=k-fadeStartK;
+            const nsi=next.startFrame+Math.min(next.frameCount-1,Math.floor(nf*nRatio));
+            let nvL=(nL[nsi]||0)*next.gain,nvR=(nR[nsi]||0)*next.gain;
+            nLpL+=alpha*(nvL-nLpL);nLpR+=alpha*(nvR-nLpR);
+            const envIn=Math.sin(Math.min(1,t/.58)*Math.PI*.5);
+            const bIn=Math.max(0,Math.min(1,(t-.22)/.40));
+            if(bIn<1){nvL=nvL*bIn+(nvL-nLpL)*(1-bIn);nvR=nvR*bIn+(nvR-nLpR)*(1-bIn)}
+
+            chunkL[k]+=vL*envOut+wetL*.6+nvL*envIn;
+            chunkR[k]+=vR*envOut+wetR*.6+nvR*envIn;
+          }else{
+            chunkL[k]+=vL*envOut;chunkR[k]+=vR*envOut;
+          }
+        }else{
+          chunkL[k]+=vL;chunkR[k]+=vR;
+        }
+      }
+
+      if(next){
+        carryL=new Float32Array(tailMax);carryR=new Float32Array(tailMax);
+        for(let e=0;e<tailMax;e++){
+          const ft=1-(e/tailMax),wetL=dL[dp],wetR=dR[dp];
+          dL[dp]=wetL*.34;dR[dp]=wetR*.34;dp=(dp+1)%dLen;
+          carryL[e]=wetL*.6*ft;carryR[e]=wetR*.6*ft;
+        }
+      }
+
+      totalFrames+=chunkLen;
+      cur.buf=null;
+      progressSub.textContent=useMp3?`Gravando MP3 + Capa (${i+1} de ${N})...`:`Gravando WAV (${i+1} de ${N})...`;
+      await pushChunkToEncoder(chunkL,chunkR);
+
+      cur=next;inFade=outFade;
+    }
+
+    barFill.style.width='97%';progressSub.textContent='Finalizando arquivo...';
+    if(useMp3){
+      if(remL.length>0){const mb=enc.encodeBuffer(remL,remR);if(mb.length>0)mp3Parts.push(new Int8Array(mb))}
+      const eb=enc.flush();if(eb.length>0)mp3Parts.push(new Int8Array(eb));
       finalExt='mp3';finalMime='audio/mpeg';
       masterBadge.textContent='● MASTERIZADO • MP3 192kbps';
       fmtTag.innerHTML='Áudio: <span>MP3 + Capa FMix</span>';
-      finalBlob=await encodeMp3Stereo(outL,outR,sampleRate,autoTitle,coverBytes,p=>{
-        barFill.style.width=`${70+Math.round(p*.28)}%`;
-        progressSub.textContent=`Gravando MP3 + Capa (${p}%)...`;
-      });
+      finalBlob=new Blob(mp3Parts,{type:'audio/mpeg'});
     }else{
+      const listChunk=buildWavListChunk(autoTitle,allTitles);
+      wavParts[0]=buildWavHeader(totalWavPcmBytes,listChunk.length,sampleRate);
+      wavParts.push(listChunk);
       finalExt='wav';finalMime='audio/wav';
       masterBadge.textContent='● MASTERIZADO • 44.1kHz WAV';
       fmtTag.innerHTML='Áudio: <span>WAV Pro Sem Perdas</span>';
-      progressSub.textContent='Gerando arquivo WAV em alta definição...';barFill.style.width='90%';
-      await new Promise(r=>setTimeout(r,30));
-      finalBlob=encodeWavStereo(outL,outR,sampleRate,autoTitle,allTitles);
+      finalBlob=new Blob(wavParts,{type:'audio/wav'});
     }
 
     if(finalAudioUrl)URL.revokeObjectURL(finalAudioUrl);
@@ -440,39 +518,19 @@ btnMake.addEventListener('click',async()=>{
     mixFileNameInput.value=autoTitle;
     extBadge.textContent=`.${finalExt}`;
     summaryChips.innerHTML=tracks.map((t,idx)=>`<span class="song-chip">${String(idx+1).padStart(2,'0')}. ${escapeHtml(extractCleanSongTitle(t.name)||t.name.replace(/\.[^/.]+$/,''))}</span>`).join('');
-    resultMeta.textContent=`${tracks.length} músicas • Duração: ${fmtDur(totalFrames/sampleRate)}`;
+    resultMeta.textContent=`${N} músicas • Duração: ${fmtDur(totalFrames/sampleRate)}`;
     fileSizeTag.innerHTML=`Tamanho: <span>${(finalBlob.size/1048576).toFixed(1)} MB</span>`;
     audioPlayer.src=finalAudioUrl;
     barFill.style.width='100%';await new Promise(r=>setTimeout(r,200));
-    progressBox.style.display='none';resultBox.style.display='block';audioCtx.close();
+    progressBox.style.display='none';resultBox.style.display='block';
     maybeShowInterstitial();
   }catch(err){
     console.error(err);progressBox.style.display='none';setupCard.style.display='block';
     showError('Erro ao processar as músicas. Verifique se os arquivos são áudios válidos (MP3, WAV, M4A).');
+  }finally{
+    if(audioCtx)audioCtx.close().catch(()=>{});
   }
 });
-
-function buildInfoSubchunk(id,txt){
-  const tb=new TextEncoder().encode((txt||'')+'\0'),pad=tb.length%2,buf=new Uint8Array(8+tb.length+pad);
-  for(let i=0;i<4;i++)buf[i]=id.charCodeAt(i);
-  new DataView(buf.buffer).setUint32(4,tb.length,true);buf.set(tb,8);return buf;
-}
-
-function encodeWavStereo(left,right,sr,mixTitle,trackSummary){
-  const len=left.length,pcmBytes=len*4,inam=buildInfoSubchunk('INAM',mixTitle||'FMix'),iart=buildInfoSubchunk('IART','FMix Music'),icmt=buildInfoSubchunk('ICMT',trackSummary||'');
-  const listPay=4+inam.length+iart.length+icmt.length,totalBytes=44+pcmBytes+8+listPay,buf=new ArrayBuffer(totalBytes),v=new DataView(buf),u8=new Uint8Array(buf);
-  const ws=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
-  ws(0,'RIFF');v.setUint32(4,totalBytes-8,true);ws(8,'WAVE');ws(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);
-  v.setUint32(24,sr,true);v.setUint32(28,sr*4,true);v.setUint16(32,4,true);v.setUint16(34,16,true);ws(36,'data');v.setUint32(40,pcmBytes,true);
-  let o=44;
-  for(let i=0;i<len;i++){
-    const l=Math.max(-1,Math.min(1,left[i])),r=Math.max(-1,Math.min(1,right[i]));
-    v.setInt16(o,l<0?l*0x8000:l*0x7FFF,true);v.setInt16(o+2,r<0?r*0x8000:r*0x7FFF,true);o+=4;
-  }
-  ws(o,'LIST');v.setUint32(o+4,listPay,true);ws(o+8,'INFO');
-  let mo=o+12;u8.set(inam,mo);mo+=inam.length;u8.set(iart,mo);mo+=iart.length;u8.set(icmt,mo);
-  return new Blob([buf],{type:'audio/wav'});
-}
 
 function u8ToB64(u8){let b='';for(let i=0;i<u8.length;i+=0x8000)b+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(b)}
 function upSaveProg(p,l){saveProgressWrap.style.display='block';saveBarFill.style.width=`${p}%`;saveProgPct.textContent=`${p}%`;if(l)saveProgLabel.textContent=l}
