@@ -1,4 +1,4 @@
-name: Gerar FMix APK e AAB Play Store
+name: Gerar FM Mix APK
 
 on:
   push:
@@ -15,18 +15,23 @@ jobs:
       - name: Configurar Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '20'
 
-      - name: Configurar Java 21
+      - name: Configurar Java 17
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '21'
+          java-version: '17'
 
-      - name: Preparar Capacitor, MP3 e AdMob
+      - name: Preparar Capacitor e Icone
         run: |
-          mkdir -p www
+          mkdir -p www assets
           cp index.html www/index.html
+          PNG_FILE=$(ls *.png 2>/dev/null | head -n 1)
+          if [ -n "$PNG_FILE" ]; then
+            cp "$PNG_FILE" assets/icon-only.png
+            cp "$PNG_FILE" assets/icon-foreground.png
+          fi
           cat << 'EOF' > package.json
           {
             "name": "fm-mix",
@@ -34,260 +39,43 @@ jobs:
             "private": true,
             "scripts": { "build": "echo ok" },
             "dependencies": {
-              "@capacitor/core": "^8.0.0",
-              "@capacitor/android": "^8.0.0",
-              "@capacitor/filesystem": "^8.0.0",
-              "@capacitor/share": "^8.0.0",
-              "@capgo/capacitor-file-sharer": "^8.0.0",
-              "@capacitor-community/admob": "^8.0.0",
-              "@breezystack/lamejs": "^1.2.7"
+              "@capacitor/core": "^6.1.2",
+              "@capacitor/android": "^6.1.2",
+              "@capacitor/filesystem": "^6.0.1",
+              "@capacitor/share": "^6.0.1"
             },
             "devDependencies": {
-              "@capacitor/cli": "^8.0.0"
+              "@capacitor/cli": "^6.1.2",
+              "@capacitor/assets": "^3.0.5"
             }
           }
           EOF
           cat << 'EOF' > capacitor.config.json
           {
-            "appId": "com.fmmix.app",
-            "appName": "FMix Music",
+            "appId": "com.fmmix.pro.app",
+            "appName": "FM Mix",
             "webDir": "www",
             "server": { "androidScheme": "https" }
           }
           EOF
           npm install
-          find node_modules/@breezystack/lamejs -name "lamejs.iife.js" -exec cp {} www/lamejs.iife.js \;
           npx cap add android
+          if [ -f "assets/icon-only.png" ]; then
+            npx capacitor-assets generate --android --iconBackgroundColor '#f97316'
+          fi
+          sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />\n    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />|g' android/app/src/main/AndroidManifest.xml
           npx cap sync android
 
-      - name: Configurar Icone, AdMob e Gravador Nativo
-        env:
-          ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin fonts-dejavu-core
-          cat << 'EOF' > icon_full.svg
-          <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-            <defs>
-              <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#fb923c"/>
-                <stop offset="50%" stop-color="#f97316"/>
-                <stop offset="100%" stop-color="#ea580c"/>
-              </linearGradient>
-            </defs>
-            <rect width="512" height="512" rx="112" fill="url(#g)"/>
-            <text x="256" y="295" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-weight="900" font-size="148" letter-spacing="-4" fill="#ffffff">FMix</text>
-          </svg>
-          EOF
-          cat << 'EOF' > icon_fg.svg
-          <svg xmlns="http://www.w3.org/2000/svg" width="432" height="432" viewBox="0 0 432 432">
-            <text x="216" y="250" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-weight="900" font-size="108" letter-spacing="-3" fill="#ffffff">FMix</text>
-          </svg>
-          EOF
-          RES="android/app/src/main/res"
-          for pair in "mdpi:48:108" "hdpi:72:162" "xhdpi:96:216" "xxhdpi:144:324" "xxxhdpi:192:432"; do
-            d="${pair%%:*}"; rest="${pair#*:}"; s="${rest%%:*}"; f="${rest#*:}"
-            mkdir -p "$RES/mipmap-$d"
-            rsvg-convert -w "$s" -h "$s" icon_full.svg -o "$RES/mipmap-$d/ic_launcher.png"
-            rsvg-convert -w "$s" -h "$s" icon_full.svg -o "$RES/mipmap-$d/ic_launcher_round.png"
-            rsvg-convert -w "$f" -h "$f" icon_fg.svg -o "$RES/mipmap-$d/ic_launcher_foreground.png"
-          done
-          mkdir -p "$RES/values" "$RES/mipmap-anydpi-v26"
-          cat << 'EOF' > "$RES/values/ic_launcher_background.xml"
-          <?xml version="1.0" encoding="utf-8"?>
-          <resources>
-              <color name="ic_launcher_background">#F97316</color>
-          </resources>
-          EOF
-          cat << 'EOF' > "$RES/mipmap-anydpi-v26/ic_launcher.xml"
-          <?xml version="1.0" encoding="utf-8"?>
-          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-              <background android:drawable="@color/ic_launcher_background"/>
-              <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
-          </adaptive-icon>
-          EOF
-          cp "$RES/mipmap-anydpi-v26/ic_launcher.xml" "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
-
-          python3 - << 'PYEOF'
-          import os, re
-          admob_id = os.environ.get("ADMOB_APP_ID") or "ca-app-pub-3940256099942544~3347511713"
-          run_num = int(os.environ.get("GITHUB_RUN_NUMBER", "1"))
-          vcode = run_num + 10
-          vname = f"1.0.{run_num}"
-
-          sp = "android/app/src/main/res/values/strings.xml"
-          with open(sp, "r", encoding="utf-8") as f:
-              st = f.read()
-          if "admob_app_id" not in st:
-              st = st.replace("</resources>", f'    <string name="admob_app_id">{admob_id}</string>\n</resources>')
-              with open(sp, "w", encoding="utf-8") as f:
-                  f.write(st)
-
-          mp = "android/app/src/main/AndroidManifest.xml"
-          with open(mp, "r", encoding="utf-8") as f:
-              mt = f.read()
-          if "com.google.android.gms.ads.APPLICATION_ID" not in mt:
-              meta = '        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="@string/admob_app_id"/>\n    </application>'
-              mt = mt.replace("</application>", meta)
-              with open(mp, "w", encoding="utf-8") as f:
-                  f.write(mt)
-
-          gp = "android/app/build.gradle"
-          with open(gp, "r", encoding="utf-8") as f:
-              gt = f.read()
-          gt = re.sub(r'versionCode\s+\d+', f'versionCode {vcode}', gt)
-          gt = re.sub(r'versionName\s+"[^"]*"', f'versionName "{vname}"', gt)
-          with open(gp, "w", encoding="utf-8") as f:
-              f.write(gt)
-          PYEOF
-
-          JAVA_DIR="android/app/src/main/java/com/fmmix/app"
-          cat << 'EOF' > "$JAVA_DIR/FMixSaverPlugin.java"
-          package com.fmmix.app;
-
-          import android.content.ContentResolver;
-          import android.content.ContentValues;
-          import android.net.Uri;
-          import android.os.Build;
-          import android.os.Environment;
-          import android.provider.MediaStore;
-          import android.util.Base64;
-          import com.getcapacitor.JSObject;
-          import com.getcapacitor.Plugin;
-          import com.getcapacitor.PluginCall;
-          import com.getcapacitor.PluginMethod;
-          import com.getcapacitor.annotation.CapacitorPlugin;
-          import java.io.File;
-          import java.io.FileOutputStream;
-          import java.io.OutputStream;
-
-          @CapacitorPlugin(name = "FMixSaver")
-          public class FMixSaverPlugin extends Plugin {
-              private OutputStream currentStream = null;
-              private Uri currentUri = null;
-
-              @PluginMethod
-              public void startSave(PluginCall call) {
-                  String filename = call.getString("filename", "FMix-Mix.mp3");
-                  String mime = call.getString("mimeType", "audio/mpeg");
-                  try {
-                      closeQuietly();
-                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                          ContentResolver resolver = getContext().getContentResolver();
-                          ContentValues values = new ContentValues();
-                          values.put(MediaStore.Downloads.DISPLAY_NAME, filename);
-                          values.put(MediaStore.Downloads.MIME_TYPE, mime);
-                          values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
-                          values.put(MediaStore.Downloads.IS_PENDING, 1);
-                          currentUri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
-                          if (currentUri == null) {
-                              call.reject("Nao foi possivel criar arquivo em Downloads");
-                              return;
-                          }
-                          currentStream = resolver.openOutputStream(currentUri);
-                      } else {
-                          File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
-                          if (!dir.exists()) dir.mkdirs();
-                          File outFile = new File(dir, filename);
-                          currentStream = new FileOutputStream(outFile);
-                          currentUri = Uri.fromFile(outFile);
-                      }
-                      call.resolve();
-                  } catch (Exception e) {
-                      closeQuietly();
-                      call.reject("Erro startSave: " + e.getMessage());
-                  }
-              }
-
-              @PluginMethod
-              public void writeChunk(PluginCall call) {
-                  String b64 = call.getString("base64");
-                  if (b64 == null || currentStream == null) {
-                      call.reject("Stream nao iniciado");
-                      return;
-                  }
-                  try {
-                      byte[] bytes = Base64.decode(b64, Base64.DEFAULT);
-                      currentStream.write(bytes);
-                      call.resolve();
-                  } catch (Exception e) {
-                      closeQuietly();
-                      call.reject("Erro writeChunk: " + e.getMessage());
-                  }
-              }
-
-              @PluginMethod
-              public void finishSave(PluginCall call) {
-                  try {
-                      if (currentStream != null) {
-                          currentStream.flush();
-                          currentStream.close();
-                          currentStream = null;
-                      }
-                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && currentUri != null) {
-                          ContentValues values = new ContentValues();
-                          values.put(MediaStore.Downloads.IS_PENDING, 0);
-                          getContext().getContentResolver().update(currentUri, values, null, null);
-                      }
-                      JSObject ret = new JSObject();
-                      ret.put("uri", currentUri != null ? currentUri.toString() : "");
-                      currentUri = null;
-                      call.resolve(ret);
-                  } catch (Exception e) {
-                      closeQuietly();
-                      call.reject("Erro finishSave: " + e.getMessage());
-                  }
-              }
-
-              private void closeQuietly() {
-                  try { if (currentStream != null) currentStream.close(); } catch (Exception ignored) {}
-                  currentStream = null;
-              }
-          }
-          EOF
-          cat << 'EOF' > "$JAVA_DIR/MainActivity.java"
-          package com.fmmix.app;
-
-          import android.os.Bundle;
-          import com.getcapacitor.BridgeActivity;
-
-          public class MainActivity extends BridgeActivity {
-              @Override
-              public void onCreate(Bundle savedInstanceState) {
-                  registerPlugin(FMixSaverPlugin.class);
-                  super.onCreate(savedInstanceState);
-              }
-          }
-          EOF
-
-      - name: Compilar APK e AAB
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+      - name: Compilar e Assinar APK
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
           cd android
           chmod +x gradlew
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 --decode > app/fmmix-release.keystore
-            ./gradlew bundleRelease assembleRelease \
-              -Pandroid.injected.signing.store.file="$PWD/app/fmmix-release.keystore" \
-              -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
-              -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
-              -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
-            cp app/build/outputs/bundle/release/app-release.aab ../FMix-Music-PlayStore.aab
-            cp app/build/outputs/apk/release/app-release.apk ../FMix-Music.apk
-          else
-            ./gradlew assembleDebug bundleRelease
-            cp app/build/outputs/apk/debug/app-debug.apk ../FMix-Music.apk
-            cp app/build/outputs/bundle/release/app-release.aab ../FMix-Music-SEM-ASSINATURA.aab
-          fi
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../FM-Mix.apk
 
-      - name: Disponibilizar arquivos
+      - name: Disponibilizar APK para baixar
         uses: actions/upload-artifact@v4
         with:
-          name: FMix-Music-Arquivos
-          path: |
-            FMix-Music.apk
-            *.aab
+          name: FM-Mix-APK
+          path: FM-Mix.apk
