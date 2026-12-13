@@ -27,11 +27,8 @@ jobs:
         run: |
           mkdir -p www assets
           cp index.html www/index.html
-          PNG_FILE=$(ls *.png 2>/dev/null | head -n 1)
-          if [ -n "$PNG_FILE" ]; then
-            cp "$PNG_FILE" assets/icon-only.png
-            cp "$PNG_FILE" assets/icon-foreground.png
-          fi
+          find . -maxdepth 1 -iname "*.png" -exec cp {} assets/icon-only.png \;
+          find . -maxdepth 1 -iname "*.png" -exec cp {} assets/icon-foreground.png \;
           cat << 'EOF' > package.json
           {
             "name": "fm-mix",
@@ -61,7 +58,7 @@ jobs:
           npm install
           npx cap add android
           if [ -f "assets/icon-only.png" ]; then
-            npx capacitor-assets generate --android --iconBackgroundColor '#f97316'
+            npx capacitor-assets generate --android --iconBackgroundColor '#f97316' || true
           fi
           sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />\n    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />|g' android/app/src/main/AndroidManifest.xml
           npx cap sync android
