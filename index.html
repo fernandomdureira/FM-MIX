@@ -92,7 +92,7 @@ audio{width:100%;display:block;border-radius:8px}
 </header>
 <div class="card" id="setupCard">
   <div class="step-title"><span>1. Adicione suas músicas na lista</span></div>
-  <p class="helper-txt">Escolha suas músicas abaixo. Cada faixa toca até ~2m45s e já puxa a próxima com transição suave de 2,20s!</p>
+  <p class="helper-txt">Escolha suas músicas abaixo. Cada faixa toca até 2min e já puxa a próxima com transição suave de 2,20s!</p>
   <input type="file" id="multiInput" class="native-file-input" accept="audio/*" multiple/>
   <div class="list-header">
     <span id="listTitle">LISTA DO MIX (0)</span>
@@ -162,6 +162,7 @@ audio{width:100%;display:block;border-radius:8px}
 </div>
 </div>
 <script>
+const MAX_TRACK_SEC = 120;  // Cada música toca no máximo 2 minutos (120s)
 const TRANSITION_SEC = 2.2; // Tempo de transição: 2,20s antes de entrar a próxima música
 
 let tracks=[],finalWavBlob=null,finalAudioUrl=null,savedContentUri=null,savedUriKey='',cachedUri=null,cachedKey='';
@@ -250,7 +251,8 @@ function analyzeTrackClip(buf,idx,targetSr){
   let rawEnd=endS/sr;
   if(rawEnd-cueIn>32)rawEnd-=8;
 
-  const avail=Math.max(12,rawEnd-cueIn),playDur=Math.min(165,avail);
+  const avail=Math.min(Math.max(1,td-cueIn),Math.max(12,rawEnd-cueIn));
+  const playDur=Math.min(MAX_TRACK_SEC,avail);
   const startFrame=Math.floor(cueIn*sr),frameCount=Math.floor(playDur*sr);
 
   let rSq=0,rC=0;
@@ -330,12 +332,15 @@ btnMake.addEventListener('click',async()=>{
 
       for(let f=0;f<cf;f++){
         const oi=ip+f;if(oi>=totalFrames)break;
-        const si=c.startFrame+Math.min(c.frameCount-1,Math.floor(f*ratio));
+        const pos=f*ratio,idx0=Math.min(c.frameCount-1,Math.floor(pos)),frac=pos-idx0;
+        const s0=c.startFrame+idx0,s1=Math.min(sL.length-1,s0+1);
+        const lVal=(sL[s0]||0)*(1-frac)+(sL[s1]||0)*frac;
+        const rVal=(sR[s0]||0)*(1-frac)+(sR[s1]||0)*frac;
         let env=1;
         if(i>0&&f<inFade)env*=Math.sin((f/inFade)*Math.PI*.5);
         if(f>cf-outFade)env*=Math.cos((1-((cf-f)/outFade))*Math.PI*.5);
-        outL[oi]+=(sL[si]||0)*c.gain*env;
-        outR[oi]+=(sR[si]||0)*c.gain*env;
+        outL[oi]+=lVal*c.gain*env;
+        outR[oi]+=rVal*c.gain*env;
       }
 
       c.buf=null;writePos=ip+cf;
@@ -345,6 +350,10 @@ btnMake.addEventListener('click',async()=>{
 
     progressSub.textContent='Masterizando áudio final em alta definição...';barFill.style.width='90%';
     await sleep(40);
+    for(let i=0;i<totalFrames;i++){
+      if(Math.abs(outL[i])>.92)outL[i]=Math.sign(outL[i])*(.92+.06*Math.tanh((Math.abs(outL[i])-.92)/.25));
+      if(Math.abs(outR[i])>.92)outR[i]=Math.sign(outR[i])*(.92+.06*Math.tanh((Math.abs(outR[i])-.92)/.25));
+    }
     let gp=0;
     for(let i=0;i<totalFrames;i+=2){const p=Math.max(Math.abs(outL[i]),Math.abs(outR[i]));if(p>gp)gp=p}
     if(gp>.94){const ms=.94/gp;for(let i=0;i<totalFrames;i++){outL[i]*=ms;outR[i]*=ms}}
@@ -729,7 +738,7 @@ btnShare.addEventListener('click',async()=>{
       await cap.Plugins.Share.share({title:clean,text:`Ouça meu novo mix feito no FMix Music: ${clean}`,url:uri,dialogTitle:'Partilhar FMix'});
     }else if(navigator.share){
       await navigator.share({title:clean,files:[new File([blob],fn,{type:mime})]});
-    }else{btnSave.click()}
+    }else{browserDl(blob,fn)}
   }catch(err){
     console.log(err);
     if(err?.name!=='AbortError'){
