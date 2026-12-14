@@ -1,0 +1,48 @@
+name: Gerar Chave Fixa Play Store
+
+on:
+  workflow_dispatch:
+
+jobs:
+  keygen:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configurar Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Gerar Keystore Fixa
+        run: |
+          PASS=$(openssl rand -hex 12)
+          keytool -genkeypair -v -keystore fmmix-release.keystore -alias fmmix \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass "$PASS" -keypass "$PASS" \
+            -dname "CN=FMix Music, O=FMix, C=AO"
+          B64=$(base64 -w 0 fmmix-release.keystore)
+          cat << EOF > DADOS_DA_CHAVE.txt
+          GUARDE ESTES DADOS EM UM LUGAR SEGURO (EX: GOOGLE DRIVE)!
+          Se perder esta chave, nunca mais podera atualizar o app na Play Store.
+
+          KEY_ALIAS:
+          fmmix
+
+          KEYSTORE_PASSWORD:
+          $PASS
+
+          KEY_PASSWORD:
+          $PASS
+
+          KEYSTORE_BASE64:
+          $B64
+          EOF
+
+      - name: Salvar chave para baixar
+        uses: actions/upload-artifact@v4
+        with:
+          name: CHAVE-SECRETA-PLAYSTORE
+          retention-days: 3
+          path: |
+            fmmix-release.keystore
+            DADOS_DA_CHAVE.txt
