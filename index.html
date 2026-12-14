@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -12,7 +12,7 @@
     .container { max-width:680px; margin:0 auto; }
     header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px; background:rgba(19,26,42,0.92); border:1px solid var(--border); border-radius:18px; margin-bottom:16px; }
     .brand { display:flex; align-items:center; gap:12px; }
-    .logo-badge { width:48px; height:48px; border-radius:14px; background:linear-gradient(135deg,var(--accent),#ea580c); display:grid; place-items:center; font-weight:900; font-size:19px; color:#fff; flex-shrink:0; }
+    .logo-badge { width:48px; height:48px; border-radius:14px; background:linear-gradient(135deg,var(--accent),#ea580c); display:grid; place-items:center; font-weight:900; font-size:19px; color:#fff; flex-shrink:0; object-fit:cover; }
     .brand h1 { font-size:22px; }
     .brand p { font-size:13px; color:var(--muted); }
     .count-pill { background:var(--panel-2); border:1px solid var(--border); padding:8px 14px; border-radius:999px; font-size:13px; font-weight:700; color:var(--accent-2); }
@@ -52,7 +52,12 @@
 <body>
   <div class="container">
     <header>
-      <div class="brand"><div class="logo-badge">FM</div><div><h1>FM Mix</h1><p>Faça o Seu Mix • Transições Pro</p></div></div>
+      <div class="brand">
+        <img src="img.png" alt="FM Mix" class="logo-badge"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='grid';" />
+        <div class="logo-badge" style="display:none;">FM</div>
+        <div><h1>FM Mix</h1><p>Faça o Seu Mix • Transições Pro</p></div>
+      </div>
       <div class="count-pill" id="countPill">0 músicas</div>
     </header>
     <div class="card" id="setupBox">
@@ -112,6 +117,10 @@
       renderList();
     }
 
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
     function renderList() {
       const total = tracks.length;
       countPill.textContent = `${total} ${total === 1 ? 'música' : 'músicas'}`;
@@ -128,7 +137,10 @@
         trackList.innerHTML = '<div class="empty-list">Nenhuma música na lista ainda.</div>';
         return;
       }
-      trackList.innerHTML = tracks.map((file, idx) => `<div class="simple-item"><div class="simple-name"><span class="simple-num">${idx + 1}</span><span class="simple-text">${file.name.replace(/\.[^/.]+$/, '')}</span></div><div class="item-btns"><button class="mini-btn" onclick="moveTrack(${idx}, -1)">▲</button><button class="mini-btn" onclick="moveTrack(${idx}, 1)">▼</button><button class="mini-btn del" onclick="removeTrack(${idx})">✕</button></div></div>`).join('');
+      trackList.innerHTML = tracks.map((file, idx) => {
+        const safeName = escapeHtml(file.name.replace(/\.[^/.]+$/, ''));
+        return `<div class="simple-item"><div class="simple-name"><span class="simple-num">${idx + 1}</span><span class="simple-text">${safeName}</span></div><div class="item-btns"><button class="mini-btn" onclick="moveTrack(${idx}, -1)">▲</button><button class="mini-btn" onclick="moveTrack(${idx}, 1)">▼</button><button class="mini-btn del" onclick="removeTrack(${idx})">✕</button></div></div>`;
+      }).join('');
     }
 
     function showError(txt) { msgBox.textContent = txt; msgBox.style.display = 'block'; }
@@ -146,9 +158,10 @@
       progressBox.style.display = 'block';
       barFill.style.width = '5%';
 
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const tempCtx = new AudioCtx();
+
       try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        const tempCtx = new AudioCtx();
         const sampleRate = 44100;
         const decodedBuffers = [];
 
@@ -219,6 +232,8 @@
         progressBox.style.display = 'none';
         setupBox.style.display = 'block';
         showError('Erro ao processar uma das músicas. Tente usar ficheiros MP3 ou WAV válidos.');
+      } finally {
+        try { await tempCtx.close(); } catch (e) {}
       }
     });
 
