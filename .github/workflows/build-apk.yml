@@ -76,6 +76,9 @@ jobs:
           if img_file:
               im = Image.open(img_file).convert("RGBA")
               im.save("www/img.png")
+              pub_dir = "android/app/src/main/assets/public"
+              if os.path.isdir(pub_dir):
+                  im.save(f"{pub_dir}/img.png")
               px = im.getpixel((4, 4))
               bg_hex = f"#{px[0]:02x}{px[1]:02x}{px[2]:02x}"
               w, h = im.size
