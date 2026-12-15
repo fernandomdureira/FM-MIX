@@ -23,7 +23,7 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Preparar Capacitor, MP3 e AdMob
+      - name: Preparar Capacitor, MP3, Imagem e AdMob
         run: |
           mkdir -p www
           cp index.html www/index.html
@@ -60,61 +60,62 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Configurar Icone, AdMob e Gravador Nativo
+      - name: Configurar Icone img.png, AdMob e Gravador/Partilha Nativo
         env:
           ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin fonts-dejavu-core
-          cat << 'EOF' > icon_full.svg
-          <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-            <defs>
-              <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#fb923c"/>
-                <stop offset="50%" stop-color="#f97316"/>
-                <stop offset="100%" stop-color="#ea580c"/>
-              </linearGradient>
-            </defs>
-            <rect width="512" height="512" rx="112" fill="url(#g)"/>
-            <text x="256" y="295" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-weight="900" font-size="148" letter-spacing="-4" fill="#ffffff">FMix</text>
-          </svg>
-          EOF
-          cat << 'EOF' > icon_fg.svg
-          <svg xmlns="http://www.w3.org/2000/svg" width="432" height="432" viewBox="0 0 432 432">
-            <text x="216" y="250" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-weight="900" font-size="108" letter-spacing="-3" fill="#ffffff">FMix</text>
-          </svg>
-          EOF
-          RES="android/app/src/main/res"
-          for pair in "mdpi:48:108" "hdpi:72:162" "xhdpi:96:216" "xxhdpi:144:324" "xxxhdpi:192:432"; do
-            d="${pair%%:*}"; rest="${pair#*:}"; s="${rest%%:*}"; f="${rest#*:}"
-            mkdir -p "$RES/mipmap-$d"
-            rsvg-convert -w "$s" -h "$s" icon_full.svg -o "$RES/mipmap-$d/ic_launcher.png"
-            rsvg-convert -w "$s" -h "$s" icon_full.svg -o "$RES/mipmap-$d/ic_launcher_round.png"
-            rsvg-convert -w "$f" -h "$f" icon_fg.svg -o "$RES/mipmap-$d/ic_launcher_foreground.png"
-          done
-          mkdir -p "$RES/values" "$RES/mipmap-anydpi-v26"
-          cat << 'EOF' > "$RES/values/ic_launcher_background.xml"
-          <?xml version="1.0" encoding="utf-8"?>
-          <resources>
-              <color name="ic_launcher_background">#F97316</color>
-          </resources>
-          EOF
-          cat << 'EOF' > "$RES/mipmap-anydpi-v26/ic_launcher.xml"
-          <?xml version="1.0" encoding="utf-8"?>
-          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-              <background android:drawable="@color/ic_launcher_background"/>
-              <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
-          </adaptive-icon>
-          EOF
-          cp "$RES/mipmap-anydpi-v26/ic_launcher.xml" "$RES/mipmap-anydpi-v26/ic_launcher_round.xml"
-
+          sudo apt-get update -qq && sudo apt-get install -y -qq python3-pil librsvg2-bin fonts-dejavu-core
           python3 - << 'PYEOF'
           import os, re
+          from PIL import Image
+
+          RES = "android/app/src/main/res"
+          img_file = next((f for f in os.listdir('.') if f.lower() in ('img.png', 'img.jpg', 'img.jpeg')), None)
+          bg_hex = "#160c06"
+
+          if img_file:
+              im = Image.open(img_file).convert("RGBA")
+              im.save("www/img.png")
+              px = im.getpixel((4, 4))
+              bg_hex = f"#{px[0]:02x}{px[1]:02x}{px[2]:02x}"
+              w, h = im.size
+              m = int(min(w, h) * 0.04)
+              cropped = im.crop((m, m, w - m, h - m))
+              for d, s, fz in [("mdpi",48,108),("hdpi",72,162),("xhdpi",96,216),("xxhdpi",144,324),("xxxhdpi",192,432)]:
+                  os.makedirs(f"{RES}/mipmap-{d}", exist_ok=True)
+                  cropped.resize((s, s), Image.Resampling.LANCZOS).save(f"{RES}/mipmap-{d}/ic_launcher.png")
+                  cropped.resize((s, s), Image.Resampling.LANCZOS).save(f"{RES}/mipmap-{d}/ic_launcher_round.png")
+                  fg = Image.new("RGBA", (fz, fz), (0, 0, 0, 0))
+                  inner = int(fz * 0.76)
+                  res_im = im.resize((inner, inner), Image.Resampling.LANCZOS)
+                  off = (fz - inner) // 2
+                  fg.paste(res_im, (off, off), res_im)
+                  fg.save(f"{RES}/mipmap-{d}/ic_launcher_foreground.png")
+
+          os.makedirs(f"{RES}/values", exist_ok=True)
+          os.makedirs(f"{RES}/mipmap-anydpi-v26", exist_ok=True)
+          with open(f"{RES}/values/ic_launcher_background.xml", "w", encoding="utf-8") as f:
+              f.write(f'<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">{bg_hex}</color>\n</resources>\n')
+          with open(f"{RES}/mipmap-anydpi-v26/ic_launcher.xml", "w", encoding="utf-8") as f:
+              f.write('<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n    <background android:drawable="@color/ic_launcher_background"/>\n    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n</adaptive-icon>\n')
+          with open(f"{RES}/mipmap-anydpi-v26/ic_launcher_round.xml", "w", encoding="utf-8") as f:
+              f.write('<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n    <background android:drawable="@color/ic_launcher_background"/>\n    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n</adaptive-icon>\n')
+
+          fp = f"{RES}/xml/file_paths.xml"
+          if os.path.exists(fp):
+              with open(fp, "r", encoding="utf-8") as f:
+                  ft = f.read()
+              if "cache-path" not in ft:
+                  ft = ft.replace("</paths>", '    <cache-path name="fmmix_cache" path="." />\n</paths>')
+                  with open(fp, "w", encoding="utf-8") as f:
+                      f.write(ft)
+
           admob_id = os.environ.get("ADMOB_APP_ID") or "ca-app-pub-3940256099942544~3347511713"
           run_num = int(os.environ.get("GITHUB_RUN_NUMBER", "1"))
           vcode = run_num + 10
           vname = f"1.0.{run_num}"
 
-          sp = "android/app/src/main/res/values/strings.xml"
+          sp = f"{RES}/values/strings.xml"
           with open(sp, "r", encoding="utf-8") as f:
               st = f.read()
           if "admob_app_id" not in st:
@@ -144,13 +145,16 @@ jobs:
           cat << 'EOF' > "$JAVA_DIR/FMixSaverPlugin.java"
           package com.fmmix.app;
 
+          import android.content.ClipData;
           import android.content.ContentResolver;
           import android.content.ContentValues;
+          import android.content.Intent;
           import android.net.Uri;
           import android.os.Build;
           import android.os.Environment;
           import android.provider.MediaStore;
           import android.util.Base64;
+          import androidx.core.content.FileProvider;
           import com.getcapacitor.JSObject;
           import com.getcapacitor.Plugin;
           import com.getcapacitor.PluginCall;
@@ -235,6 +239,37 @@ jobs:
                   } catch (Exception e) {
                       closeQuietly();
                       call.reject("Erro finishSave: " + e.getMessage());
+                  }
+              }
+
+              @PluginMethod
+              public void shareFile(PluginCall call) {
+                  String filename = call.getString("filename", "FMix-Mix.mp3");
+                  String mime = call.getString("mimeType", "audio/mpeg");
+                  String title = call.getString("title", "FMix Music");
+                  try {
+                      File cacheFile = new File(getContext().getCacheDir(), filename);
+                      if (!cacheFile.exists()) {
+                          call.reject("Arquivo nao encontrado no cache");
+                          return;
+                      }
+                      Uri shareUri = FileProvider.getUriForFile(
+                          getContext(),
+                          getContext().getPackageName() + ".fileprovider",
+                          cacheFile
+                      );
+                      Intent intent = new Intent(Intent.ACTION_SEND);
+                      intent.setType(mime);
+                      intent.putExtra(Intent.EXTRA_STREAM, shareUri);
+                      intent.putExtra(Intent.EXTRA_SUBJECT, title);
+                      intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                      intent.setClipData(ClipData.newRawUri("", shareUri));
+                      Intent chooser = Intent.createChooser(intent, "Partilhar Mix FMix");
+                      chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                      getActivity().runOnUiThread(() -> getActivity().startActivity(chooser));
+                      call.resolve();
+                  } catch (Exception e) {
+                      call.reject("Erro shareFile: " + e.getMessage());
                   }
               }
 
