@@ -10,9 +10,10 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:radial-gradient(circle at top,#182238 0%,var(--bg) 65%);color:var(--text);min-height:100vh;padding:calc(16px + env(safe-area-inset-top)) 16px calc(86px + env(safe-area-inset-bottom))}
 .container{max-width:680px;margin:0 auto}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;background:rgba(19,26,42,.92);border:1px solid var(--border);border-radius:18px;margin-bottom:16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;background:rgba(19,26,42,.92);border:1px solid var(--border);border-radius:18px;margin-bottom:16px}
 .brand{display:flex;align-items:center;gap:12px}
-.logo-badge{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,var(--accent),#ea580c);display:grid;place-items:center;font-weight:900;font-size:16px;letter-spacing:-.5px;color:#fff;box-shadow:0 6px 20px rgba(249,115,22,.38);flex-shrink:0}
+.logo-wrap{width:52px;height:52px;border-radius:14px;overflow:hidden;flex-shrink:0;box-shadow:0 6px 20px rgba(249,115,22,.35);border:1px solid rgba(255,255,255,.12);background:#ea580c}
+.logo-wrap img{width:100%;height:100%;object-fit:cover;transform:scale(1.18);display:block}
 .brand h1{font-size:22px}.brand p{font-size:13px;color:var(--muted)}
 .count-pill{background:var(--panel-2);border:1px solid var(--border);padding:8px 14px;border-radius:999px;font-size:13px;font-weight:700;color:var(--accent-2);white-space:nowrap}
 .card{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:18px;margin-bottom:16px}
@@ -69,7 +70,7 @@ audio{width:100%;display:block;border-radius:8px}
 .save-actions{display:flex;flex-direction:column;gap:10px}
 .btn-download{width:100%;background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;border:none;padding:16px;border-radius:14px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 6px 22px rgba(34,197,94,.32);display:flex;align-items:center;justify-content:center;gap:8px}
 .btn-download:disabled,.btn-share:disabled{opacity:.65;cursor:not-allowed}
-.btn-share{width:100%;background:var(--panel-2);color:var(--text);border:1px solid var(--border);padding:14px;border-radius:14px;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-share{width:100%;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;border:none;padding:15px;border-radius:14px;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 6px 20px rgba(37,99,235,.28);display:flex;align-items:center;justify-content:center;gap:8px}
 .btn-reset{width:100%;background:transparent;color:var(--muted);border:1px dashed var(--border);padding:12px;border-radius:12px;font-size:13px;font-weight:600;cursor:pointer;margin-top:2px}
 #saveProgressWrap{display:none;margin-top:12px;background:var(--panel-2);border:1px solid var(--border);border-radius:12px;padding:12px}
 .save-prog-text{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--blue);margin-bottom:8px}
@@ -83,14 +84,14 @@ audio{width:100%;display:block;border-radius:8px}
 <div class="container">
 <header>
   <div class="brand">
-    <div class="logo-badge">FMix</div>
+    <div class="logo-wrap"><img src="img.png" alt="FMix" onerror="this.style.display='none'"/></div>
     <div><h1>FMix Music</h1><p>Faça o Seu Mix • Motor Turbo DJ</p></div>
   </div>
   <div class="count-pill" id="topCount">0 músicas</div>
 </header>
 <div class="card" id="setupCard">
   <div class="step-title"><span>1. Adicione suas músicas na lista</span></div>
-  <p class="helper-txt">Escolha quantas músicas quiser! Cada faixa toca até ~2m20s e já puxa a próxima cravada na batida, com troca de grave, eco suave e finalização elegante.</p>
+  <p class="helper-txt">Escolha quantas músicas quiser! Cada faixa toca até ~2m20s, entra cravada na batida com troca de grave, eco suave, finalização elegante e motor turbo.</p>
   <input type="file" id="multiInput" class="native-file-input" accept="audio/*" multiple/>
   <div class="list-header">
     <span id="listTitle">LISTA DO MIX (0)</span>
@@ -157,7 +158,7 @@ audio{width:100%;display:block;border-radius:8px}
 <script src="lamejs.iife.js"></script>
 <script>
 const ADMOB_CFG={bannerId:'ca-app-pub-3940256099942544/6300978111',interstitialId:'ca-app-pub-3940256099942544/1033173712',isTesting:true};
-let tracks=[],outFormat='mp3',finalBlob=null,finalExt='mp3',finalMime='audio/mpeg',finalAudioUrl=null,savedContentUri=null,cachedUri=null,cachedKey='',lastAdAt=0,coverUrlCache=null;
+let tracks=[],outFormat='mp3',finalBlob=null,finalExt='mp3',finalMime='audio/mpeg',finalAudioUrl=null,cachedUri=null,cachedKey='',lastAdAt=0,coverUrlCache=null;
 const multiInput=document.getElementById('multiInput'),trackList=document.getElementById('trackList'),topCount=document.getElementById('topCount'),listTitle=document.getElementById('listTitle'),btnClear=document.getElementById('btnClear'),fmtMp3=document.getElementById('fmtMp3'),fmtWav=document.getElementById('fmtWav'),btnMake=document.getElementById('btnMake'),statusInfo=document.getElementById('statusInfo'),msgBox=document.getElementById('msgBox'),setupCard=document.getElementById('setupCard'),progressBox=document.getElementById('progressBox'),progressSub=document.getElementById('progressSub'),barFill=document.getElementById('barFill'),resultBox=document.getElementById('resultBox'),coverThumb=document.getElementById('coverThumb'),masterBadge=document.getElementById('masterBadge'),resultMeta=document.getElementById('resultMeta'),fmtTag=document.getElementById('fmtTag'),fileSizeTag=document.getElementById('fileSizeTag'),summaryChips=document.getElementById('summaryChips'),audioPlayer=document.getElementById('audioPlayer'),mixFileNameInput=document.getElementById('mixFileNameInput'),extBadge=document.getElementById('extBadge'),btnAutoName=document.getElementById('btnAutoName'),btnSave=document.getElementById('btnSave'),btnShare=document.getElementById('btnShare'),btnReset=document.getElementById('btnReset'),saveProgressWrap=document.getElementById('saveProgressWrap'),saveProgLabel=document.getElementById('saveProgLabel'),saveProgPct=document.getElementById('saveProgPct'),saveBarFill=document.getElementById('saveBarFill'),saveFeedback=document.getElementById('saveFeedback');
 
 fmtMp3.addEventListener('click',()=>{outFormat='mp3';fmtMp3.classList.add('active');fmtWav.classList.remove('active')});
@@ -276,18 +277,25 @@ function analyzeTrackClip(buf,idx,targetSr){
   return{buf,startFrame,frameCount,sr,gain,outFrames:Math.floor((frameCount/sr)*targetSr)};
 }
 
+// Usa a propria img.png como capa elegante 512x512 do MP3 (com fallback)
 async function makeCoverJpeg(){
   const cv=document.createElement('canvas');cv.width=512;cv.height=512;
-  const ctx=cv.getContext('2d'),g=ctx.createLinearGradient(0,0,512,512);
-  g.addColorStop(0,'#fb923c');g.addColorStop(.5,'#f97316');g.addColorStop(1,'#ea580c');
-  ctx.fillStyle=g;ctx.fillRect(0,0,512,512);
-  ctx.fillStyle='rgba(11,15,25,0.16)';ctx.beginPath();ctx.arc(256,256,215,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#ffffff';ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.font='900 154px sans-serif';ctx.fillText('FMix',256,220);
-  ctx.fillStyle='rgba(255,255,255,0.92)';ctx.font='700 34px sans-serif';ctx.fillText('FMix Music',256,315);
-  const bars=[24,44,68,52,76,48,64,36,22];
-  ctx.fillStyle='rgba(255,255,255,0.85)';
-  bars.forEach((h,i)=>{ctx.fillRect(154+i*24,385-h/2,12,h)});
+  const ctx=cv.getContext('2d');
+  let ok=false;
+  try{
+    const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src='img.png'});
+    const m=Math.min(img.width,img.height)*0.07;
+    ctx.drawImage(img,m,m,img.width-m*2,img.height-m*2,0,0,512,512);
+    ok=true;
+  }catch(e){}
+  if(!ok){
+    const g=ctx.createLinearGradient(0,0,512,512);
+    g.addColorStop(0,'#fb923c');g.addColorStop(.5,'#f97316');g.addColorStop(1,'#ea580c');
+    ctx.fillStyle=g;ctx.fillRect(0,0,512,512);
+    ctx.fillStyle='#ffffff';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.font='900 154px sans-serif';ctx.fillText('FMix',256,220);
+    ctx.font='700 34px sans-serif';ctx.fillText('FMix Music',256,315);
+  }
   const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',.92));
   if(coverUrlCache)URL.revokeObjectURL(coverUrlCache);
   coverUrlCache=URL.createObjectURL(b);
@@ -398,7 +406,7 @@ btnAutoName.addEventListener('click',()=>{mixFileNameInput.value=generateSmartMi
 
 btnMake.addEventListener('click',async()=>{
   const N=tracks.length;if(N<2)return;
-  showError('');saveFeedback.style.display='none';saveFeedback.classList.remove('err');saveProgressWrap.style.display='none';savedContentUri=null;cachedUri=null;cachedKey='';
+  showError('');saveFeedback.style.display='none';saveFeedback.classList.remove('err');saveProgressWrap.style.display='none';cachedUri=null;cachedKey='';
   setupCard.style.display='none';resultBox.style.display='none';progressBox.style.display='block';barFill.style.width='4%';
 
   let audioCtx=null,mp3Worker=null;
@@ -610,19 +618,20 @@ async function saveViaFMixSaver(fn){
     await saver.writeChunk({base64:b64});
     upSaveProg(Math.min(95,Math.round((end/total)*95)),'Gravando na pasta Download...');
   }
-  const res=await saver.finishSave();
-  return res?.uri||'ok';
+  await saver.finishSave();
+  return true;
 }
 
 async function ensureCached(fn){
-  const fs=window.Capacitor?.Plugins?.Filesystem;if(!fs)return null;
+  const cap=window.Capacitor;
+  const fs=cap?.Plugins?.Filesystem;if(!fs)return null;
   const k=`${fn}_${finalBlob.size}`;if(cachedUri&&cachedKey===k)return cachedUri;
   const CHUNK=1200000,total=finalBlob.size;
   for(let off=0;off<total;off+=CHUNK){
     const end=Math.min(total,off+CHUNK),b64=u8ToB64(new Uint8Array(await finalBlob.slice(off,end).arrayBuffer()));
     if(off===0)await fs.writeFile({path:fn,data:b64,directory:'CACHE'});
     else await fs.appendFile({path:fn,data:b64,directory:'CACHE'});
-    upSaveProg(Math.min(88,Math.round((end/total)*88)),'Preparando arquivo...');
+    upSaveProg(Math.min(88,Math.round((end/total)*88)),'Preparando áudio...');
   }
   cachedUri=(await fs.getUri({path:fn,directory:'CACHE'})).uri;cachedKey=k;return cachedUri;
 }
@@ -637,7 +646,7 @@ btnSave.addEventListener('click',async()=>{
   try{
     const cap=window.Capacitor,isNat=!!(cap&&typeof cap.isNativePlatform==='function'&&cap.isNativePlatform());
     if(isNat&&cap.Plugins?.FMixSaver){
-      savedContentUri=await saveViaFMixSaver(fn);
+      await saveViaFMixSaver(fn);
       upSaveProg(100,'Concluído!');
       saveFeedback.innerHTML=`<div class="fb-title">✅ Mix salvo direto em Downloads!</div><div class="fb-path">📁 Pasta Download / <strong>${escapeHtml(fn)}</strong></div>`;
       saveFeedback.style.display='block';
@@ -666,20 +675,26 @@ btnShare.addEventListener('click',async()=>{
   if(!finalBlob)return;
   const clean=sanitizeFileName(mixFileNameInput.value),fn=`${clean}.${finalExt}`;
   btnShare.disabled=true;btnSave.disabled=true;
+  saveFeedback.style.display='none';saveFeedback.classList.remove('err');
   try{
     const cap=window.Capacitor,isNat=!!(cap&&typeof cap.isNativePlatform==='function'&&cap.isNativePlatform());
-    if(isNat&&savedContentUri&&cap.Plugins?.Share){
-      await cap.Plugins.Share.share({title:clean,text:`Ouça meu novo mix feito no FMix Music: ${clean}`,url:savedContentUri,dialogTitle:'Partilhar FMix'});
+    if(isNat&&cap.Plugins?.FMixSaver&&cap.Plugins?.Filesystem){
+      upSaveProg(5,'Preparando áudio para partilhar...');
+      await ensureCached(fn);
+      upSaveProg(100,'Abrindo partilha...');
+      await cap.Plugins.FMixSaver.shareFile({filename:fn,mimeType:finalMime,title:clean});
     }else if(isNat&&cap.Plugins?.FileSharer&&cap.Plugins?.Filesystem){
       upSaveProg(10,'Preparando para partilhar...');const uri=await ensureCached(fn);upSaveProg(100,'Abrindo opções...');
       await cap.Plugins.FileSharer.share({filename:fn,contentType:finalMime,path:uri,title:clean,text:`Ouça meu novo mix feito no FMix Music: ${clean}`});
-    }else if(isNat&&cap.Plugins?.Filesystem&&cap.Plugins?.Share){
-      upSaveProg(10,'Preparando para partilhar...');const uri=await ensureCached(fn);upSaveProg(100,'Abrindo opções...');
-      await cap.Plugins.Share.share({title:clean,text:`Ouça meu novo mix feito no FMix Music: ${clean}`,url:uri,dialogTitle:'Partilhar FMix'});
     }else if(navigator.share){
       await navigator.share({title:clean,files:[new File([finalBlob],fn,{type:finalMime})]});
     }else{btnSave.click()}
-  }catch(e){console.log(e)}
+  }catch(err){
+    console.error(err);
+    saveFeedback.classList.add('err');
+    saveFeedback.innerHTML=`<div class="fb-title">❌ Não foi possível partilhar</div><div class="fb-path">${escapeHtml(err?.message||'Tente salvar em Downloads e enviar pelo WhatsApp.')}</div>`;
+    saveFeedback.style.display='block';
+  }
   finally{btnShare.disabled=false;btnSave.disabled=false;saveProgressWrap.style.display='none'}
 });
 
