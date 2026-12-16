@@ -17,7 +17,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .brand h1{font-size:22px}.brand p{font-size:13px;color:var(--muted)}
 .count-pill{background:var(--panel-2);border:1px solid var(--border);padding:8px 14px;border-radius:999px;font-size:13px;font-weight:700;color:var(--accent-2);white-space:nowrap}
 .card{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:18px;margin-bottom:16px}
-.step-title{font-size:15px;font-weight:700;margin-bottom:10px;color:var(--text);display:flex;align-items:center;justify-content:space-between}
+.step-title{font-size:15px;font-weight:700;margin-bottom:10px;color:var(--text)}
 .helper-txt{font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.4}
 .native-file-input{width:100%;padding:16px 14px;background:var(--panel-2);border:2px dashed var(--accent);border-radius:14px;color:var(--muted);font-size:13px;font-weight:600;cursor:pointer}
 .native-file-input::file-selector-button{background:linear-gradient(135deg,var(--accent),#ea580c);color:#fff;border:none;padding:11px 16px;border-radius:10px;font-weight:700;font-size:14px;margin-right:10px;cursor:pointer}
@@ -39,16 +39,15 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .fmt-btn.active{background:rgba(249,115,22,.16);border-color:var(--accent);color:var(--text)}
 .btn-make{width:100%;background:linear-gradient(135deg,var(--accent),#ea580c);color:#fff;border:none;padding:18px;border-radius:14px;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 8px 24px rgba(249,115,22,.35);margin-top:14px;display:flex;align-items:center;justify-content:center;gap:10px}
 .btn-make:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
-#statusInfo{display:none;margin-top:10px;padding:9px 12px;border-radius:10px;font-size:13px;background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.35);color:#bae6fd}
 #msgBox{display:none;margin-top:10px;padding:10px 14px;border-radius:10px;font-size:13px;background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.4);color:#fecaca}
 #progressBox{display:none;text-align:center;padding:26px 16px}
 .progress-title{font-size:17px;font-weight:700;margin-bottom:8px}.progress-sub{font-size:13px;color:var(--muted);margin-bottom:16px}
 .bar-bg{width:100%;height:10px;background:var(--panel-2);border-radius:99px;overflow:hidden}
 .bar-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),#fbbf24);transition:width .2s ease}
-#resultBox{display:none;border:1px solid rgba(34,197,94,.45);background:linear-gradient(180deg,rgba(34,197,94,.08),var(--panel) 35%)}
+#resultBox{display:none;border:1px solid rgba(34,197,94,.42);background:linear-gradient(180deg,rgba(16,185,129,.12),rgba(13,18,30,.98) 38%)}
 .result-head{display:flex;align-items:center;gap:14px;margin-bottom:14px}
 .cover-thumb{width:68px;height:68px;border-radius:14px;border:1px solid rgba(255,255,255,.15);box-shadow:0 6px 18px rgba(249,115,22,.35);flex-shrink:0;object-fit:cover}
-.result-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(34,197,94,.18);border:1px solid rgba(34,197,94,.35);color:#86efac;padding:4px 10px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.4px;margin-bottom:6px}
+.result-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(34,197,94,.16);border:1px solid rgba(34,197,94,.35);color:#86efac;padding:4px 10px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.4px;margin-bottom:6px}
 .result-title{font-size:19px;font-weight:800;margin-bottom:2px}.result-meta{font-size:13px;color:var(--muted)}
 .quality-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .q-tag{background:var(--panel-2);border:1px solid var(--border);color:#cbd5e1;font-size:11px;font-weight:700;padding:5px 10px;border-radius:8px}
@@ -68,16 +67,23 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .player-wrap{background:var(--panel-2);border:1px solid var(--border);border-radius:14px;padding:10px;margin-bottom:14px}
 audio{width:100%;display:block;border-radius:8px}
 .save-actions{display:flex;flex-direction:column;gap:10px}
-.btn-download{width:100%;background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;border:none;padding:16px;border-radius:14px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 6px 22px rgba(34,197,94,.32);display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-download{width:100%;background:linear-gradient(135deg,#22c55e,#0f9d58);color:#fff;border:1px solid rgba(134,239,172,.35);padding:15px;border-radius:14px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 6px 24px rgba(34,197,94,.32);display:flex;align-items:center;justify-content:center;gap:10px}
+.btn-share{width:100%;background:linear-gradient(135deg,rgba(249,115,22,.22),rgba(194,65,12,.16));color:#fff;border:1.5px solid #f97316;padding:14px;border-radius:14px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 4px 18px rgba(249,115,22,.16);display:flex;align-items:center;justify-content:center;gap:10px}
+.btn-reset{width:100%;background:rgba(30,41,59,.72);color:#e2e8f0;border:1px solid #475569;padding:13px;border-radius:14px;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
 .btn-download:disabled,.btn-share:disabled{opacity:.65;cursor:not-allowed}
-.btn-share{width:100%;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;border:none;padding:15px;border-radius:14px;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 6px 20px rgba(37,99,235,.28);display:flex;align-items:center;justify-content:center;gap:8px}
-.btn-reset{width:100%;background:transparent;color:var(--muted);border:1px dashed var(--border);padding:12px;border-radius:12px;font-size:13px;font-weight:600;cursor:pointer;margin-top:2px}
+.ic{width:19px;height:19px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #saveProgressWrap{display:none;margin-top:12px;background:var(--panel-2);border:1px solid var(--border);border-radius:12px;padding:12px}
 .save-prog-text{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--blue);margin-bottom:8px}
 #saveFeedback{display:none;margin-top:12px;padding:14px;border-radius:12px;background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.45);color:#dcfce7;text-align:left}
 #saveFeedback.err{background:rgba(239,68,68,.14);border-color:rgba(239,68,68,.45);color:#fecaca}
 .fb-title{font-size:14px;font-weight:800;color:#86efac;margin-bottom:4px}.err .fb-title{color:#fca5a5}
 .fb-path{font-size:12px;color:#cbd5e1;word-break:break-word;line-height:1.4}
+#shareModal{display:none;position:fixed;inset:0;background:rgba(5,8,15,.88);backdrop-filter:blur(8px);z-index:99;padding:18px;overflow-y:auto;align-items:center;justify-content:center}
+.modal-card{background:var(--panel);border:1px solid rgba(249,115,22,.45);border-radius:20px;padding:16px;max-width:440px;width:100%;margin:auto}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:15px;font-weight:800}
+.modal-close{background:var(--panel-2);border:1px solid var(--border);color:var(--text);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:15px}
+.poster-preview{width:100%;border-radius:14px;border:1px solid var(--border);margin-bottom:12px;display:block}
+.modal-btns{display:flex;flex-direction:column;gap:8px}
 </style>
 </head>
 <body>
@@ -105,7 +111,6 @@ audio{width:100%;display:block;border-radius:8px}
       <button type="button" class="fmt-btn" id="fmtWav">💿 WAV (Estúdio)</button>
     </div>
   </div>
-  <div id="statusInfo"></div>
   <div id="msgBox"></div>
   <button type="button" class="btn-make" id="btnMake" disabled>Adicione pelo menos 2 músicas</button>
 </div>
@@ -144,9 +149,18 @@ audio{width:100%;display:block;border-radius:8px}
   </div>
   <div class="player-wrap"><audio id="audioPlayer" controls></audio></div>
   <div class="save-actions">
-    <button type="button" class="btn-download" id="btnSave">💾 Salvar Direto em Downloads</button>
-    <button type="button" class="btn-share" id="btnShare">📤 Partilhar Mix (WhatsApp / Bluetooth)</button>
-    <button type="button" class="btn-reset" id="btnReset">🔄 Fazer Outro Mix</button>
+    <button type="button" class="btn-download" id="btnSave">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span>Salvar Direto em Downloads</span>
+    </button>
+    <button type="button" class="btn-share" id="btnShare">
+      <svg class="ic" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+      <span>Partilhar Mix</span>
+    </button>
+    <button type="button" class="btn-reset" id="btnReset">
+      <svg class="ic" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+      <span>Fazer Outro Mix</span>
+    </button>
   </div>
   <div id="saveProgressWrap">
     <div class="save-prog-text"><span id="saveProgLabel">Preparando arquivo...</span><span id="saveProgPct">0%</span></div>
@@ -155,11 +169,27 @@ audio{width:100%;display:block;border-radius:8px}
   <div id="saveFeedback"></div>
 </div>
 </div>
+
+<!-- Modal da Publicacao Promocional -->
+<div id="shareModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <span>📣 Publicação do seu FMix</span>
+      <button type="button" class="modal-close" id="closeModalBtn">✕</button>
+    </div>
+    <img id="posterImg" class="poster-preview" alt="Publicação FMix"/>
+    <div class="modal-btns">
+      <button type="button" class="btn-share" id="btnSendPost">🚀 Partilhar no WhatsApp / Facebook / Redes</button>
+      <button type="button" class="btn-download" id="btnSavePostImg">💾 Guardar Cartaz na Galeria / Downloads</button>
+    </div>
+  </div>
+</div>
+
 <script src="lamejs.iife.js"></script>
 <script>
 const ADMOB_CFG={bannerId:'ca-app-pub-3940256099942544/6300978111',interstitialId:'ca-app-pub-3940256099942544/1033173712',isTesting:true};
-let tracks=[],outFormat='mp3',finalBlob=null,finalExt='mp3',finalMime='audio/mpeg',finalAudioUrl=null,cachedUri=null,cachedKey='',lastAdAt=0,coverUrlCache=null;
-const multiInput=document.getElementById('multiInput'),trackList=document.getElementById('trackList'),topCount=document.getElementById('topCount'),listTitle=document.getElementById('listTitle'),btnClear=document.getElementById('btnClear'),fmtMp3=document.getElementById('fmtMp3'),fmtWav=document.getElementById('fmtWav'),btnMake=document.getElementById('btnMake'),statusInfo=document.getElementById('statusInfo'),msgBox=document.getElementById('msgBox'),setupCard=document.getElementById('setupCard'),progressBox=document.getElementById('progressBox'),progressSub=document.getElementById('progressSub'),barFill=document.getElementById('barFill'),resultBox=document.getElementById('resultBox'),coverThumb=document.getElementById('coverThumb'),masterBadge=document.getElementById('masterBadge'),resultMeta=document.getElementById('resultMeta'),fmtTag=document.getElementById('fmtTag'),fileSizeTag=document.getElementById('fileSizeTag'),summaryChips=document.getElementById('summaryChips'),audioPlayer=document.getElementById('audioPlayer'),mixFileNameInput=document.getElementById('mixFileNameInput'),extBadge=document.getElementById('extBadge'),btnAutoName=document.getElementById('btnAutoName'),btnSave=document.getElementById('btnSave'),btnShare=document.getElementById('btnShare'),btnReset=document.getElementById('btnReset'),saveProgressWrap=document.getElementById('saveProgressWrap'),saveProgLabel=document.getElementById('saveProgLabel'),saveProgPct=document.getElementById('saveProgPct'),saveBarFill=document.getElementById('saveBarFill'),saveFeedback=document.getElementById('saveFeedback');
+let tracks=[],outFormat='mp3',finalBlob=null,finalExt='mp3',finalMime='audio/mpeg',finalAudioUrl=null,lastAdAt=0,coverUrlCache=null,lastMixDurStr='06:45',posterBlob=null,posterUrl=null;
+const multiInput=document.getElementById('multiInput'),trackList=document.getElementById('trackList'),topCount=document.getElementById('topCount'),listTitle=document.getElementById('listTitle'),btnClear=document.getElementById('btnClear'),fmtMp3=document.getElementById('fmtMp3'),fmtWav=document.getElementById('fmtWav'),btnMake=document.getElementById('btnMake'),msgBox=document.getElementById('msgBox'),setupCard=document.getElementById('setupCard'),progressBox=document.getElementById('progressBox'),progressSub=document.getElementById('progressSub'),barFill=document.getElementById('barFill'),resultBox=document.getElementById('resultBox'),coverThumb=document.getElementById('coverThumb'),masterBadge=document.getElementById('masterBadge'),resultMeta=document.getElementById('resultMeta'),fmtTag=document.getElementById('fmtTag'),fileSizeTag=document.getElementById('fileSizeTag'),summaryChips=document.getElementById('summaryChips'),audioPlayer=document.getElementById('audioPlayer'),mixFileNameInput=document.getElementById('mixFileNameInput'),extBadge=document.getElementById('extBadge'),btnAutoName=document.getElementById('btnAutoName'),btnSave=document.getElementById('btnSave'),btnShare=document.getElementById('btnShare'),btnReset=document.getElementById('btnReset'),saveProgressWrap=document.getElementById('saveProgressWrap'),saveProgLabel=document.getElementById('saveProgLabel'),saveProgPct=document.getElementById('saveProgPct'),saveBarFill=document.getElementById('saveBarFill'),saveFeedback=document.getElementById('saveFeedback'),shareModal=document.getElementById('shareModal'),closeModalBtn=document.getElementById('closeModalBtn'),posterImg=document.getElementById('posterImg'),btnSendPost=document.getElementById('btnSendPost'),btnSavePostImg=document.getElementById('btnSavePostImg');
 
 fmtMp3.addEventListener('click',()=>{outFormat='mp3';fmtMp3.classList.add('active');fmtWav.classList.remove('active')});
 fmtWav.addEventListener('click',()=>{outFormat='wav';fmtWav.classList.add('active');fmtMp3.classList.remove('active')});
@@ -171,7 +201,7 @@ async function initAds(){
     await admob.initialize({initializeForTesting:ADMOB_CFG.isTesting});
     await admob.showBanner({adId:ADMOB_CFG.bannerId,adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',margin:0,isTesting:ADMOB_CFG.isTesting});
     await admob.prepareInterstitial({adId:ADMOB_CFG.interstitialId,isTesting:ADMOB_CFG.isTesting});
-  }catch(e){console.log('AdMob:',e)}
+  }catch(e){}
 }
 async function maybeShowInterstitial(){
   const admob=window.Capacitor?.Plugins?.AdMob;if(!admob||Date.now()-lastAdAt<180000)return;
@@ -252,7 +282,6 @@ function analyzeTrackClip(buf,idx,targetSr){
   const bodyRms=Math.sqrt(bSq/Math.max(1,bCnt));
   let cueIn=0;
   for(let i=0;i<ch.length;i+=256){if(Math.abs(ch[i])>.035){cueIn=Math.max(0,(i/sr)-.05);break}}
-
   if(idx>0&&td>60){
     const minJ=td>150?25:(td>95?17:10),maxJ=Math.min(td*.40,minJ+28),win=Math.floor(sr*1.0);
     let bestT=minJ,bestR=0,found=false;
@@ -266,7 +295,6 @@ function analyzeTrackClip(buf,idx,targetSr){
     if(!found)cueIn=bestT;
     cueIn=snapCueToBeat(ch,sr,cueIn);
   }
-
   let endS=ch.length-1;
   for(let i=ch.length-1;i>=0;i-=256){if(Math.abs(ch[i])>.05){endS=i;break}}
   let rawEnd=endS/sr;if(rawEnd-cueIn>32)rawEnd-=8;
@@ -277,30 +305,141 @@ function analyzeTrackClip(buf,idx,targetSr){
   return{buf,startFrame,frameCount,sr,gain,outFrames:Math.floor((frameCount/sr)*targetSr)};
 }
 
-// Usa a propria img.png como capa elegante 512x512 do MP3 (com fallback)
+function loadAppImage(){
+  return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src='img.png'});
+}
+
 async function makeCoverJpeg(){
   const cv=document.createElement('canvas');cv.width=512;cv.height=512;
   const ctx=cv.getContext('2d');
   let ok=false;
   try{
-    const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src='img.png'});
-    const m=Math.min(img.width,img.height)*0.07;
+    const img=await loadAppImage(),m=Math.min(img.width,img.height)*.07;
     ctx.drawImage(img,m,m,img.width-m*2,img.height-m*2,0,0,512,512);
     ok=true;
   }catch(e){}
   if(!ok){
-    const g=ctx.createLinearGradient(0,0,512,512);
-    g.addColorStop(0,'#fb923c');g.addColorStop(.5,'#f97316');g.addColorStop(1,'#ea580c');
+    const g=ctx.createLinearGradient(0,0,512,512);g.addColorStop(0,'#fb923c');g.addColorStop(1,'#ea580c');
     ctx.fillStyle=g;ctx.fillRect(0,0,512,512);
-    ctx.fillStyle='#ffffff';ctx.textAlign='center';ctx.textBaseline='middle';
-    ctx.font='900 154px sans-serif';ctx.fillText('FMix',256,220);
+    ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.font='900 150px sans-serif';ctx.fillText('FMix',256,220);
     ctx.font='700 34px sans-serif';ctx.fillText('FMix Music',256,315);
   }
   const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',.92));
   if(coverUrlCache)URL.revokeObjectURL(coverUrlCache);
-  coverUrlCache=URL.createObjectURL(b);
-  coverThumb.src=coverUrlCache;
+  coverUrlCache=URL.createObjectURL(b);coverThumb.src=coverUrlCache;
   return new Uint8Array(await b.arrayBuffer());
+}
+
+function rrPath(ctx,x,y,w,h,r){
+  ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);
+  ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();
+}
+
+// Gera o cartaz promocional (1080x1350) igual a 2a foto personalizado com o mix feito!
+async function makePromoPosterJpeg(mixTitle,count,durStr){
+  const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  const ctx=cv.getContext('2d');
+  ctx.fillStyle='#0a0a0e';ctx.fillRect(0,0,W,H);
+
+  const rg=ctx.createRadialGradient(540,560,60,540,560,640);
+  rg.addColorStop(0,'rgba(249,115,22,0.42)');rg.addColorStop(.5,'rgba(194,65,12,0.16)');rg.addColorStop(1,'rgba(10,10,14,0)');
+  ctx.fillStyle=rg;ctx.fillRect(0,0,W,H);
+
+  // Ondas laterais sutis
+  ctx.fillStyle='rgba(249,115,22,0.22)';
+  for(let i=0;i<24;i++){
+    const bh=28+Math.abs(Math.sin(i*.7))*140;
+    rrPath(ctx,20+i*12,670-bh/2,6,bh,3);ctx.fill();
+    rrPath(ctx,W-26-i*12,670-bh/2,6,bh,3);ctx.fill();
+  }
+
+  let appImg=null;
+  try{appImg=await loadAppImage()}catch(e){}
+
+  // Topo: Logo + FMix Music + selo verificado
+  if(appImg){
+    ctx.save();rrPath(ctx,340,62,72,72,18);ctx.clip();
+    const m=appImg.width*.06;ctx.drawImage(appImg,m,m,appImg.width-m*2,appImg.height-m*2,340,62,72,72);ctx.restore();
+  }
+  ctx.fillStyle='#ffffff';ctx.font='800 44px sans-serif';ctx.textAlign='left';ctx.textBaseline='alphabetic';
+  ctx.fillText('FMix Music',432,102);
+  ctx.fillStyle='#f97316';ctx.beginPath();ctx.arc(686,88,16,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#fff';ctx.lineWidth=3.5;ctx.beginPath();ctx.moveTo(678,88);ctx.lineTo(684,94);ctx.lineTo(695,82);ctx.stroke();
+  ctx.fillStyle='#cbd5e1';ctx.font='600 24px sans-serif';ctx.fillText('O aplicativo de música',432,134);
+
+  // Titulo principal
+  ctx.fillStyle='#ffffff';ctx.textAlign='center';ctx.font='900 66px sans-serif';
+  ctx.fillText('Escolhe as músicas,',540,235);
+  ctx.fillText('o FMix mistura!',540,310);
+
+  // Card central estilo vidro
+  rrPath(ctx,140,362,800,662,38);
+  ctx.fillStyle='rgba(22,22,28,0.82)';ctx.fill();
+  ctx.strokeStyle='rgba(251,146,60,0.45)';ctx.lineWidth=2.5;ctx.stroke();
+
+  // Logo central dentro do card
+  if(appImg){
+    ctx.save();ctx.shadowColor='rgba(249,115,22,0.55)';ctx.shadowBlur=38;
+    rrPath(ctx,405,398,270,270,56);ctx.clip();
+    const m=appImg.width*.05;ctx.drawImage(appImg,m,m,appImg.width-m*2,appImg.height-m*2,405,398,270,270);
+    ctx.restore();
+  }
+
+  // Titulos do mix feito dentro do card
+  ctx.fillStyle='#ffffff';ctx.font='800 38px sans-serif';ctx.fillText('Faça o seu mix quando quiser',540,722);
+  let shortMix=mixTitle||'FMix - Seleção Especial';
+  if(shortMix.length>42)shortMix=shortMix.slice(0,41)+'…';
+  ctx.fillStyle='#fb923c';ctx.font='700 26px sans-serif';ctx.fillText(shortMix,540,766);
+  ctx.fillStyle='#94a3b8';ctx.font='600 22px sans-serif';ctx.fillText(`${count} músicas mixadas • Duração: ${durStr}`,540,802);
+
+  // Equalizador laranja
+  const eq=[18,32,24,48,36,64,44,72,56,82,48,68,86,58,76,44,64,78,52,66,38,54,28,40,22];
+  ctx.fillStyle='#f97316';
+  eq.forEach((h,i)=>{rrPath(ctx,225+i*26,858-h/2,12,h,6);ctx.fill()});
+
+  // Barra de progresso simulada + tempos
+  rrPath(ctx,225,922,630,8,4);ctx.fillStyle='#334155';ctx.fill();
+  rrPath(ctx,225,922,290,8,4);ctx.fillStyle='#f97316';ctx.fill();
+  ctx.beginPath();ctx.arc(515,926,12,0,Math.PI*2);ctx.fillStyle='#fb923c';ctx.fill();
+  ctx.fillStyle='#94a3b8';ctx.font='600 20px sans-serif';
+  ctx.textAlign='left';ctx.fillText('01:42',225,960);
+  ctx.textAlign='right';ctx.fillText(durStr,855,960);
+
+  // Botao Play central no card
+  ctx.save();ctx.shadowColor='rgba(249,115,22,0.5)';ctx.shadowBlur=22;
+  ctx.fillStyle='#f97316';ctx.beginPath();ctx.arc(540,972,34,0,Math.PI*2);ctx.fill();ctx.restore();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(532,958);ctx.lineTo(555,972);ctx.lineTo(532,986);ctx.closePath();ctx.fill();
+
+  // Pílula de destaque abaixo do card
+  rrPath(ctx,200,1048,680,46,23);
+  ctx.fillStyle='rgba(255,255,255,0.05)';ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,0.16)';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.fillStyle='#e2e8f0';ctx.textAlign='center';ctx.font='600 21px sans-serif';
+  ctx.fillText('• Mix Automático • Exporta em MP3 • Vai direto para o telemóvel •',540,1078);
+
+  // Botoes inferiores (BAIXAR AGORA | OUVIR GRATIS)
+  const bgBtn=ctx.createLinearGradient(210,1122,520,1190);
+  bgBtn.addColorStop(0,'#fb923c');bgBtn.addColorStop(1,'#ea580c');
+  rrPath(ctx,210,1122,310,68,34);ctx.fillStyle=bgBtn;ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='800 25px sans-serif';ctx.fillText('↓  BAIXAR AGORA',365,1165);
+
+  rrPath(ctx,560,1122,310,68,34);ctx.fillStyle='rgba(249,115,22,0.1)';ctx.fill();
+  ctx.strokeStyle='#f97316';ctx.lineWidth=2.5;ctx.stroke();
+  ctx.fillStyle='#fff';ctx.fillText('OUVIR GRÁTIS',715,1165);
+
+  // Selo Google Play + Rodape
+  rrPath(ctx,395,1218,290,62,12);ctx.fillStyle='#000';ctx.fill();
+  ctx.strokeStyle='#475569';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.fillStyle='#22c55e';ctx.beginPath();ctx.moveTo(418,1233);ctx.lineTo(444,1249);ctx.lineTo(418,1265);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#cbd5e1';ctx.textAlign='left';ctx.font='600 14px sans-serif';ctx.fillText('DISPONÍVEL PARA ANDROID',458,1240);
+  ctx.fillStyle='#fff';ctx.font='800 24px sans-serif';ctx.fillText('FMix Music',458,1266);
+
+  ctx.fillStyle='#94a3b8';ctx.textAlign='center';ctx.font='500 21px sans-serif';
+  ctx.fillText('A tua música, o teu ritmo. Faz já o teu mix no FMix Music!',540,1318);
+
+  return new Promise(r=>cv.toBlob(r,'image/jpeg',.92));
 }
 
 function utf16LeBytes(str){
@@ -345,58 +484,20 @@ function buildWavHeader(pcmBytes,listSize,sr){
 function buildWavListChunk(mixTitle,trackSummary){
   const inam=buildInfoSubchunk('INAM',mixTitle||'FMix'),iart=buildInfoSubchunk('IART','FMix Music'),icmt=buildInfoSubchunk('ICMT',trackSummary||'');
   const pay=4+inam.length+iart.length+icmt.length,buf=new Uint8Array(8+pay),v=new DataView(buf.buffer);
-  'LIST'.split('').forEach((c,i)=>buf[i]=c.charCodeAt(i));
-  v.setUint32(4,pay,true);
+  'LIST'.split('').forEach((c,i)=>buf[i]=c.charCodeAt(i));v.setUint32(4,pay,true);
   'INFO'.split('').forEach((c,i)=>buf[8+i]=c.charCodeAt(i));
-  let mo=12;buf.set(inam,mo);mo+=inam.length;buf.set(iart,mo);mo+=iart.length;buf.set(icmt,mo);
-  return buf;
+  let mo=12;buf.set(inam,mo);mo+=inam.length;buf.set(iart,mo);mo+=iart.length;buf.set(icmt,mo);return buf;
 }
-
-function softLimit(x){
-  if(x>0.94)return 0.94+0.05*Math.tanh((x-0.94)/0.05);
-  if(x<-0.94)return -0.94+0.05*Math.tanh((x+0.94)/0.05);
-  return x;
-}
+function softLimit(x){if(x>.94)return .94+.05*Math.tanh((x-.94)/.05);if(x<-.94)return -.94+.05*Math.tanh((x+.94)/.05);return x}
 
 function startMp3Worker(sr,kbps){
   return new Promise((resolve,reject)=>{
     try{
       const lameUrl=new URL('lamejs.iife.js',location.href).href;
-      const code=`
-        self.window=self;
-        try{importScripts(${JSON.stringify(lameUrl)});self.postMessage({ready:true});}
-        catch(err){self.postMessage({initError:String(err)});}
-        let enc=null;const parts=[];
-        self.onmessage=function(e){
-          const d=e.data;
-          if(d.cmd==='init'){enc=new lamejs.Mp3Encoder(2,d.sr,d.kbps)}
-          else if(d.cmd==='chunk'){
-            const l=new Int16Array(d.l),r=new Int16Array(d.r),STEP=1152*64;
-            for(let p=0;p<l.length;p+=STEP){
-              const end=Math.min(l.length,p+STEP),mb=enc.encodeBuffer(l.subarray(p,end),r.subarray(p,end));
-              if(mb.length>0)parts.push(new Int8Array(mb));
-            }
-            self.postMessage({doneChunk:true});
-          }else if(d.cmd==='flush'){
-            if(d.l&&d.l.byteLength>0){const mb=enc.encodeBuffer(new Int16Array(d.l),new Int16Array(d.r));if(mb.length>0)parts.push(new Int8Array(mb))}
-            const eb=enc.flush();if(eb.length>0)parts.push(new Int8Array(eb));
-            self.postMessage({finished:true,blob:new Blob(parts,{type:'audio/mpeg'})});
-          }
-        };`;
-      const wUrl=URL.createObjectURL(new Blob([code],{type:'application/javascript'}));
-      const w=new Worker(wUrl);
-      let chunkRes=null,flushRes=null;
-      w.onmessage=e=>{
-        const m=e.data;
-        if(m.ready){w.postMessage({cmd:'init',sr,kbps});resolve({
-          encode:(l16,r16)=>new Promise(res=>{chunkRes=res;w.postMessage({cmd:'chunk',l:l16.buffer,r:r16.buffer},[l16.buffer,r16.buffer])}),
-          flush:(rl,rr)=>new Promise(res=>{flushRes=res;w.postMessage({cmd:'flush',l:rl.buffer,r:rr.buffer},[rl.buffer,rr.buffer])}),
-          close:()=>{w.terminate();URL.revokeObjectURL(wUrl)}
-        })}
-        else if(m.initError){w.terminate();URL.revokeObjectURL(wUrl);reject(m.initError)}
-        else if(m.doneChunk&&chunkRes){const fn=chunkRes;chunkRes=null;fn()}
-        else if(m.finished&&flushRes){const fn=flushRes;flushRes=null;fn(m.blob)}
-      };
+      const code=`self.window=self;try{importScripts(${JSON.stringify(lameUrl)});self.postMessage({ready:true});}catch(err){self.postMessage({initError:String(err)});}let enc=null;const parts=[];self.onmessage=function(e){const d=e.data;if(d.cmd==='init'){enc=new lamejs.Mp3Encoder(2,d.sr,d.kbps)}else if(d.cmd==='chunk'){const l=new Int16Array(d.l),r=new Int16Array(d.r),STEP=1152*64;for(let p=0;p<l.length;p+=STEP){const end=Math.min(l.length,p+STEP),mb=enc.encodeBuffer(l.subarray(p,end),r.subarray(p,end));if(mb.length>0)parts.push(new Int8Array(mb))}self.postMessage({doneChunk:true})}else if(d.cmd==='flush'){if(d.l&&d.l.byteLength>0){const mb=enc.encodeBuffer(new Int16Array(d.l),new Int16Array(d.r));if(mb.length>0)parts.push(new Int8Array(mb))}const eb=enc.flush();if(eb.length>0)parts.push(new Int8Array(eb));self.postMessage({finished:true,blob:new Blob(parts,{type:'audio/mpeg'})})}};`;
+      const wUrl=URL.createObjectURL(new Blob([code],{type:'application/javascript'})),w=new Worker(wUrl);
+      let cr=null,fr=null;
+      w.onmessage=e=>{const m=e.data;if(m.ready){w.postMessage({cmd:'init',sr,kbps});resolve({encode:(l,r)=>new Promise(res=>{cr=res;w.postMessage({cmd:'chunk',l:l.buffer,r:r.buffer},[l.buffer,r.buffer])}),flush:(l,r)=>new Promise(res=>{fr=res;w.postMessage({cmd:'flush',l:l.buffer,r:r.buffer},[l.buffer,r.buffer])}),close:()=>{w.terminate();URL.revokeObjectURL(wUrl)}})}else if(m.initError){w.terminate();URL.revokeObjectURL(wUrl);reject(m.initError)}else if(m.doneChunk&&cr){const f=cr;cr=null;f()}else if(m.finished&&fr){const f=fr;fr=null;f(m.blob)}};
       w.onerror=err=>{w.terminate();URL.revokeObjectURL(wUrl);reject(err)};
     }catch(e){reject(e)}
   });
@@ -406,296 +507,193 @@ btnAutoName.addEventListener('click',()=>{mixFileNameInput.value=generateSmartMi
 
 btnMake.addEventListener('click',async()=>{
   const N=tracks.length;if(N<2)return;
-  showError('');saveFeedback.style.display='none';saveFeedback.classList.remove('err');saveProgressWrap.style.display='none';cachedUri=null;cachedKey='';
+  showError('');saveFeedback.style.display='none';saveFeedback.classList.remove('err');saveProgressWrap.style.display='none';cachedUri=null;cachedKey='';posterBlob=null;
   setupCard.style.display='none';resultBox.style.display='none';progressBox.style.display='block';barFill.style.width='4%';
-
   let audioCtx=null,mp3Worker=null;
   try{
-    const useMp3=(outFormat==='mp3'&&typeof lamejs!=='undefined'&&lamejs.Mp3Encoder);
-    const sampleRate=useMp3?32000:44100;
+    const useMp3=(outFormat==='mp3'&&typeof lamejs!=='undefined'&&lamejs.Mp3Encoder),sampleRate=useMp3?32000:44100;
     const AC=window.AudioContext||window.webkitAudioContext;
     try{audioCtx=new AC({sampleRate})}catch(e){audioCtx=new AC()}
-
-    const autoTitle=generateSmartMixName(tracks),allTitles=tracks.map(t=>extractCleanSongTitle(t.name)||t.name).join(' • ');
-    const coverBytes=await makeCoverJpeg();
-
+    const autoTitle=generateSmartMixName(tracks),allTitles=tracks.map(t=>extractCleanSongTitle(t.name)||t.name).join(' • '),coverBytes=await makeCoverJpeg();
     let enc=null,mp3Parts=null,wavParts=null,totalWavPcmBytes=0;
-    if(useMp3){
-      mp3Worker=await startMp3Worker(sampleRate,160).catch(()=>null);
-      if(!mp3Worker){enc=new lamejs.Mp3Encoder(2,sampleRate,160);mp3Parts=[buildId3v23Tag(autoTitle,'FMix Music','FMix Music',coverBytes)]}
-    }else{
-      wavParts=[null];
-    }
-
+    if(useMp3){mp3Worker=await startMp3Worker(sampleRate,160).catch(()=>null);if(!mp3Worker){enc=new lamejs.Mp3Encoder(2,sampleRate,160);mp3Parts=[buildId3v23Tag(autoTitle,'FMix Music','FMix Music',coverBytes)]}}else{wavParts=[null]}
     let remL=new Int16Array(0),remR=new Int16Array(0),pendingEncode=Promise.resolve();
 
     async function pushChunkToEncoder(cL,cR){
       const len=cL.length;
       if(!useMp3){
         const pcm=new Int16Array(len*2);
-        for(let j=0;j<len;j++){
-          const l=softLimit(cL[j]),r=softLimit(cR[j]);
-          pcm[j*2]=l<0?l*0x8000:l*0x7FFF;pcm[j*2+1]=r<0?r*0x8000:r*0x7FFF;
-        }
-        const bytes=new Uint8Array(pcm.buffer);
-        wavParts.push(bytes);totalWavPcmBytes+=bytes.byteLength;
-        return;
+        for(let j=0;j<len;j++){const l=softLimit(cL[j]),r=softLimit(cR[j]);pcm[j*2]=l<0?l*0x8000:l*0x7FFF;pcm[j*2+1]=r<0?r*0x8000:r*0x7FFF}
+        const bytes=new Uint8Array(pcm.buffer);wavParts.push(bytes);totalWavPcmBytes+=bytes.byteLength;return;
       }
       const tot=remL.length+len,allL=new Int16Array(tot),allR=new Int16Array(tot);
       if(remL.length){allL.set(remL,0);allR.set(remR,0)}
-      for(let j=0;j<len;j++){
-        const l=softLimit(cL[j]),r=softLimit(cR[j]);
-        allL[remL.length+j]=l<0?l*0x8000:l*0x7FFF;
-        allR[remL.length+j]=r<0?r*0x8000:r*0x7FFF;
-      }
-      const full=Math.floor(tot/1152)*1152;
-      remL=allL.slice(full);remR=allR.slice(full);
+      for(let j=0;j<len;j++){const l=softLimit(cL[j]),r=softLimit(cR[j]);allL[remL.length+j]=l<0?l*0x8000:l*0x7FFF;allR[remL.length+j]=r<0?r*0x8000:r*0x7FFF}
+      const full=Math.floor(tot/1152)*1152;remL=allL.slice(full);remR=allR.slice(full);
       const sendL=allL.slice(0,full),sendR=allR.slice(0,full);
-
-      if(mp3Worker){
-        await pendingEncode;
-        pendingEncode=mp3Worker.encode(sendL,sendR);
-      }else{
+      if(mp3Worker){await pendingEncode;pendingEncode=mp3Worker.encode(sendL,sendR)}
+      else{
         const STEP=1152*128;let lastY=performance.now();
-        for(let p=0;p<full;p+=STEP){
-          const end=Math.min(full,p+STEP),mb=enc.encodeBuffer(sendL.subarray(p,end),sendR.subarray(p,end));
-          if(mb.length>0)mp3Parts.push(new Int8Array(mb));
-          if(performance.now()-lastY>180){await new Promise(r=>setTimeout(r,0));lastY=performance.now()}
-        }
+        for(let p=0;p<full;p+=STEP){const end=Math.min(full,p+STEP),mb=enc.encodeBuffer(sendL.subarray(p,end),sendR.subarray(p,end));if(mb.length>0)mp3Parts.push(new Int8Array(mb));if(performance.now()-lastY>180){await new Promise(r=>setTimeout(r,0));lastY=performance.now()}}
       }
     }
 
     const fadeMax=Math.floor(7.5*sampleRate),tailMax=Math.floor(1.4*sampleRate),alpha=2*Math.PI*190/sampleRate,dLen=Math.floor(.36*sampleRate);
-
     progressSub.textContent=`Carregando faixa 1 de ${N}...`;
-    let cur=analyzeTrackClip(await audioCtx.decodeAudioData(await tracks[0].file.arrayBuffer()),0,sampleRate);
-    let inFade=0,carryL=null,carryR=null,totalFrames=0;
+    let cur=analyzeTrackClip(await audioCtx.decodeAudioData(await tracks[0].file.arrayBuffer()),0,sampleRate),inFade=0,carryL=null,carryR=null,totalFrames=0;
 
     for(let i=0;i<N;i++){
       progressSub.textContent=`Mixando faixa ${i+1} de ${N}: ${tracks[i].name}`;
       barFill.style.width=`${8+Math.round((i/N)*84)}%`;
-
-      let next=null;
-      if(i+1<N){
-        const nb=await audioCtx.decodeAudioData(await tracks[i+1].file.arrayBuffer());
-        next=analyzeTrackClip(nb,i+1,sampleRate);
-      }
-
-      const outFade=next
-        ?Math.min(fadeMax,Math.floor(cur.outFrames*.35),Math.floor(next.outFrames*.35))
-        :Math.min(Math.floor(6.5*sampleRate),Math.floor(cur.outFrames*.30));
-
-      const baseLen=Math.max(1,cur.outFrames-inFade);
-      const padEnd=next?0:Math.floor(.5*sampleRate);
-      const chunkLen=baseLen+padEnd;
+      let next=null;if(i+1<N)next=analyzeTrackClip(await audioCtx.decodeAudioData(await tracks[i+1].file.arrayBuffer()),i+1,sampleRate);
+      const outFade=next?Math.min(fadeMax,Math.floor(cur.outFrames*.35),Math.floor(next.outFrames*.35)):Math.min(Math.floor(6.5*sampleRate),Math.floor(cur.outFrames*.30));
+      const baseLen=Math.max(1,cur.outFrames-inFade),padEnd=next?0:Math.floor(.5*sampleRate),chunkLen=baseLen+padEnd;
       const chunkL=new Float32Array(chunkLen),chunkR=new Float32Array(chunkLen);
-
-      if(carryL){
-        const cl=Math.min(carryL.length,baseLen);
-        for(let k=0;k<cl;k++){chunkL[k]+=carryL[k];chunkR[k]+=carryR[k]}
-        carryL=null;carryR=null;
-      }
-
-      const sL=cur.buf.getChannelData(0),sR=cur.buf.numberOfChannels>1?cur.buf.getChannelData(1):sL,ratio=cur.sr/sampleRate,gCur=cur.gain;
-      const fadeStartK=baseLen-outFade;
-
-      if(cur.sr===sampleRate){
-        const baseOff=cur.startFrame+inFade;
-        for(let k=0;k<fadeStartK;k++){chunkL[k]+=sL[baseOff+k]*gCur;chunkR[k]+=sR[baseOff+k]*gCur}
-      }else{
-        for(let k=0;k<fadeStartK;k++){
-          const si=cur.startFrame+Math.min(cur.frameCount-1,Math.floor((inFade+k)*ratio));
-          chunkL[k]+=(sL[si]||0)*gCur;chunkR[k]+=(sR[si]||0)*gCur;
-        }
-      }
-
+      if(carryL){const cl=Math.min(carryL.length,baseLen);for(let k=0;k<cl;k++){chunkL[k]+=carryL[k];chunkR[k]+=carryR[k]}carryL=null;carryR=null}
+      const sL=cur.buf.getChannelData(0),sR=cur.buf.numberOfChannels>1?cur.buf.getChannelData(1):sL,ratio=cur.sr/sampleRate,gCur=cur.gain,fadeStartK=baseLen-outFade;
+      if(cur.sr===sampleRate){const baseOff=cur.startFrame+inFade;for(let k=0;k<fadeStartK;k++){chunkL[k]+=sL[baseOff+k]*gCur;chunkR[k]+=sR[baseOff+k]*gCur}}
+      else{for(let k=0;k<fadeStartK;k++){const si=cur.startFrame+Math.min(cur.frameCount-1,Math.floor((inFade+k)*ratio));chunkL[k]+=(sL[si]||0)*gCur;chunkR[k]+=(sR[si]||0)*gCur}}
       const nL=next?next.buf.getChannelData(0):null,nR=next?(next.buf.numberOfChannels>1?next.buf.getChannelData(1):nL):null,nRatio=next?(next.sr/sampleRate):1;
-      const dL=next?new Float32Array(dLen):null,dR=next?new Float32Array(dLen):null;
-      let lpL=0,lpR=0,nLpL=0,nLpR=0,dp=0;
-
+      const dL=next?new Float32Array(dLen):null,dR=next?new Float32Array(dLen):null;let lpL=0,lpR=0,nLpL=0,nLpR=0,dp=0;
       for(let k=fadeStartK;k<baseLen;k++){
-        const f=inFade+k;
-        const si=cur.startFrame+Math.min(cur.frameCount-1,Math.floor(f*ratio));
-        let vL=(sL[si]||0)*gCur,vR=(sR[si]||0)*gCur;
-        const t=(k-fadeStartK)/outFade;
+        const f=inFade+k,si=cur.startFrame+Math.min(cur.frameCount-1,Math.floor(f*ratio));
+        let vL=(sL[si]||0)*gCur,vR=(sR[si]||0)*gCur;const t=(k-fadeStartK)/outFade;
         if(next){
-          const envOut=Math.cos(Math.min(1,t/.92)*Math.PI*.5);
-          lpL+=alpha*(vL-lpL);lpR+=alpha*(vR-lpR);
-          const hpL=vL-lpL,hpR=vR-lpR;
-          const bOut=Math.max(0,1-Math.min(1,t/.52));
+          const envOut=Math.cos(Math.min(1,t/.92)*Math.PI*.5);lpL+=alpha*(vL-lpL);lpR+=alpha*(vR-lpR);const hpL=vL-lpL,hpR=vR-lpR,bOut=Math.max(0,1-Math.min(1,t/.52));
           if(bOut<1){vL=vL*bOut+hpL*(1-bOut);vR=vR*bOut+hpR*(1-bOut)}
-
-          const send=t<.7?(t/.7)*.22:.22*(1-(t-.7)/.3),wetL=dL[dp],wetR=dR[dp];
-          dL[dp]=hpL*send+wetL*.35;dR[dp]=hpR*send+wetR*.35;dp=(dp+1)%dLen;
-
-          const nf=k-fadeStartK;
-          const nsi=next.startFrame+Math.min(next.frameCount-1,Math.floor(nf*nRatio));
-          let nvL=(nL[nsi]||0)*next.gain,nvR=(nR[nsi]||0)*next.gain;
-          nLpL+=alpha*(nvL-nLpL);nLpR+=alpha*(nvR-nLpR);
-          const envIn=Math.sin(Math.min(1,t/.58)*Math.PI*.5);
-          const bIn=Math.max(0,Math.min(1,(t-.22)/.40));
+          const send=t<.7?(t/.7)*.22:.22*(1-(t-.7)/.3),wetL=dL[dp],wetR=dR[dp];dL[dp]=hpL*send+wetL*.35;dR[dp]=hpR*send+wetR*.35;dp=(dp+1)%dLen;
+          const nf=k-fadeStartK,nsi=next.startFrame+Math.min(next.frameCount-1,Math.floor(nf*nRatio));let nvL=(nL[nsi]||0)*next.gain,nvR=(nR[nsi]||0)*next.gain;
+          nLpL+=alpha*(nvL-nLpL);nLpR+=alpha*(nvR-nLpR);const envIn=Math.sin(Math.min(1,t/.58)*Math.PI*.5),bIn=Math.max(0,Math.min(1,(t-.22)/.40));
           if(bIn<1){nvL=nvL*bIn+(nvL-nLpL)*(1-bIn);nvR=nvR*bIn+(nvR-nLpR)*(1-bIn)}
-
-          chunkL[k]+=vL*envOut+wetL*.6+nvL*envIn;
-          chunkR[k]+=vR*envOut+wetR*.6+nvR*envIn;
-        }else{
-          const envOut=Math.pow(Math.max(0,1-t),1.85);
-          chunkL[k]+=vL*envOut;chunkR[k]+=vR*envOut;
-        }
+          chunkL[k]+=vL*envOut+wetL*.6+nvL*envIn;chunkR[k]+=vR*envOut+wetR*.6+nvR*envIn;
+        }else{const envOut=Math.pow(Math.max(0,1-t),1.85);chunkL[k]+=vL*envOut;chunkR[k]+=vR*envOut}
       }
-
-      if(next){
-        carryL=new Float32Array(tailMax);carryR=new Float32Array(tailMax);
-        for(let e=0;e<tailMax;e++){
-          const ft=1-(e/tailMax),wetL=dL[dp],wetR=dR[dp];
-          dL[dp]=wetL*.34;dR[dp]=wetR*.34;dp=(dp+1)%dLen;
-          carryL[e]=wetL*.6*ft;carryR[e]=wetR*.6*ft;
-        }
-      }
-
-      totalFrames+=chunkLen;
-      cur.buf=null;
-      await pushChunkToEncoder(chunkL,chunkR);
-      cur=next;inFade=outFade;
+      if(next){carryL=new Float32Array(tailMax);carryR=new Float32Array(tailMax);for(let e=0;e<tailMax;e++){const ft=1-(e/tailMax),wetL=dL[dp],wetR=dR[dp];dL[dp]=wetL*.34;dR[dp]=wetR*.34;dp=(dp+1)%dLen;carryL[e]=wetL*.6*ft;carryR[e]=wetR*.6*ft}}
+      totalFrames+=chunkLen;cur.buf=null;await pushChunkToEncoder(chunkL,chunkR);cur=next;inFade=outFade;
     }
 
     barFill.style.width='96%';progressSub.textContent='Finalizando arquivo...';
     if(useMp3){
-      finalExt='mp3';finalMime='audio/mpeg';
-      masterBadge.textContent='● MASTERIZADO • MP3 TURBO';
-      fmtTag.innerHTML='Áudio: <span>MP3 + Capa FMix</span>';
-      if(mp3Worker){
-        await pendingEncode;
-        const rawMp3=await mp3Worker.flush(remL,remR);
-        mp3Worker.close();mp3Worker=null;
-        finalBlob=new Blob([buildId3v23Tag(autoTitle,'FMix Music','FMix Music',coverBytes),rawMp3],{type:'audio/mpeg'});
-      }else{
-        if(remL.length>0){const mb=enc.encodeBuffer(remL,remR);if(mb.length>0)mp3Parts.push(new Int8Array(mb))}
-        const eb=enc.flush();if(eb.length>0)mp3Parts.push(new Int8Array(eb));
-        finalBlob=new Blob(mp3Parts,{type:'audio/mpeg'});
-      }
+      finalExt='mp3';finalMime='audio/mpeg';masterBadge.textContent='● MASTERIZADO • MP3 TURBO';fmtTag.innerHTML='Áudio: <span>MP3 + Capa FMix</span>';
+      if(mp3Worker){await pendingEncode;const rawMp3=await mp3Worker.flush(remL,remR);mp3Worker.close();mp3Worker=null;finalBlob=new Blob([buildId3v23Tag(autoTitle,'FMix Music','FMix Music',coverBytes),rawMp3],{type:'audio/mpeg'})}
+      else{if(remL.length>0){const mb=enc.encodeBuffer(remL,remR);if(mb.length>0)mp3Parts.push(new Int8Array(mb))}const eb=enc.flush();if(eb.length>0)mp3Parts.push(new Int8Array(eb));finalBlob=new Blob(mp3Parts,{type:'audio/mpeg'})}
     }else{
-      const listChunk=buildWavListChunk(autoTitle,allTitles);
-      wavParts[0]=buildWavHeader(totalWavPcmBytes,listChunk.length,sampleRate);
-      wavParts.push(listChunk);
-      finalExt='wav';finalMime='audio/wav';
-      masterBadge.textContent='● MASTERIZADO • 44.1kHz WAV';
-      fmtTag.innerHTML='Áudio: <span>WAV Pro Sem Perdas</span>';
-      finalBlob=new Blob(wavParts,{type:'audio/wav'});
+      const listChunk=buildWavListChunk(autoTitle,allTitles);wavParts[0]=buildWavHeader(totalWavPcmBytes,listChunk.length,sampleRate);wavParts.push(listChunk);
+      finalExt='wav';finalMime='audio/wav';masterBadge.textContent='● MASTERIZADO • 44.1kHz WAV';fmtTag.innerHTML='Áudio: <span>WAV Pro Sem Perdas</span>';finalBlob=new Blob(wavParts,{type:'audio/wav'});
     }
 
     if(finalAudioUrl)URL.revokeObjectURL(finalAudioUrl);
     finalAudioUrl=URL.createObjectURL(finalBlob);
-
-    mixFileNameInput.value=autoTitle;
-    extBadge.textContent=`.${finalExt}`;
+    lastMixDurStr=fmtDur(totalFrames/sampleRate);
+    mixFileNameInput.value=autoTitle;extBadge.textContent=`.${finalExt}`;
     summaryChips.innerHTML=tracks.map((t,idx)=>`<span class="song-chip">${String(idx+1).padStart(2,'0')}. ${escapeHtml(extractCleanSongTitle(t.name)||t.name.replace(/\.[^/.]+$/,''))}</span>`).join('');
-    resultMeta.textContent=`${N} músicas • Duração: ${fmtDur(totalFrames/sampleRate)}`;
+    resultMeta.textContent=`${N} músicas • Duração: ${lastMixDurStr}`;
     fileSizeTag.innerHTML=`Tamanho: <span>${(finalBlob.size/1048576).toFixed(1)} MB</span>`;
-    audioPlayer.src=finalAudioUrl;
-    barFill.style.width='100%';await new Promise(r=>setTimeout(r,200));
-    progressBox.style.display='none';resultBox.style.display='block';
-    maybeShowInterstitial();
+    audioPlayer.src=finalAudioUrl;barFill.style.width='100%';await new Promise(r=>setTimeout(r,200));
+    progressBox.style.display='none';resultBox.style.display='block';maybeShowInterstitial();
   }catch(err){
-    console.error(err);progressBox.style.display='none';setupCard.style.display='block';
-    if(mp3Worker)mp3Worker.close();
+    console.error(err);progressBox.style.display='none';setupCard.style.display='block';if(mp3Worker)mp3Worker.close();
     showError('Erro ao processar as músicas. Verifique se os arquivos são áudios válidos (MP3, WAV, M4A).');
-  }finally{
-    if(audioCtx)audioCtx.close().catch(()=>{});
-  }
+  }finally{if(audioCtx)audioCtx.close().catch(()=>{})}
 });
 
 function u8ToB64(u8){let b='';for(let i=0;i<u8.length;i+=0x8000)b+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(b)}
 function upSaveProg(p,l){saveProgressWrap.style.display='block';saveBarFill.style.width=`${p}%`;saveProgPct.textContent=`${p}%`;if(l)saveProgLabel.textContent=l}
 
-async function saveViaFMixSaver(fn){
-  const saver=window.Capacitor?.Plugins?.FMixSaver;if(!saver)return null;
-  await saver.startSave({filename:fn,mimeType:finalMime});
-  const CHUNK=1200000,total=finalBlob.size;
+async function saveBlobViaFMixSaver(blob,fn,mime){
+  const saver=window.Capacitor?.Plugins?.FMixSaver;if(!saver)return false;
+  await saver.startSave({filename:fn,mimeType:mime});
+  const CHUNK=1200000,total=blob.size;
   for(let off=0;off<total;off+=CHUNK){
-    const end=Math.min(total,off+CHUNK);
-    const b64=u8ToB64(new Uint8Array(await finalBlob.slice(off,end).arrayBuffer()));
+    const end=Math.min(total,off+CHUNK),b64=u8ToB64(new Uint8Array(await blob.slice(off,end).arrayBuffer()));
     await saver.writeChunk({base64:b64});
     upSaveProg(Math.min(95,Math.round((end/total)*95)),'Gravando na pasta Download...');
   }
-  await saver.finishSave();
-  return true;
+  await saver.finishSave();return true;
 }
 
-async function ensureCached(fn){
-  const cap=window.Capacitor;
-  const fs=cap?.Plugins?.Filesystem;if(!fs)return null;
-  const k=`${fn}_${finalBlob.size}`;if(cachedUri&&cachedKey===k)return cachedUri;
-  const CHUNK=1200000,total=finalBlob.size;
-  for(let off=0;off<total;off+=CHUNK){
-    const end=Math.min(total,off+CHUNK),b64=u8ToB64(new Uint8Array(await finalBlob.slice(off,end).arrayBuffer()));
-    if(off===0)await fs.writeFile({path:fn,data:b64,directory:'CACHE'});
-    else await fs.appendFile({path:fn,data:b64,directory:'CACHE'});
-    upSaveProg(Math.min(88,Math.round((end/total)*88)),'Preparando áudio...');
-  }
-  cachedUri=(await fs.getUri({path:fn,directory:'CACHE'})).uri;cachedKey=k;return cachedUri;
-}
-
-function browserDl(fn){const a=document.createElement('a');a.href=finalAudioUrl;a.download=fn;document.body.appendChild(a);a.click();document.body.removeChild(a)}
+function browserDl(url,fn){const a=document.createElement('a');a.href=url;a.download=fn;document.body.appendChild(a);a.click();document.body.removeChild(a)}
 
 btnSave.addEventListener('click',async()=>{
   if(!finalBlob)return;
   const clean=sanitizeFileName(mixFileNameInput.value),fn=`${clean}.${finalExt}`;
-  btnSave.disabled=true;btnShare.disabled=true;btnSave.textContent='⏳ Salvando em Downloads...';
-  saveFeedback.style.display='none';saveFeedback.classList.remove('err');upSaveProg(2,'Iniciando salvamento...');
+  btnSave.disabled=true;btnShare.disabled=true;
+  saveFeedback.style.display='none';saveFeedback.classList.remove('err');upSaveProg(5,'Iniciando salvamento...');
   try{
     const cap=window.Capacitor,isNat=!!(cap&&typeof cap.isNativePlatform==='function'&&cap.isNativePlatform());
     if(isNat&&cap.Plugins?.FMixSaver){
-      await saveViaFMixSaver(fn);
-      upSaveProg(100,'Concluído!');
-      saveFeedback.innerHTML=`<div class="fb-title">✅ Mix salvo direto em Downloads!</div><div class="fb-path">📁 Pasta Download / <strong>${escapeHtml(fn)}</strong></div>`;
-      saveFeedback.style.display='block';
-    }else if(isNat&&cap.Plugins?.FileSharer&&cap.Plugins?.Filesystem){
-      const uri=await ensureCached(fn);upSaveProg(94,'Gravando em Downloads...');
-      await cap.Plugins.FileSharer.save({filename:fn,contentType:finalMime,path:uri});
-      upSaveProg(100,'Concluído!');
+      await saveBlobViaFMixSaver(finalBlob,fn,finalMime);upSaveProg(100,'Concluído!');
       saveFeedback.innerHTML=`<div class="fb-title">✅ Mix salvo direto em Downloads!</div><div class="fb-path">📁 Pasta Download / <strong>${escapeHtml(fn)}</strong></div>`;
       saveFeedback.style.display='block';
     }else if(!isNat){
-      upSaveProg(100,'Enviando para Downloads...');browserDl(fn);
+      upSaveProg(100,'Enviando para Downloads...');browserDl(finalAudioUrl,fn);
       saveFeedback.innerHTML=`<div class="fb-title">✅ Transferência iniciada!</div><div class="fb-path">📁 Downloads / <strong>${escapeHtml(fn)}</strong></div>`;
       saveFeedback.style.display='block';
     }else{throw new Error('Plugin de salvamento não disponível neste APK.')}
   }catch(err){
     console.error(err);saveFeedback.classList.add('err');
-    saveFeedback.innerHTML=`<div class="fb-title">❌ Não foi possível salvar direto</div><div class="fb-path">${escapeHtml(err?.message||'Erro desconhecido')}. Tente o botão "Partilhar Mix" abaixo!</div>`;
+    saveFeedback.innerHTML=`<div class="fb-title">❌ Não foi possível salvar direto</div><div class="fb-path">${escapeHtml(err?.message||'Erro desconhecido')}</div>`;
     saveFeedback.style.display='block';
   }finally{
-    btnSave.disabled=false;btnShare.disabled=false;btnSave.textContent='💾 Salvar Direto em Downloads';
-    setTimeout(()=>{saveProgressWrap.style.display='none'},1800);
+    btnSave.disabled=false;btnShare.disabled=false;setTimeout(()=>{saveProgressWrap.style.display='none'},1800);
   }
 });
 
+// Abre a publicacao promocional personalizada ao tocar em "Partilhar Mix"
 btnShare.addEventListener('click',async()=>{
   if(!finalBlob)return;
-  const clean=sanitizeFileName(mixFileNameInput.value),fn=`${clean}.${finalExt}`;
-  btnShare.disabled=true;btnSave.disabled=true;
-  saveFeedback.style.display='none';saveFeedback.classList.remove('err');
+  const mixTitle=sanitizeFileName(mixFileNameInput.value);
+  posterBlob=await makePromoPosterJpeg(mixTitle,tracks.length,lastMixDurStr);
+  if(posterUrl)URL.revokeObjectURL(posterUrl);
+  posterUrl=URL.createObjectURL(posterBlob);
+  posterImg.src=posterUrl;
+  shareModal.style.display='flex';
+});
+
+closeModalBtn.addEventListener('click',()=>{shareModal.style.display='none'});
+shareModal.addEventListener('click',e=>{if(e.target===shareModal)shareModal.style.display='none'});
+
+btnSendPost.addEventListener('click',async()=>{
+  if(!posterBlob)return;
+  const mixTitle=sanitizeFileName(mixFileNameInput.value);
+  const caption=`🔥 Acabei de criar este mix no FMix Music!\n🎧 ${mixTitle} (${tracks.length} músicas • ${lastMixDurStr})\n\nEscolhe as músicas, o FMix mistura!`;
+  btnSendPost.disabled=true;
   try{
     const cap=window.Capacitor,isNat=!!(cap&&typeof cap.isNativePlatform==='function'&&cap.isNativePlatform());
+    const imgName='FMix-Publicacao.jpg';
     if(isNat&&cap.Plugins?.FMixSaver&&cap.Plugins?.Filesystem){
-      upSaveProg(5,'Preparando áudio para partilhar...');
-      await ensureCached(fn);
-      upSaveProg(100,'Abrindo partilha...');
-      await cap.Plugins.FMixSaver.shareFile({filename:fn,mimeType:finalMime,title:clean});
-    }else if(isNat&&cap.Plugins?.FileSharer&&cap.Plugins?.Filesystem){
-      upSaveProg(10,'Preparando para partilhar...');const uri=await ensureCached(fn);upSaveProg(100,'Abrindo opções...');
-      await cap.Plugins.FileSharer.share({filename:fn,contentType:finalMime,path:uri,title:clean,text:`Ouça meu novo mix feito no FMix Music: ${clean}`});
+      const b64=u8ToB64(new Uint8Array(await posterBlob.arrayBuffer()));
+      await cap.Plugins.Filesystem.writeFile({path:imgName,data:b64,directory:'CACHE'});
+      await cap.Plugins.FMixSaver.shareFile({filename:imgName,mimeType:'image/jpeg',title:'FMix Music',text:caption});
     }else if(navigator.share){
-      await navigator.share({title:clean,files:[new File([finalBlob],fn,{type:finalMime})]});
-    }else{btnSave.click()}
+      await navigator.share({title:'FMix Music',text:caption,files:[new File([posterBlob],imgName,{type:'image/jpeg'})]});
+    }else{
+      browserDl(posterUrl,imgName);
+    }
   }catch(err){
-    console.error(err);
     saveFeedback.classList.add('err');
-    saveFeedback.innerHTML=`<div class="fb-title">❌ Não foi possível partilhar</div><div class="fb-path">${escapeHtml(err?.message||'Tente salvar em Downloads e enviar pelo WhatsApp.')}</div>`;
+    saveFeedback.innerHTML=`<div class="fb-title">❌ Erro ao partilhar</div><div class="fb-path">${escapeHtml(err?.message||'Tente guardar o cartaz e enviar manualmente.')}</div>`;
     saveFeedback.style.display='block';
-  }
-  finally{btnShare.disabled=false;btnSave.disabled=false;saveProgressWrap.style.display='none'}
+  }finally{btnSendPost.disabled=false}
+});
+
+btnSavePostImg.addEventListener('click',async()=>{
+  if(!posterBlob)return;
+  const imgName=`Cartaz-${sanitizeFileName(mixFileNameInput.value)}.jpg`;
+  btnSavePostImg.disabled=true;
+  try{
+    const cap=window.Capacitor,isNat=!!(cap&&typeof cap.isNativePlatform==='function'&&cap.isNativePlatform());
+    if(isNat&&cap.Plugins?.FMixSaver){
+      await saveBlobViaFMixSaver(posterBlob,imgName,'image/jpeg');
+    }else{
+      browserDl(posterUrl,imgName);
+    }
+    shareModal.style.display='none';
+    saveFeedback.classList.remove('err');
+    saveFeedback.innerHTML=`<div class="fb-title">✅ Cartaz salvo em Downloads!</div><div class="fb-path">🖼️ Pronto para postar no Facebook, TikTok e Status: <strong>${escapeHtml(imgName)}</strong></div>`;
+    saveFeedback.style.display='block';
+  }catch(e){console.error(e)}
+  finally{btnSavePostImg.disabled=false;setTimeout(()=>{saveProgressWrap.style.display='none'},1500)}
 });
 
 btnReset.addEventListener('click',()=>{audioPlayer.pause();resultBox.style.display='none';setupCard.style.display='block';saveFeedback.style.display='none';saveFeedback.classList.remove('err');saveProgressWrap.style.display='none'});
