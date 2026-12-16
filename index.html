@@ -407,19 +407,27 @@ async function makePromoPosterJpeg(mixTitle,count,durStr,durSec){
   ctx.fillStyle='#e2e8f0';ctx.textAlign='center';ctx.font='600 21px sans-serif';
   ctx.fillText('• Mix Automático • Exporta em MP3 • Vai direto para o telemóvel •',540,1092);
 
-  // Linha com os 2 botoes lado a lado igual a 2a foto
+  // Esquerda: Baixe gratis no Android
   rrPath(ctx,180,1142,350,68,34);
   ctx.fillStyle='rgba(16,185,129,0.10)';ctx.fill();
   ctx.strokeStyle='#22c55e';ctx.lineWidth=2.5;ctx.stroke();
   ctx.fillStyle='#ffffff';ctx.font='700 24px sans-serif';
   ctx.fillText('Baixe grátis no Android',355,1184);
 
+  // Direita: Selo oficial Google Play com simbolo 4 cores desenhado
   rrPath(ctx,560,1142,340,68,14);
   ctx.fillStyle='#09090b';ctx.fill();
-  ctx.strokeStyle='#475569';ctx.lineWidth=2;ctx.stroke();
-  ctx.fillStyle='#22c55e';ctx.beginPath();ctx.moveTo(586,1158);ctx.lineTo(614,1176);ctx.lineTo(586,1194);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#cbd5e1';ctx.textAlign='left';ctx.font='600 15px sans-serif';ctx.fillText('DISPONÍVEL PARA ANDROID',630,1167);
-  ctx.fillStyle='#ffffff';ctx.font='800 27px sans-serif';ctx.fillText('FMix Music',630,1196);
+  ctx.strokeStyle='#64748b';ctx.lineWidth=2;ctx.stroke();
+  const px=584,py=1157,pw=34,ph=38,mx=px+pw*.55,my=py+ph*.5,tx=px+pw*.72,ty=py+ph*.36,dy=py+ph*.64;
+  ctx.save();
+  ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+pw,my);ctx.lineTo(px,py+ph);ctx.closePath();ctx.clip();
+  ctx.fillStyle='#00d2ff';ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(mx,my);ctx.lineTo(px,py+ph);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#00f076';ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(tx,ty);ctx.lineTo(mx,my);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#ff3a44';ctx.beginPath();ctx.moveTo(px,py+ph);ctx.lineTo(mx,my);ctx.lineTo(tx,dy);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#ffd800';ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(px+pw,my);ctx.lineTo(tx,dy);ctx.lineTo(mx,my);ctx.closePath();ctx.fill();
+  ctx.restore();
+  ctx.fillStyle='#cbd5e1';ctx.textAlign='left';ctx.font='600 13px sans-serif';ctx.fillText('DISPONÍVEL NO',632,1166);
+  ctx.fillStyle='#ffffff';ctx.font='700 28px sans-serif';ctx.fillText('Google Play',632,1196);
 
   ctx.fillStyle='#94a3b8';ctx.textAlign='center';ctx.font='500 22px sans-serif';
   ctx.fillText('A tua música, o teu ritmo. Faz já o teu mix no FMix Music!',540,1278);
