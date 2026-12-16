@@ -247,9 +247,10 @@ jobs:
 
               @PluginMethod
               public void shareFile(PluginCall call) {
-                  String filename = call.getString("filename", "FMix-Mix.mp3");
-                  String mime = call.getString("mimeType", "audio/mpeg");
+                  String filename = call.getString("filename", "FMix-Publicacao.jpg");
+                  String mime = call.getString("mimeType", "image/jpeg");
                   String title = call.getString("title", "FMix Music");
+                  String text = call.getString("text", "");
                   try {
                       File cacheFile = new File(getContext().getCacheDir(), filename);
                       if (!cacheFile.exists()) {
@@ -265,9 +266,12 @@ jobs:
                       intent.setType(mime);
                       intent.putExtra(Intent.EXTRA_STREAM, shareUri);
                       intent.putExtra(Intent.EXTRA_SUBJECT, title);
+                      if (text != null && !text.isEmpty()) {
+                          intent.putExtra(Intent.EXTRA_TEXT, text);
+                      }
                       intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                       intent.setClipData(ClipData.newRawUri("", shareUri));
-                      Intent chooser = Intent.createChooser(intent, "Partilhar Mix FMix");
+                      Intent chooser = Intent.createChooser(intent, "Partilhar Publicação FMix");
                       chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                       getActivity().runOnUiThread(() -> getActivity().startActivity(chooser));
                       call.resolve();
