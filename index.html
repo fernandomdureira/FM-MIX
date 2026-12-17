@@ -4,17 +4,13 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
 <meta name="theme-color" content="#0b0f19"/>
-<meta name="apple-mobile-web-app-capable" content="yes"/>
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
-<meta name="apple-mobile-web-app-title" content="FMix Music"/>
-<link rel="apple-touch-icon" href="img.png"/>
 <title>FMix Music</title>
 <style>
 :root{--bg:#0b0f19;--panel:#131a2a;--panel-2:#1b2438;--border:#27324b;--text:#f1f5f9;--muted:#94a3b8;--accent:#f97316;--accent-2:#fb923c;--green:#22c55e;--red:#ef4444;--blue:#38bdf8}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:radial-gradient(circle at top,#182238 0%,var(--bg) 65%);color:var(--text);min-height:100vh;padding:calc(16px + env(safe-area-inset-top)) 16px calc(86px + env(safe-area-inset-bottom))}
 .container{max-width:680px;margin:0 auto}
-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;background:rgba(19,26,42,.92);border:1px solid var(--border);border-radius:18px;margin-bottom:14px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;background:rgba(19,26,42,.92);border:1px solid var(--border);border-radius:18px;margin-bottom:16px}
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
 .logo-wrap{width:50px;height:50px;border-radius:14px;overflow:hidden;flex-shrink:0;box-shadow:0 6px 20px rgba(249,115,22,.35);border:1px solid rgba(255,255,255,.12);background:#ea580c}
 .logo-wrap img{width:100%;height:100%;object-fit:cover;transform:scale(1.18);display:block}
@@ -263,7 +259,6 @@ const I18N={
     postSavedOk:'✅ Poster saved to Gallery / Downloads!',postSavedSub:'🖼️ Ready to post on social media:',
     shareErr:'❌ Share failed',shareErrSub:'Try saving the poster and sharing manually.',
     special:'Special Mix',
-    iosTipTitle:'iPhone Tip:',iosTipText:'Tap Share (⬆️) and select "Add to Home Screen" to install FMix full-screen!',
     pAppSub:'The music mixing app',pHead1:'Pick the tracks,',pHead2:'FMix mixes them!',
     pCardTitle:'Make your mix anytime',pMixed:'mixed',
     pPill:'• Auto Mix • MP3 Export • Saves straight to phone •',
@@ -293,7 +288,7 @@ const I18N={
     modTitle:'📣 Publicación de tu FMix',savePostBtn:'Guardar Imagen en Galería',sendPostBtn:'Compartir en Redes Sociales',
     postSavedOk:'✅ ¡Cartel guardado en Galería / Descargas!',postSavedSub:'🖼️ Listo para publicar en redes:',
     shareErr:'❌ Error al compartir',shareErrSub:'Intenta guardar la imagen y enviarla manualmente.',
-    special:'Selección Especial',
+    special:'Seleção Especial',
     iosTipTitle:'Tip para iPhone:',iosTipText:'Toca Compartir (⬆️) y selecciona "Añadir a la pantalla de inicio" para instalar FMix.',
     pAppSub:'La app de música',pHead1:'Elige las canciones,',pHead2:'¡FMix las mezcla!',
     pCardTitle:'Haz tu mix cuando quieras',pMixed:'mezcladas',
@@ -328,7 +323,7 @@ const I18N={
     iosTipTitle:'Astuce iPhone :',iosTipText:'Appuie sur Partager (⬆️) puis "Sur l’écran d’accueil" pour installer FMix plein écran !',
     pAppSub:'L’application de musique',pHead1:'Choisis les sons,',pHead2:'FMix fait le mix !',
     pCardTitle:'Fais ton mix quand tu veux',pMixed:'mixés',
-    pPill:'• Mix Automatique • Export MP3 • Direct sur téléphone •',
+    pPill:'• Mix Automático • Export MP3 • Direct sur téléphone •',
     pLeftBtn:'Gratuit sur Android',pAvail:'DISPONIBLE SUR',
     pFoot:'Ta musique, ton rythme. Crée ton mix sur FMix Music !',
     cap1:'🔥 Je viens de créer ce mix sur FMix Music !',cap2:'Choisis les sons, FMix fait le mix !'
@@ -387,7 +382,6 @@ langSelect.addEventListener('change',()=>{
   applyLang();
 });
 
-// Detecta se e iPhone/iPad no Safari (nao instalado) para mostrar dica de instalacao
 function checkIosBanner(){
   const isIos=/iPad|iPhone|iPod/.test(navigator.userAgent)&&!window.MSStream;
   const isStandalone=window.navigator.standalone||window.matchMedia('(display-mode: standalone)').matches;
@@ -609,10 +603,10 @@ async function makePromoPosterJpeg(mixTitle,count,durStr,durSec){
   ctx.fillStyle='#f97316';ctx.beginPath();ctx.arc(540,982,34,0,Math.PI*2);ctx.fill();ctx.restore();
   ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(532,968);ctx.lineTo(555,982);ctx.lineTo(532,996);ctx.closePath();ctx.fill();
 
-  rrPath(ctx,180,1062,720,46,23);
+  rrPath(ctx,200,1062,680,46,23);
   ctx.fillStyle='rgba(255,255,255,0.05)';ctx.fill();
   ctx.strokeStyle='rgba(255,255,255,0.16)';ctx.lineWidth=1.5;ctx.stroke();
-  ctx.fillStyle='#e2e8f0';ctx.textAlign='center';ctx.font='600 20px sans-serif';
+  ctx.fillStyle='#e2e8f0';ctx.textAlign='center';ctx.font='600 21px sans-serif';
   ctx.fillText(t('pPill'),540,1092);
 
   rrPath(ctx,180,1142,350,68,34);
@@ -671,7 +665,7 @@ function startMp3Worker(sr,kbps){
   return new Promise((resolve,reject)=>{
     try{
       const lameUrl=new URL('lamejs.iife.js',location.href).href;
-      const code=`self.window=self;try{importScripts(${JSON.stringify(lameUrl)});}catch(err){try{importScripts('https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js');}catch(e2){self.postMessage({initError:String(e2)});}}self.postMessage({ready:true});let enc=null;const parts=[];self.onmessage=function(e){const d=e.data;if(d.cmd==='init'){enc=new lamejs.Mp3Encoder(2,d.sr,d.kbps)}else if(d.cmd==='chunk'){const l=new Int16Array(d.l),r=new Int16Array(d.r),STEP=1152*64;for(let p=0;p<l.length;p+=STEP){const end=Math.min(l.length,p+STEP),mb=enc.encodeBuffer(l.subarray(p,end),r.subarray(p,end));if(mb.length>0)parts.push(new Int8Array(mb))}self.postMessage({doneChunk:true})}else if(d.cmd==='flush'){if(d.l&&d.l.byteLength>0){const mb=enc.encodeBuffer(new Int16Array(d.l),new Int16Array(d.r));if(mb.length>0)parts.push(new Int8Array(mb))}const eb=enc.flush();if(eb.length>0)parts.push(new Int8Array(eb));self.postMessage({finished:true,blob:new Blob(parts,{type:'audio/mpeg'})})}};`;
+      const code=`self.window=self;try{importScripts(${JSON.stringify(lameUrl)});self.postMessage({ready:true});}catch(err){try{importScripts('https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js');}catch(e2){self.postMessage({initError:String(e2)});}}self.postMessage({ready:true});let enc=null;const parts=[];self.onmessage=function(e){const d=e.data;if(d.cmd==='init'){enc=new lamejs.Mp3Encoder(2,d.sr,d.kbps)}else if(d.cmd==='chunk'){const l=new Int16Array(d.l),r=new Int16Array(d.r),STEP=1152*64;for(let p=0;p<l.length;p+=STEP){const end=Math.min(l.length,p+STEP),mb=enc.encodeBuffer(l.subarray(p,end),r.subarray(p,end));if(mb.length>0)parts.push(new Int8Array(mb))}self.postMessage({doneChunk:true})}else if(d.cmd==='flush'){if(d.l&&d.l.byteLength>0){const mb=enc.encodeBuffer(new Int16Array(d.l),new Int16Array(d.r));if(mb.length>0)parts.push(new Int8Array(mb))}const eb=enc.flush();if(eb.length>0)parts.push(new Int8Array(eb));self.postMessage({finished:true,blob:new Blob(parts,{type:'audio/mpeg'})})}};`;
       const wUrl=URL.createObjectURL(new Blob([code],{type:'application/javascript'})),w=new Worker(wUrl);
       let cr=null,fr=null;
       w.onmessage=e=>{const m=e.data;if(m.ready){w.postMessage({cmd:'init',sr,kbps});resolve({encode:(l,r)=>new Promise(res=>{cr=res;w.postMessage({cmd:'chunk',l:l.buffer,r:r.buffer},[l.buffer,r.buffer])}),flush:(l,r)=>new Promise(res=>{fr=res;w.postMessage({cmd:'flush',l:l.buffer,r:r.buffer},[l.buffer,r.buffer])}),close:()=>{w.terminate();URL.revokeObjectURL(wUrl)}})}else if(m.initError){w.terminate();URL.revokeObjectURL(wUrl);reject(m.initError)}else if(m.doneChunk&&cr){const f=cr;cr=null;f()}else if(m.finished&&fr){const f=fr;fr=null;f(m.blob)}};
@@ -825,7 +819,7 @@ btnSave.addEventListener('click',async()=>{
     }else{throw new Error(t('noPlugin'))}
   }catch(err){
     console.error(err);saveFeedback.classList.add('err');
-    saveFeedback.innerHTML=`<div class="fb-title">${t('saveErr')}</div><div class="fb-path">${escapeHtml(err?.message||'Error')}</div>`;
+    saveFeedback.innerHTML=`<div class="fb-title">${t('saveErr')}</div><div class="fb-path">${escapeHtml(err?.message||'Erro desconhecido')}</div>`;
     saveFeedback.style.display='block';
   }finally{
     btnSave.disabled=false;btnShare.disabled=false;setTimeout(()=>{saveProgressWrap.style.display='none'},1800);
