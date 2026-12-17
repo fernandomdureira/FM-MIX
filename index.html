@@ -97,7 +97,7 @@ audio{width:100%;display:block;border-radius:8px}
 </header>
 <div class="card" id="setupCard">
   <div class="step-title"><span>1. Adicione suas músicas na lista</span></div>
-  <p class="helper-txt">Escolha quantas músicas quiser! Cada faixa toca até ~2m20s com som Hi-Fi cristalino em 44.1kHz, entra na batida com troca de grave, eco suave e finalização elegante.</p>
+  <p class="helper-txt">Escolha quantas músicas quiser! Cada faixa toca até ~2m20s com som puro em 44.1kHz, entra na batida com transição leve e finalização elegante.</p>
   <input type="file" id="multiInput" class="native-file-input" accept="audio/*" multiple/>
   <div class="list-header">
     <span id="listTitle">LISTA DO MIX (0)</span>
@@ -130,7 +130,7 @@ audio{width:100%;display:block;border-radius:8px}
   </div>
   <div class="quality-tags">
     <div class="q-tag" id="fmtTag">Áudio: <span>MP3 44.1kHz + Capa</span></div>
-    <div class="q-tag">Master: <span>Hi-Fi Punch (-0.2dB)</span></div>
+    <div class="q-tag">Qualidade: <span>Som Original Limpo</span></div>
     <div class="q-tag" id="fileSizeTag">Tamanho: <span>0 MB</span></div>
   </div>
   <div class="mix-tracks-summary">
@@ -266,14 +266,17 @@ function sanitizeFileName(name){
 }
 function fmtDur(sec){return `${String(Math.floor(sec/60)).padStart(2,'0')}:${String(Math.floor(sec%60)).padStart(2,'0')}`}
 
+// Encaixa no ataque real do bumbo/grave (low-pass 160Hz) para evitar descompassos
 function snapCueToBeat(ch,sr,cueSec){
-  const step=Math.floor(sr*.015),scanA=Math.max(0,Math.floor((cueSec-.55)*sr)),scanB=Math.min(ch.length-step-1,Math.floor((cueSec+.85)*sr));
-  let prevE=0,bestJump=0,bestPos=Math.floor(cueSec*sr);
+  const step=Math.floor(sr*.02),scanA=Math.max(0,Math.floor((cueSec-.6)*sr)),scanB=Math.min(ch.length-step-1,Math.floor((cueSec+.9)*sr));
+  const aLp=1-Math.exp(-2*Math.PI*160/sr);
+  let lp=0,prevE=0,bestJump=0,bestPos=Math.floor(cueSec*sr);
   for(let p=scanA;p<scanB;p+=step){
-    let e=0;for(let k=0;k<step;k+=4)e+=Math.abs(ch[p+k]);
+    let e=0;
+    for(let k=0;k<step;k+=2){lp+=aLp*(ch[p+k]-lp);e+=lp*lp}
     const diff=e-prevE;if(p>scanA&&diff>bestJump){bestJump=diff;bestPos=p}prevE=e;
   }
-  let snap=Math.max(0,bestPos-Math.floor(sr*.012));
+  let snap=Math.max(0,bestPos-Math.floor(sr*.01));
   for(let z=0;z<400&&snap+z+1<ch.length;z++){
     if((ch[snap+z]<=0&&ch[snap+z+1]>=0)||(ch[snap+z]>=0&&ch[snap+z+1]<=0)){snap+=z;break}
   }
@@ -286,29 +289,32 @@ function analyzeTrackClip(buf,idx,targetSr){
   for(let i=Math.floor(ch.length*.25);i<Math.floor(ch.length*.75);i+=512){bSq+=ch[i]*ch[i];bCnt++}
   const bodyRms=Math.sqrt(bSq/Math.max(1,bCnt));
   let cueIn=0;
-  for(let i=0;i<ch.length;i+=256){if(Math.abs(ch[i])>.035){cueIn=Math.max(0,(i/sr)-.05);break}}
-  if(idx>0&&td>60){
-    const minJ=td>150?25:(td>95?17:10),maxJ=Math.min(td*.40,minJ+28),win=Math.floor(sr*1.0);
+  for(let i=0;i<ch.length;i+=256){if(Math.abs(ch[i])>.032){cueIn=Math.max(0,(i/sr)-.05);break}}
+
+  // Salto equilibrado (14s a 30s) para todas as musicas manterem duracao uniforme ~2m10s-2m20s
+  if(idx>0&&td>55){
+    const minJ=td>140?14:(td>90?10:6),maxJ=Math.min(td*.28,minJ+16),win=Math.floor(sr*.8);
     let bestT=minJ,bestR=0,found=false;
     for(let t=minJ;t<=maxJ;t+=1.0){
       const s0=Math.floor(t*sr),s1=Math.min(ch.length-1,s0+win);
       let wSq=0,wC=0;for(let j=s0;j<s1;j+=256){wSq+=ch[j]*ch[j];wC++}
       const wr=Math.sqrt(wSq/Math.max(1,wC));
       if(wr>bestR){bestR=wr;bestT=t}
-      if(wr>=bodyRms*.85){cueIn=t;found=true;break}
+      if(wr>=bodyRms*.82){cueIn=t;found=true;break}
     }
     if(!found)cueIn=bestT;
     cueIn=snapCueToBeat(ch,sr,cueIn);
   }
+
   let endS=ch.length-1;
-  for(let i=ch.length-1;i>=0;i-=256){if(Math.abs(ch[i])>.05){endS=i;break}}
-  let rawEnd=endS/sr;if(rawEnd-cueIn>32)rawEnd-=8;
+  for(let i=ch.length-1;i>=0;i-=256){if(Math.abs(ch[i])>.045){endS=i;break}}
+  let rawEnd=endS/sr;if(rawEnd-cueIn>30)rawEnd-=5;
   const avail=Math.max(12,rawEnd-cueIn),playDur=Math.min(140,avail);
   const startFrame=Math.floor(cueIn*sr),frameCount=Math.floor(playDur*sr);
+
+  // Volume limpo e equilibrado (sem bombear vozes: 0.94 a 1.55)
   let rSq=0,rC=0;for(let s=startFrame;s<startFrame+frameCount&&s<ch.length;s+=512){rSq+=ch[s]*ch[s];rC++}
-  const rms=Math.sqrt(rSq/Math.max(1,rC));
-  // Nunca abaixa abaixo de 100% (1.0) do volume original e levanta musicas mais baixinhas!
-  const gain=Math.min(1.75,Math.max(1.0,.29/Math.max(.03,rms)));
+  const rms=Math.sqrt(rSq/Math.max(1,rC)),gain=Math.min(1.55,Math.max(.94,.27/Math.max(.03,rms)));
   return{buf,startFrame,frameCount,sr,gain,outFrames:Math.floor((frameCount/sr)*targetSr)};
 }
 
@@ -461,9 +467,6 @@ function buildWavListChunk(mixTitle,trackSummary){
   let mo=12;buf.set(inam,mo);mo+=inam.length;buf.set(iart,mo);mo+=iart.length;buf.set(icmt,mo);return buf;
 }
 
-// Limitador transparente em 0.975 (mantem 100% da potencia original sem abafar nem estourar!)
-function softLimit(x){if(x>.975)return .975+.025*Math.tanh((x-.975)/.025);if(x<-.975)return -.975+.025*Math.tanh((x+.975)/.025);return x}
-
 function startMp3Worker(sr,kbps){
   return new Promise((resolve,reject)=>{
     try{
@@ -485,7 +488,6 @@ btnMake.addEventListener('click',async()=>{
   setupCard.style.display='none';resultBox.style.display='none';progressBox.style.display='block';barFill.style.width='4%';
   let audioCtx=null,mp3Worker=null;
   try{
-    // Qualidade maxima 44.1kHz + 192kbps para som cristalino em fones e colunas JBL/Bose!
     const useMp3=(outFormat==='mp3'&&typeof lamejs!=='undefined'&&lamejs.Mp3Encoder),sampleRate=44100;
     const AC=window.AudioContext||window.webkitAudioContext;
     try{audioCtx=new AC({sampleRate})}catch(e){audioCtx=new AC()}
@@ -494,20 +496,21 @@ btnMake.addEventListener('click',async()=>{
     if(useMp3){mp3Worker=await startMp3Worker(sampleRate,192).catch(()=>null);if(!mp3Worker){enc=new lamejs.Mp3Encoder(2,sampleRate,192);mp3Parts=[buildId3v23Tag(autoTitle,'FMix Music','FMix Music',coverBytes)]}}else{wavParts=[null]}
     let remL=new Int16Array(0),remR=new Int16Array(0),pendingEncode=Promise.resolve();
 
-    // Masterizacao Hi-Fi continua (limpa sub <18Hz, da punch nos graves 105Hz e clareza nos agudos >4.5kHz)
-    const aSub=1-Math.exp(-2*Math.PI*18/sampleRate),aBass=1-Math.exp(-2*Math.PI*105/sampleRate),aAir=1-Math.exp(-2*Math.PI*4500/sampleRate);
-    let mSubL=0,mSubR=0,mBassL=0,mBassR=0,mAirL=0,mAirR=0;
+    // Limitador suave de estudio (sem distorcao nem oscilacao na voz!) + limpa sub <18Hz
+    const aSub=1-Math.exp(-2*Math.PI*18/sampleRate);
+    let mSubL=0,mSubR=0,limEnv=0;
 
     async function pushChunkToEncoder(cL,cR){
       const len=cL.length;
       if(!useMp3){
         const pcm=new Int16Array(len*2);
         for(let j=0;j<len;j++){
-          let xL=cL[j],xR=cR[j];
-          mSubL+=aSub*(xL-mSubL);mSubR+=aSub*(xR-mSubR);xL-=mSubL;xR-=mSubR;
-          mBassL+=aBass*(xL-mBassL);mBassR+=aBass*(xR-mBassR);
-          mAirL+=aAir*(xL-mAirL);mAirR+=aAir*(xR-mAirR);
-          const l=softLimit(xL+.15*mBassL+.09*(xL-mAirL)),r=softLimit(xR+.15*mBassR+.09*(xR-mAirR));
+          mSubL+=aSub*(cL[j]-mSubL);mSubR+=aSub*(cR[j]-mSubR);
+          const xL=cL[j]-mSubL,xR=cR[j]-mSubR;
+          const pk=Math.max(Math.abs(xL),Math.abs(xR));
+          limEnv=pk>limEnv?limEnv+.15*(pk-limEnv):limEnv+.0003*(pk-limEnv);
+          const lg=limEnv>.95?(.95/limEnv):1;
+          const l=Math.max(-.99,Math.min(.99,xL*lg)),r=Math.max(-.99,Math.min(.99,xR*lg));
           pcm[j*2]=l<0?l*0x8000:l*0x7FFF;pcm[j*2+1]=r<0?r*0x8000:r*0x7FFF;
         }
         const bytes=new Uint8Array(pcm.buffer);wavParts.push(bytes);totalWavPcmBytes+=bytes.byteLength;return;
@@ -515,11 +518,12 @@ btnMake.addEventListener('click',async()=>{
       const tot=remL.length+len,allL=new Int16Array(tot),allR=new Int16Array(tot);
       if(remL.length){allL.set(remL,0);allR.set(remR,0)}
       for(let j=0;j<len;j++){
-        let xL=cL[j],xR=cR[j];
-        mSubL+=aSub*(xL-mSubL);mSubR+=aSub*(xR-mSubR);xL-=mSubL;xR-=mSubR;
-        mBassL+=aBass*(xL-mBassL);mBassR+=aBass*(xR-mBassR);
-        mAirL+=aAir*(xL-mAirL);mAirR+=aAir*(xR-mAirR);
-        const l=softLimit(xL+.15*mBassL+.09*(xL-mAirL)),r=softLimit(xR+.15*mBassR+.09*(xR-mAirR));
+        mSubL+=aSub*(cL[j]-mSubL);mSubR+=aSub*(cR[j]-mSubR);
+        const xL=cL[j]-mSubL,xR=cR[j]-mSubR;
+        const pk=Math.max(Math.abs(xL),Math.abs(xR));
+        limEnv=pk>limEnv?limEnv+.15*(pk-limEnv):limEnv+.0003*(pk-limEnv);
+        const lg=limEnv>.95?(.95/limEnv):1;
+        const l=Math.max(-.99,Math.min(.99,xL*lg)),r=Math.max(-.99,Math.min(.99,xR*lg));
         allL[remL.length+j]=l<0?l*0x8000:l*0x7FFF;allR[remL.length+j]=r<0?r*0x8000:r*0x7FFF;
       }
       const full=Math.floor(tot/1152)*1152;remL=allL.slice(full);remR=allR.slice(full);
@@ -531,7 +535,8 @@ btnMake.addEventListener('click',async()=>{
       }
     }
 
-    const fadeMax=Math.floor(7.5*sampleRate),tailMax=Math.floor(1.4*sampleRate),alpha=2*Math.PI*190/sampleRate,dLen=Math.floor(.36*sampleRate);
+    // Transicao leve e sedosa de 8.0s com eco delicado
+    const fadeMax=Math.floor(8.0*sampleRate),tailMax=Math.floor(1.4*sampleRate),alpha=2*Math.PI*170/sampleRate,dLen=Math.floor(.36*sampleRate);
     progressSub.textContent=`Carregando faixa 1 de ${N}...`;
     let cur=analyzeTrackClip(await audioCtx.decodeAudioData(await tracks[0].file.arrayBuffer()),0,sampleRate),inFade=0,carryL=null,carryR=null,totalFrames=0;
 
@@ -552,16 +557,16 @@ btnMake.addEventListener('click',async()=>{
         const f=inFade+k,si=cur.startFrame+Math.min(cur.frameCount-1,Math.floor(f*ratio));
         let vL=(sL[si]||0)*gCur,vR=(sR[si]||0)*gCur;const t=(k-fadeStartK)/outFade;
         if(next){
-          const envOut=Math.cos(Math.min(1,t/.92)*Math.PI*.5);lpL+=alpha*(vL-lpL);lpR+=alpha*(vR-lpR);const hpL=vL-lpL,hpR=vR-lpR,bOut=Math.max(0,1-Math.min(1,t/.52));
+          const envOut=Math.cos(t*Math.PI*.5);lpL+=alpha*(vL-lpL);lpR+=alpha*(vR-lpR);const hpL=vL-lpL,hpR=vR-lpR,bOut=Math.max(0,1-Math.min(1,t/.65));
           if(bOut<1){vL=vL*bOut+hpL*(1-bOut);vR=vR*bOut+hpR*(1-bOut)}
-          const send=t<.7?(t/.7)*.22:.22*(1-(t-.7)/.3),wetL=dL[dp],wetR=dR[dp];dL[dp]=hpL*send+wetL*.35;dR[dp]=hpR*send+wetR*.35;dp=(dp+1)%dLen;
+          const send=t<.7?(t/.7)*.14:.14*(1-(t-.7)/.3),wetL=dL[dp],wetR=dR[dp];dL[dp]=hpL*send+wetL*.32;dR[dp]=hpR*send+wetR*.32;dp=(dp+1)%dLen;
           const nf=k-fadeStartK,nsi=next.startFrame+Math.min(next.frameCount-1,Math.floor(nf*nRatio));let nvL=(nL[nsi]||0)*next.gain,nvR=(nR[nsi]||0)*next.gain;
-          nLpL+=alpha*(nvL-nLpL);nLpR+=alpha*(nvR-nLpR);const envIn=Math.sin(Math.min(1,t/.58)*Math.PI*.5),bIn=Math.max(0,Math.min(1,(t-.22)/.40));
+          nLpL+=alpha*(nvL-nLpL);nLpR+=alpha*(nvR-nLpR);const envIn=Math.sin(Math.min(1,t/.78)*Math.PI*.5),bIn=Math.max(0,Math.min(1,(t-.20)/.52));
           if(bIn<1){nvL=nvL*bIn+(nvL-nLpL)*(1-bIn);nvR=nvR*bIn+(nvR-nLpR)*(1-bIn)}
-          chunkL[k]+=vL*envOut+wetL*.6+nvL*envIn;chunkR[k]+=vR*envOut+wetR*.6+nvR*envIn;
+          chunkL[k]+=vL*envOut+wetL*.45+nvL*envIn;chunkR[k]+=vR*envOut+wetR*.45+nvR*envIn;
         }else{const envOut=Math.pow(Math.max(0,1-t),1.85);chunkL[k]+=vL*envOut;chunkR[k]+=vR*envOut}
       }
-      if(next){carryL=new Float32Array(tailMax);carryR=new Float32Array(tailMax);for(let e=0;e<tailMax;e++){const ft=1-(e/tailMax),wetL=dL[dp],wetR=dR[dp];dL[dp]=wetL*.34;dR[dp]=wetR*.34;dp=(dp+1)%dLen;carryL[e]=wetL*.6*ft;carryR[e]=wetR*.6*ft}}
+      if(next){carryL=new Float32Array(tailMax);carryR=new Float32Array(tailMax);for(let e=0;e<tailMax;e++){const ft=1-(e/tailMax),wetL=dL[dp],wetR=dR[dp];dL[dp]=wetL*.30;dR[dp]=wetR*.30;dp=(dp+1)%dLen;carryL[e]=wetL*.45*ft;carryR[e]=wetR*.45*ft}}
       totalFrames+=chunkLen;cur.buf=null;await pushChunkToEncoder(chunkL,chunkR);cur=next;inFade=outFade;
     }
 
