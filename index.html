@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt">
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
@@ -10,12 +10,14 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:radial-gradient(circle at top,#182238 0%,var(--bg) 65%);color:var(--text);min-height:100vh;padding:calc(16px + env(safe-area-inset-top)) 16px calc(86px + env(safe-area-inset-bottom))}
 .container{max-width:680px;margin:0 auto}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;background:rgba(19,26,42,.92);border:1px solid var(--border);border-radius:18px;margin-bottom:16px}
-.brand{display:flex;align-items:center;gap:12px}
-.logo-wrap{width:52px;height:52px;border-radius:14px;overflow:hidden;flex-shrink:0;box-shadow:0 6px 20px rgba(249,115,22,.35);border:1px solid rgba(255,255,255,.12);background:#ea580c}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;background:rgba(19,26,42,.92);border:1px solid var(--border);border-radius:18px;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo-wrap{width:50px;height:50px;border-radius:14px;overflow:hidden;flex-shrink:0;box-shadow:0 6px 20px rgba(249,115,22,.35);border:1px solid rgba(255,255,255,.12);background:#ea580c}
 .logo-wrap img{width:100%;height:100%;object-fit:cover;transform:scale(1.18);display:block}
-.brand h1{font-size:22px}.brand p{font-size:13px;color:var(--muted)}
-.count-pill{background:var(--panel-2);border:1px solid var(--border);padding:8px 14px;border-radius:999px;font-size:13px;font-weight:700;color:var(--accent-2);white-space:nowrap}
+.brand h1{font-size:21px}.brand p{font-size:12px;color:var(--muted)}
+.hdr-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
+.lang-sel{background:var(--panel-2);border:1px solid var(--border);color:var(--text);font-size:11px;font-weight:700;padding:4px 8px;border-radius:8px;outline:none;cursor:pointer}
+.count-pill{background:var(--panel-2);border:1px solid var(--border);padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;color:var(--accent-2);white-space:nowrap}
 .card{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:18px;margin-bottom:16px}
 .step-title{font-size:15px;font-weight:700;margin-bottom:10px;color:var(--text)}
 .helper-txt{font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.4}
@@ -49,9 +51,6 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .cover-thumb{width:68px;height:68px;border-radius:14px;border:1px solid rgba(255,255,255,.15);box-shadow:0 6px 18px rgba(249,115,22,.35);flex-shrink:0;object-fit:cover}
 .result-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(34,197,94,.16);border:1px solid rgba(34,197,94,.35);color:#86efac;padding:4px 10px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.4px;margin-bottom:6px}
 .result-title{font-size:19px;font-weight:800;margin-bottom:2px}.result-meta{font-size:13px;color:var(--muted)}
-.quality-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
-.q-tag{background:var(--panel-2);border:1px solid var(--border);color:#cbd5e1;font-size:11px;font-weight:700;padding:5px 10px;border-radius:8px}
-.q-tag span{color:var(--green)}
 .mix-tracks-summary{background:rgba(11,15,25,.55);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:14px}
 .summary-label{font-size:11px;font-weight:700;color:var(--accent-2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
 .summary-chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -91,59 +90,62 @@ audio{width:100%;display:block;border-radius:8px}
 <header>
   <div class="brand">
     <div class="logo-wrap"><img src="img.png" alt="FMix" onerror="this.style.display='none'"/></div>
-    <div><h1>FMix Music</h1><p>Faça o Seu Mix • Áudio Hi-Fi Pro</p></div>
+    <div><h1>FMix Music</h1><p id="hdrSub">Faça o Seu Mix</p></div>
   </div>
-  <div class="count-pill" id="topCount">0 músicas</div>
+  <div class="hdr-right">
+    <select id="langSelect" class="lang-sel" aria-label="Language">
+      <option value="pt">🌐 PT</option>
+      <option value="en">🌐 EN</option>
+      <option value="es">🌐 ES</option>
+      <option value="fr">🌐 FR</option>
+    </select>
+    <div class="count-pill" id="topCount">0 músicas</div>
+  </div>
 </header>
 <div class="card" id="setupCard">
-  <div class="step-title"><span>1. Adicione suas músicas na lista</span></div>
-  <p class="helper-txt">Escolha quantas músicas quiser! Cada faixa toca até ~2m20s com som puro em 44.1kHz, entra na batida com transição leve e finalização elegante.</p>
+  <div class="step-title"><span id="stepTitle">1. Adicione suas músicas na lista</span></div>
+  <p class="helper-txt" id="helperTxt">Adicione suas músicas abaixo e crie o seu mix completo em poucos segundos.</p>
   <input type="file" id="multiInput" class="native-file-input" accept="audio/*" multiple/>
   <div class="list-header">
     <span id="listTitle">LISTA DO MIX (0)</span>
     <button type="button" class="btn-clear" id="btnClear">Limpar lista</button>
   </div>
-  <div class="simple-list" id="trackList"><div class="empty-list">Nenhuma música na lista ainda. Escolha suas músicas acima!</div></div>
+  <div class="simple-list" id="trackList"></div>
   <div class="fmt-box">
-    <span class="fmt-lbl">Formato para salvar o mix:</span>
+    <span class="fmt-lbl" id="fmtLbl">Formato para salvar o mix:</span>
     <div class="fmt-grid">
-      <button type="button" class="fmt-btn active" id="fmtMp3">🎵 MP3 HD (192k + Capa)</button>
-      <button type="button" class="fmt-btn" id="fmtWav">💿 WAV (Estúdio)</button>
+      <button type="button" class="fmt-btn active" id="fmtMp3">🎵 MP3</button>
+      <button type="button" class="fmt-btn" id="fmtWav">💿 WAV</button>
     </div>
   </div>
   <div id="msgBox"></div>
-  <button type="button" class="btn-make" id="btnMake" disabled>Adicione pelo menos 2 músicas</button>
+  <button type="button" class="btn-make" id="btnMake" disabled></button>
 </div>
 <div class="card" id="progressBox">
-  <div class="progress-title">⚡ Masterizando seu FMix HD...</div>
-  <div class="progress-sub" id="progressSub">Preparando músicas...</div>
+  <div class="progress-title" id="progTitle">🎧 Criando seu FMix...</div>
+  <div class="progress-sub" id="progressSub"></div>
   <div class="bar-bg"><div class="bar-fill" id="barFill"></div></div>
 </div>
 <div class="card" id="resultBox">
   <div class="result-head">
-    <img id="coverThumb" class="cover-thumb" alt="Capa FMix"/>
+    <img id="coverThumb" class="cover-thumb" alt="FMix"/>
     <div>
-      <div class="result-badge" id="masterBadge">● MASTERIZADO • MP3 HD 192kbps</div>
-      <div class="result-title">Seu FMix está pronto para ouvir</div>
-      <div class="result-meta" id="resultMeta">0 músicas • Duração: 00:00</div>
+      <div class="result-badge" id="masterBadge"></div>
+      <div class="result-title" id="resTitle"></div>
+      <div class="result-meta" id="resultMeta"></div>
     </div>
   </div>
-  <div class="quality-tags">
-    <div class="q-tag" id="fmtTag">Áudio: <span>MP3 44.1kHz + Capa</span></div>
-    <div class="q-tag">Qualidade: <span>Som Original Limpo</span></div>
-    <div class="q-tag" id="fileSizeTag">Tamanho: <span>0 MB</span></div>
-  </div>
   <div class="mix-tracks-summary">
-    <div class="summary-label">Músicas compostas neste mix:</div>
+    <div class="summary-label" id="sumLbl"></div>
     <div class="summary-chips" id="summaryChips"></div>
   </div>
   <div class="file-name-box">
     <div class="file-name-head">
-      <label class="file-name-label" for="mixFileNameInput">Nome do arquivo para salvar:</label>
-      <button type="button" class="btn-auto-name" id="btnAutoName">✨ Restaurar Títulos</button>
+      <label class="file-name-label" for="mixFileNameInput" id="fnLbl"></label>
+      <button type="button" class="btn-auto-name" id="btnAutoName"></button>
     </div>
     <div class="file-name-input-wrap">
-      <input type="text" id="mixFileNameInput" placeholder="FMix - Títulos do Mix"/>
+      <input type="text" id="mixFileNameInput"/>
       <span class="ext-badge" id="extBadge">.mp3</span>
     </div>
   </div>
@@ -151,19 +153,19 @@ audio{width:100%;display:block;border-radius:8px}
   <div class="save-actions">
     <button type="button" class="btn-download" id="btnSave">
       <svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      <span>Salvar Direto em Downloads</span>
+      <span id="btnSaveTxt"></span>
     </button>
     <button type="button" class="btn-share" id="btnShare">
       <svg class="ic" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-      <span>Partilhar Mix</span>
+      <span id="btnShareTxt"></span>
     </button>
     <button type="button" class="btn-reset" id="btnReset">
       <svg class="ic" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-      <span>Fazer Outro Mix</span>
+      <span id="btnResetTxt"></span>
     </button>
   </div>
   <div id="saveProgressWrap">
-    <div class="save-prog-text"><span id="saveProgLabel">Preparando arquivo...</span><span id="saveProgPct">0%</span></div>
+    <div class="save-prog-text"><span id="saveProgLabel"></span><span id="saveProgPct">0%</span></div>
     <div class="bar-bg"><div class="bar-fill" id="saveBarFill"></div></div>
   </div>
   <div id="saveFeedback"></div>
@@ -173,18 +175,18 @@ audio{width:100%;display:block;border-radius:8px}
 <div id="shareModal">
   <div class="modal-card">
     <div class="modal-head">
-      <span>📣 Publicação do seu FMix</span>
+      <span id="modTitle"></span>
       <button type="button" class="modal-close" id="closeModalBtn">✕</button>
     </div>
-    <img id="posterImg" class="poster-preview" alt="Publicação FMix"/>
+    <img id="posterImg" class="poster-preview" alt="FMix"/>
     <div class="modal-btns">
       <button type="button" class="btn-download" id="btnSavePostImg">
         <svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        <span>Guardar Cartaz na Galeria</span>
+        <span id="btnSavePostTxt"></span>
       </button>
       <button type="button" class="btn-share" id="btnSendPost">
         <svg class="ic" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-        <span>Partilhar nas Redes Sociais</span>
+        <span id="btnSendPostTxt"></span>
       </button>
     </div>
   </div>
@@ -192,9 +194,178 @@ audio{width:100%;display:block;border-radius:8px}
 
 <script src="lamejs.iife.js"></script>
 <script>
+const I18N={
+  pt:{
+    hdrSub:'Faça o Seu Mix',one:'música',many:'músicas',
+    stepTitle:'1. Adicione suas músicas na lista',
+    helperTxt:'Adicione suas músicas abaixo e crie o seu mix completo em poucos segundos.',
+    listTitle:'LISTA DO MIX',clear:'Limpar lista',
+    empty:'Nenhuma música na lista ainda. Escolha suas músicas acima!',
+    fmtLbl:'Formato para salvar:',fmtMp3:'🎵 MP3 (Recomendado)',fmtWav:'💿 WAV',
+    addTwo:'Adicione pelo menos 2 músicas',makeBtn:'🔥 Criar FMix',
+    progTitle:'🎧 Criando seu FMix...',progPrep:'Preparando músicas...',
+    loading1:'Carregando faixa 1 de',mixing:'Mixando faixa',of:'de',finalizing:'Finalizando arquivo...',
+    errAudio:'Erro ao processar as músicas. Verifique se os arquivos são áudios válidos (MP3, WAV, M4A).',
+    resTitle:'Seu FMix está pronto para ouvir',dur:'Duração',
+    badgeMix:'● MIX PRONTO',
+    sumLbl:'Músicas compostas neste mix:',fnLbl:'Nome do arquivo para salvar:',autoBtn:'✨ Restaurar Títulos',
+    saveBtn:'Salvar Direto em Downloads',shareBtn:'Partilhar Mix',resetBtn:'Fazer Outro Mix',
+    savingStart:'Iniciando salvamento...',savingWrite:'Gravando na pasta Download...',savingDone:'Concluído!',
+    savedOk:'✅ Mix salvo direto em Downloads!',savedFolder:'📁 Pasta Download /',
+    dlStart:'✅ Transferência iniciada!',dlFolder:'📁 Downloads /',
+    saveErr:'❌ Não foi possível salvar direto',noPlugin:'Plugin de salvamento não disponível neste APK.',
+    modTitle:'📣 Publicação do seu FMix',savePostBtn:'Guardar Cartaz na Galeria',sendPostBtn:'Partilhar nas Redes Sociais',
+    postSavedOk:'✅ Cartaz salvo na Galeria / Downloads!',postSavedSub:'🖼️ Pronto para postar nas redes:',
+    shareErr:'❌ Erro ao partilhar',shareErrSub:'Tente guardar o cartaz e enviar manualmente.',
+    special:'Seleção Especial',
+    pAppSub:'O aplicativo de música',pHead1:'Escolhe as músicas,',pHead2:'o FMix mistura!',
+    pCardTitle:'Faz o teu mix quando quiseres',pMixed:'mixadas',
+    pPill:'• Mix Automático • Exporta em MP3 • Vai direto para o telemóvel •',
+    pLeftBtn:'Baixe grátis no Android',pAvail:'DISPONÍVEL NO',
+    pFoot:'A tua música, o teu ritmo. Faz já o teu mix no FMix Music!',
+    cap1:'🔥 Acabei de criar este mix no FMix Music!',cap2:'Escolhe as músicas, o FMix mistura!'
+  },
+  en:{
+    hdrSub:'Make Your Mix',one:'track',many:'tracks',
+    stepTitle:'1. Add your songs to the list',
+    helperTxt:'Add your songs below and create your complete mix in seconds.',
+    listTitle:'MIX PLAYLIST',clear:'Clear list',
+    empty:'No songs added yet. Pick your songs above!',
+    fmtLbl:'Save format:',fmtMp3:'🎵 MP3 (Recommended)',fmtWav:'💿 WAV',
+    addTwo:'Add at least 2 tracks',makeBtn:'🔥 Create FMix',
+    progTitle:'🎧 Creating your FMix...',progPrep:'Preparing tracks...',
+    loading1:'Loading track 1 of',mixing:'Mixing track',of:'of',finalizing:'Finalizing file...',
+    errAudio:'Error processing tracks. Make sure files are valid audio (MP3, WAV, M4A).',
+    resTitle:'Your FMix is ready to play',dur:'Duration',
+    badgeMix:'● MIX READY',
+    sumLbl:'Tracks featured in this mix:',fnLbl:'File name to save:',autoBtn:'✨ Reset Titles',
+    saveBtn:'Save Directly to Downloads',shareBtn:'Share Mix',resetBtn:'Make Another Mix',
+    savingStart:'Starting save...',savingWrite:'Saving to Downloads folder...',savingDone:'Done!',
+    savedOk:'✅ Mix saved to Downloads!',savedFolder:'📁 Downloads folder /',
+    dlStart:'✅ Download started!',dlFolder:'📁 Downloads /',
+    saveErr:'❌ Could not save directly',noPlugin:'Save plugin unavailable in this APK.',
+    modTitle:'📣 Share your FMix Post',savePostBtn:'Save Poster to Gallery',sendPostBtn:'Share on Social Media',
+    postSavedOk:'✅ Poster saved to Gallery / Downloads!',postSavedSub:'🖼️ Ready to post on social media:',
+    shareErr:'❌ Share failed',shareErrSub:'Try saving the poster and sharing manually.',
+    special:'Special Mix',
+    pAppSub:'The music mixing app',pHead1:'Pick the tracks,',pHead2:'FMix mixes them!',
+    pCardTitle:'Make your mix anytime',pMixed:'mixed',
+    pPill:'• Auto Mix • MP3 Export • Saves straight to phone •',
+    pLeftBtn:'Free on Android',pAvail:'GET IT ON',
+    pFoot:'Your music, your rhythm. Make your mix on FMix Music!',
+    cap1:'🔥 Just created this mix on FMix Music!',cap2:'Pick the tracks, FMix mixes them!'
+  },
+  es:{
+    hdrSub:'Haz Tu Mix',one:'canción',many:'canciones',
+    stepTitle:'1. Añade tus canciones a la lista',
+    helperTxt:'Añade tus canciones abajo y crea tu mix completo en segundos.',
+    listTitle:'LISTA DEL MIX',clear:'Limpiar lista',
+    empty:'Aún no hay canciones. ¡Elige tu música arriba!',
+    fmtLbl:'Formato para guardar:',fmtMp3:'🎵 MP3 (Recomendado)',fmtWav:'💿 WAV',
+    addTwo:'Añade al menos 2 canciones',makeBtn:'🔥 Crear FMix',
+    progTitle:'🎧 Creando tu FMix...',progPrep:'Preparando canciones...',
+    loading1:'Cargando pista 1 de',mixing:'Mezclando pista',of:'de',finalizing:'Finalizando archivo...',
+    errAudio:'Error al procesar los audios. Verifica que sean archivos válidos (MP3, WAV, M4A).',
+    resTitle:'Tu FMix está listo para escuchar',dur:'Duración',
+    badgeMix:'● MIX LISTO',
+    sumLbl:'Canciones incluidas en este mix:',fnLbl:'Nombre del archivo para guardar:',autoBtn:'✨ Restaurar Títulos',
+    saveBtn:'Guardar Directo en Descargas',shareBtn:'Compartir Mix',resetBtn:'Hacer Otro Mix',
+    savingStart:'Iniciando guardado...',savingWrite:'Guardando en Descargas...',savingDone:'¡Listo!',
+    savedOk:'✅ ¡Mix guardado en Descargas!',savedFolder:'📁 Carpeta Descargas /',
+    dlStart:'✅ ¡Descarga iniciada!',dlFolder:'📁 Descargas /',
+    saveErr:'❌ No se pudo guardar directo',noPlugin:'Plugin de guardado no disponible.',
+    modTitle:'📣 Publicación de tu FMix',savePostBtn:'Guardar Imagen en Galería',sendPostBtn:'Compartir en Redes Sociales',
+    postSavedOk:'✅ ¡Cartel guardado en Galería / Descargas!',postSavedSub:'🖼️ Listo para publicar en redes:',
+    shareErr:'❌ Error al compartir',shareErrSub:'Intenta guardar la imagen y enviarla manualmente.',
+    special:'Selección Especial',
+    pAppSub:'La app de música',pHead1:'Elige las canciones,',pHead2:'¡FMix las mezcla!',
+    pCardTitle:'Haz tu mix cuando quieras',pMixed:'mezcladas',
+    pPill:'• Mix Automático • Exporta en MP3 • Directo a tu móvil •',
+    pLeftBtn:'Descarga gratis en Android',pAvail:'DISPONIBLE EN',
+    pFoot:'¡Tu música, tu ritmo. Haz ya tu mix en FMix Music!',
+    cap1:'🔥 ¡Acabo de crear este mix en FMix Music!',cap2:'Elige las canciones, ¡FMix las mezcla!'
+  },
+  fr:{
+    hdrSub:'Fais Ton Mix',one:'titre',many:'titres',
+    stepTitle:'1. Ajoute tes musiques à la liste',
+    helperTxt:'Ajoute tes musiques ci-dessous et crée ton mix complet en quelques secondes.',
+    listTitle:'PLAYLIST DU MIX',clear:'Vider la liste',
+    empty:'Aucune musique ajoutée. Choisis tes sons ci-dessus !',
+    fmtLbl:'Format d’enregistrement :',fmtMp3:'🎵 MP3 (Recommandé)',fmtWav:'💿 WAV',
+    addTwo:'Ajoute au moins 2 musiques',makeBtn:'🔥 Créer FMix',
+    progTitle:'🎧 Création de ton FMix...',progPrep:'Préparation des titres...',
+    loading1:'Chargement piste 1 sur',mixing:'Mixage piste',of:'sur',finalizing:'Finalisation du fichier...',
+    errAudio:'Erreur de lecture audio. Vérifie que ce sont des fichiers valides (MP3, WAV, M4A).',
+    resTitle:'Ton FMix est prêt à écouter',dur:'Durée',
+    badgeMix:'● MIX PRÊT',
+    sumLbl:'Titres inclus dans ce mix :',fnLbl:'Nom du fichier à enregistrer :',autoBtn:'✨ Rétablir Titres',
+    saveBtn:'Enregistrer dans Téléchargements',shareBtn:'Partager le Mix',resetBtn:'Faire un Autre Mix',
+    savingStart:'Démarrage...',savingWrite:'Écriture dans Téléchargements...',savingDone:'Terminé !',
+    savedOk:'✅ Mix enregistré dans Téléchargements !',savedFolder:'📁 Téléchargements /',
+    dlStart:'✅ Téléchargement lancé !',dlFolder:'📁 Téléchargements /',
+    saveErr:'❌ Enregistrement direct impossible',noPlugin:'Module d’enregistrement indisponible.',
+    modTitle:'📣 Publication de ton FMix',savePostBtn:'Enregistrer l’Affiche',sendPostBtn:'Partager sur les Réseaux',
+    postSavedOk:'✅ Affiche enregistrée dans la Galerie !',postSavedSub:'🖼️ Prête à publier :',
+    shareErr:'❌ Erreur de partage',shareErrSub:'Enregistre l’affiche pour la partager manuellement.',
+    special:'Sélection Spéciale',
+    pAppSub:'L’application de musique',pHead1:'Choisis les sons,',pHead2:'FMix fait le mix !',
+    pCardTitle:'Fais ton mix quand tu veux',pMixed:'mixés',
+    pPill:'• Mix Automatique • Export MP3 • Direct sur téléphone •',
+    pLeftBtn:'Gratuit sur Android',pAvail:'DISPONIBLE SUR',
+    pFoot:'Ta musique, ton rythme. Crée ton mix sur FMix Music !',
+    cap1:'🔥 Je viens de créer ce mix sur FMix Music !',cap2:'Choisis les sons, FMix fait le mix !'
+  }
+};
+
+function detectLang(){
+  try{const saved=localStorage.getItem('fmmix_lang');if(saved&&I18N[saved])return saved}catch(e){}
+  const nav=(navigator.language||'en').toLowerCase().slice(0,2);
+  if(I18N[nav])return nav;
+  return 'en';
+}
+let curLang=detectLang();
+function t(k){return(I18N[curLang]&&I18N[curLang][k])||I18N.pt[k]||k}
+
 const ADMOB_CFG={bannerId:'ca-app-pub-3940256099942544/6300978111',interstitialId:'ca-app-pub-3940256099942544/1033173712',isTesting:true};
 let tracks=[],outFormat='mp3',finalBlob=null,finalExt='mp3',finalMime='audio/mpeg',finalAudioUrl=null,cachedUri=null,cachedKey='',lastAdAt=0,coverUrlCache=null,lastMixDurStr='06:45',lastMixSec=405,posterBlob=null,posterUrl=null;
-const multiInput=document.getElementById('multiInput'),trackList=document.getElementById('trackList'),topCount=document.getElementById('topCount'),listTitle=document.getElementById('listTitle'),btnClear=document.getElementById('btnClear'),fmtMp3=document.getElementById('fmtMp3'),fmtWav=document.getElementById('fmtWav'),btnMake=document.getElementById('btnMake'),msgBox=document.getElementById('msgBox'),setupCard=document.getElementById('setupCard'),progressBox=document.getElementById('progressBox'),progressSub=document.getElementById('progressSub'),barFill=document.getElementById('barFill'),resultBox=document.getElementById('resultBox'),coverThumb=document.getElementById('coverThumb'),masterBadge=document.getElementById('masterBadge'),resultMeta=document.getElementById('resultMeta'),fmtTag=document.getElementById('fmtTag'),fileSizeTag=document.getElementById('fileSizeTag'),summaryChips=document.getElementById('summaryChips'),audioPlayer=document.getElementById('audioPlayer'),mixFileNameInput=document.getElementById('mixFileNameInput'),extBadge=document.getElementById('extBadge'),btnAutoName=document.getElementById('btnAutoName'),btnSave=document.getElementById('btnSave'),btnShare=document.getElementById('btnShare'),btnReset=document.getElementById('btnReset'),saveProgressWrap=document.getElementById('saveProgressWrap'),saveProgLabel=document.getElementById('saveProgLabel'),saveProgPct=document.getElementById('saveProgPct'),saveBarFill=document.getElementById('saveBarFill'),saveFeedback=document.getElementById('saveFeedback'),shareModal=document.getElementById('shareModal'),closeModalBtn=document.getElementById('closeModalBtn'),posterImg=document.getElementById('posterImg'),btnSendPost=document.getElementById('btnSendPost'),btnSavePostImg=document.getElementById('btnSavePostImg');
+const langSelect=document.getElementById('langSelect'),hdrSub=document.getElementById('hdrSub'),stepTitle=document.getElementById('stepTitle'),helperTxt=document.getElementById('helperTxt'),fmtLbl=document.getElementById('fmtLbl'),progTitle=document.getElementById('progTitle'),resTitle=document.getElementById('resTitle'),sumLbl=document.getElementById('sumLbl'),fnLbl=document.getElementById('fnLbl'),btnSaveTxt=document.getElementById('btnSaveTxt'),btnShareTxt=document.getElementById('btnShareTxt'),btnResetTxt=document.getElementById('btnResetTxt'),modTitle=document.getElementById('modTitle'),btnSavePostTxt=document.getElementById('btnSavePostTxt'),btnSendPostTxt=document.getElementById('btnSendPostTxt');
+const multiInput=document.getElementById('multiInput'),trackList=document.getElementById('trackList'),topCount=document.getElementById('topCount'),listTitle=document.getElementById('listTitle'),btnClear=document.getElementById('btnClear'),fmtMp3=document.getElementById('fmtMp3'),fmtWav=document.getElementById('fmtWav'),btnMake=document.getElementById('btnMake'),msgBox=document.getElementById('msgBox'),setupCard=document.getElementById('setupCard'),progressBox=document.getElementById('progressBox'),progressSub=document.getElementById('progressSub'),barFill=document.getElementById('barFill'),resultBox=document.getElementById('resultBox'),coverThumb=document.getElementById('coverThumb'),masterBadge=document.getElementById('masterBadge'),resultMeta=document.getElementById('resultMeta'),summaryChips=document.getElementById('summaryChips'),audioPlayer=document.getElementById('audioPlayer'),mixFileNameInput=document.getElementById('mixFileNameInput'),extBadge=document.getElementById('extBadge'),btnAutoName=document.getElementById('btnAutoName'),btnSave=document.getElementById('btnSave'),btnShare=document.getElementById('btnShare'),btnReset=document.getElementById('btnReset'),saveProgressWrap=document.getElementById('saveProgressWrap'),saveProgLabel=document.getElementById('saveProgLabel'),saveProgPct=document.getElementById('saveProgPct'),saveBarFill=document.getElementById('saveBarFill'),saveFeedback=document.getElementById('saveFeedback'),shareModal=document.getElementById('shareModal'),closeModalBtn=document.getElementById('closeModalBtn'),posterImg=document.getElementById('posterImg'),btnSendPost=document.getElementById('btnSendPost'),btnSavePostImg=document.getElementById('btnSavePostImg');
+
+function applyLang(){
+  document.documentElement.lang=curLang;
+  langSelect.value=curLang;
+  hdrSub.textContent=t('hdrSub');
+  stepTitle.textContent=t('stepTitle');
+  helperTxt.textContent=t('helperTxt');
+  btnClear.textContent=t('clear');
+  fmtLbl.textContent=t('fmtLbl');
+  fmtMp3.textContent=t('fmtMp3');
+  fmtWav.textContent=t('fmtWav');
+  progTitle.textContent=t('progTitle');
+  resTitle.textContent=t('resTitle');
+  sumLbl.textContent=t('sumLbl');
+  fnLbl.textContent=t('fnLbl');
+  btnAutoName.textContent=t('autoBtn');
+  btnSaveTxt.textContent=t('saveBtn');
+  btnShareTxt.textContent=t('shareBtn');
+  btnResetTxt.textContent=t('resetBtn');
+  modTitle.textContent=t('modTitle');
+  btnSavePostTxt.textContent=t('savePostBtn');
+  btnSendPostTxt.textContent=t('sendPostBtn');
+  mixFileNameInput.placeholder=`FMix - ${t('special')}`;
+  renderList();
+  if(finalBlob){
+    masterBadge.textContent=`${t('badgeMix')} • ${finalExt.toUpperCase()}`;
+    const c=tracks.length;
+    resultMeta.textContent=`${c} ${c===1?t('one'):t('many')} • ${t('dur')}: ${lastMixDurStr} • ${(finalBlob.size/1048576).toFixed(1)} MB`;
+  }
+}
+
+langSelect.addEventListener('change',()=>{
+  curLang=langSelect.value;
+  try{localStorage.setItem('fmmix_lang',curLang)}catch(e){}
+  applyLang();
+});
 
 fmtMp3.addEventListener('click',()=>{outFormat='mp3';fmtMp3.classList.add('active');fmtWav.classList.remove('active')});
 fmtWav.addEventListener('click',()=>{outFormat='wav';fmtWav.classList.add('active');fmtMp3.classList.remove('active')});
@@ -213,9 +384,9 @@ async function maybeShowInterstitial(){
   try{await admob.showInterstitial();lastAdAt=Date.now();setTimeout(()=>{admob.prepareInterstitial({adId:ADMOB_CFG.interstitialId,isTesting:ADMOB_CFG.isTesting}).catch(()=>{})},1500)}
   catch(e){admob.prepareInterstitial({adId:ADMOB_CFG.interstitialId,isTesting:ADMOB_CFG.isTesting}).catch(()=>{})}
 }
-document.addEventListener('DOMContentLoaded',()=>{setTimeout(initAds,800)});
+document.addEventListener('DOMContentLoaded',()=>{applyLang();setTimeout(initAds,800)});
 
-function showError(t){msgBox.textContent=t;msgBox.style.display=t?'block':'none'}
+function showError(txt){msgBox.textContent=txt;msgBox.style.display=txt?'block':'none'}
 function escapeHtml(s){return s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
 
 function addFiles(fl){
@@ -226,18 +397,18 @@ function addFiles(fl){
 multiInput.addEventListener('change',e=>{addFiles(e.target.files);multiInput.value=''});
 btnClear.addEventListener('click',()=>{tracks=[];renderList();showError('')});
 
-function moveTrack(i,d){const t=i+d;if(t<0||t>=tracks.length)return;[tracks[i],tracks[t]]=[tracks[t],tracks[i]];renderList()}
+function moveTrack(i,d){const j=i+d;if(j<0||j>=tracks.length)return;[tracks[i],tracks[j]]=[tracks[j],tracks[i]];renderList()}
 function removeTrack(i){tracks.splice(i,1);renderList()}
 
 function renderList(){
   const c=tracks.length;
-  topCount.textContent=`${c} ${c===1?'música':'músicas'}`;
-  listTitle.textContent=`LISTA DO MIX (${c})`;
+  topCount.textContent=`${c} ${c===1?t('one'):t('many')}`;
+  listTitle.textContent=`${t('listTitle')} (${c})`;
   trackList.innerHTML=c===0
-    ?'<div class="empty-list">Nenhuma música na lista ainda. Escolha suas músicas acima!</div>'
-    :tracks.map((t,i)=>`<div class="simple-item"><div class="simple-name"><span class="simple-num">${String(i+1).padStart(2,'0')}</span><span class="simple-text">${escapeHtml(t.name)}</span></div><div class="item-btns"><button class="mini-btn" type="button" onclick="moveTrack(${i},-1)">▲</button><button class="mini-btn" type="button" onclick="moveTrack(${i},1)">▼</button><button class="mini-btn del" type="button" onclick="removeTrack(${i})">✕</button></div></div>`).join('');
+    ?`<div class="empty-list">${escapeHtml(t('empty'))}</div>`
+    :tracks.map((tr,i)=>`<div class="simple-item"><div class="simple-name"><span class="simple-num">${String(i+1).padStart(2,'0')}</span><span class="simple-text">${escapeHtml(tr.name)}</span></div><div class="item-btns"><button class="mini-btn" type="button" onclick="moveTrack(${i},-1)">▲</button><button class="mini-btn" type="button" onclick="moveTrack(${i},1)">▼</button><button class="mini-btn del" type="button" onclick="removeTrack(${i})">✕</button></div></div>`).join('');
   btnMake.disabled=c<2;
-  btnMake.textContent=c<2?'Adicione pelo menos 2 músicas':`🔥 Criar FMix Profissional (${c} músicas)`;
+  btnMake.textContent=c<2?t('addTwo'):`${t('makeBtn')} (${c} ${t('many')})`;
 }
 
 function extractCleanSongTitle(raw){
@@ -252,8 +423,8 @@ function extractCleanSongTitle(raw){
 
 function generateSmartMixName(list){
   const titles=[],seen=new Set();
-  for(const t of list){const title=extractCleanSongTitle(t.name);if(!title)continue;const k=title.toLowerCase();if(!seen.has(k)){seen.add(k);titles.push(title)}}
-  if(!titles.length)return 'FMix - Seleção Especial';
+  for(const tr of list){const title=extractCleanSongTitle(tr.name);if(!title)continue;const k=title.toLowerCase();if(!seen.has(k)){seen.add(k);titles.push(title)}}
+  if(!titles.length)return `FMix - ${t('special')}`;
   if(titles.length===1)return `FMix - ${titles[0]}`;
   if(titles.length===2)return `FMix - ${titles[0]} & ${titles[1]}`;
   if(titles.length===3)return `FMix - ${titles[0]}, ${titles[1]} & ${titles[2]}`;
@@ -261,19 +432,17 @@ function generateSmartMixName(list){
 }
 
 function sanitizeFileName(name){
-  let c=(name||'FMix - Seleção Especial').trim().replace(/\.(mp3|wav)$/i,'').replace(/[\\/:*?"<>|]/g,'-').replace(/\s+/g,' ').trim();
-  return (c.length>85?c.slice(0,85).trim():c)||'FMix - Seleção Especial';
+  let c=(name||`FMix - ${t('special')}`).trim().replace(/\.(mp3|wav)$/i,'').replace(/[\\/:*?"<>|]/g,'-').replace(/\s+/g,' ').trim();
+  return (c.length>85?c.slice(0,85).trim():c)||`FMix - ${t('special')}`;
 }
 function fmtDur(sec){return `${String(Math.floor(sec/60)).padStart(2,'0')}:${String(Math.floor(sec%60)).padStart(2,'0')}`}
 
-// Encaixa no ataque real do bumbo/grave (low-pass 160Hz) para evitar descompassos
 function snapCueToBeat(ch,sr,cueSec){
   const step=Math.floor(sr*.02),scanA=Math.max(0,Math.floor((cueSec-.6)*sr)),scanB=Math.min(ch.length-step-1,Math.floor((cueSec+.9)*sr));
   const aLp=1-Math.exp(-2*Math.PI*160/sr);
   let lp=0,prevE=0,bestJump=0,bestPos=Math.floor(cueSec*sr);
   for(let p=scanA;p<scanB;p+=step){
-    let e=0;
-    for(let k=0;k<step;k+=2){lp+=aLp*(ch[p+k]-lp);e+=lp*lp}
+    let e=0;for(let k=0;k<step;k+=2){lp+=aLp*(ch[p+k]-lp);e+=lp*lp}
     const diff=e-prevE;if(p>scanA&&diff>bestJump){bestJump=diff;bestPos=p}prevE=e;
   }
   let snap=Math.max(0,bestPos-Math.floor(sr*.01));
@@ -290,29 +459,24 @@ function analyzeTrackClip(buf,idx,targetSr){
   const bodyRms=Math.sqrt(bSq/Math.max(1,bCnt));
   let cueIn=0;
   for(let i=0;i<ch.length;i+=256){if(Math.abs(ch[i])>.032){cueIn=Math.max(0,(i/sr)-.05);break}}
-
-  // Salto equilibrado (14s a 30s) para todas as musicas manterem duracao uniforme ~2m10s-2m20s
   if(idx>0&&td>55){
     const minJ=td>140?14:(td>90?10:6),maxJ=Math.min(td*.28,minJ+16),win=Math.floor(sr*.8);
     let bestT=minJ,bestR=0,found=false;
-    for(let t=minJ;t<=maxJ;t+=1.0){
-      const s0=Math.floor(t*sr),s1=Math.min(ch.length-1,s0+win);
+    for(let tt=minJ;tt<=maxJ;tt+=1.0){
+      const s0=Math.floor(tt*sr),s1=Math.min(ch.length-1,s0+win);
       let wSq=0,wC=0;for(let j=s0;j<s1;j+=256){wSq+=ch[j]*ch[j];wC++}
       const wr=Math.sqrt(wSq/Math.max(1,wC));
-      if(wr>bestR){bestR=wr;bestT=t}
-      if(wr>=bodyRms*.82){cueIn=t;found=true;break}
+      if(wr>bestR){bestR=wr;bestT=tt}
+      if(wr>=bodyRms*.82){cueIn=tt;found=true;break}
     }
     if(!found)cueIn=bestT;
     cueIn=snapCueToBeat(ch,sr,cueIn);
   }
-
   let endS=ch.length-1;
   for(let i=ch.length-1;i>=0;i-=256){if(Math.abs(ch[i])>.045){endS=i;break}}
   let rawEnd=endS/sr;if(rawEnd-cueIn>30)rawEnd-=5;
   const avail=Math.max(12,rawEnd-cueIn),playDur=Math.min(140,avail);
   const startFrame=Math.floor(cueIn*sr),frameCount=Math.floor(playDur*sr);
-
-  // Volume limpo e equilibrado (sem bombear vozes: 0.94 a 1.55)
   let rSq=0,rC=0;for(let s=startFrame;s<startFrame+frameCount&&s<ch.length;s+=512){rSq+=ch[s]*ch[s];rC++}
   const rms=Math.sqrt(rSq/Math.max(1,rC)),gain=Math.min(1.55,Math.max(.94,.27/Math.max(.03,rms)));
   return{buf,startFrame,frameCount,sr,gain,outFrames:Math.floor((frameCount/sr)*targetSr)};
@@ -371,11 +535,11 @@ async function makePromoPosterJpeg(mixTitle,count,durStr,durSec){
   ctx.fillText('FMix Music',432,108);
   ctx.fillStyle='#f97316';ctx.beginPath();ctx.arc(686,94,16,0,Math.PI*2);ctx.fill();
   ctx.strokeStyle='#fff';ctx.lineWidth=3.5;ctx.beginPath();ctx.moveTo(678,94);ctx.lineTo(684,100);ctx.lineTo(695,88);ctx.stroke();
-  ctx.fillStyle='#cbd5e1';ctx.font='600 24px sans-serif';ctx.fillText('O aplicativo de música',432,140);
+  ctx.fillStyle='#cbd5e1';ctx.font='600 24px sans-serif';ctx.fillText(t('pAppSub'),432,140);
 
-  ctx.fillStyle='#ffffff';ctx.textAlign='center';ctx.font='900 66px sans-serif';
-  ctx.fillText('Escolhe as músicas,',540,242);
-  ctx.fillText('o FMix mistura!',540,318);
+  ctx.fillStyle='#ffffff';ctx.textAlign='center';ctx.font='900 62px sans-serif';
+  ctx.fillText(t('pHead1'),540,242);
+  ctx.fillText(t('pHead2'),540,318);
 
   rrPath(ctx,140,372,800,664,38);
   ctx.fillStyle='rgba(22,22,28,0.82)';ctx.fill();
@@ -388,11 +552,11 @@ async function makePromoPosterJpeg(mixTitle,count,durStr,durSec){
     ctx.restore();
   }
 
-  ctx.fillStyle='#ffffff';ctx.font='800 38px sans-serif';ctx.fillText('Faz o teu mix quando quiseres',540,732);
-  let shortMix=mixTitle||'FMix - Seleção Especial';
+  ctx.fillStyle='#ffffff';ctx.font='800 36px sans-serif';ctx.fillText(t('pCardTitle'),540,732);
+  let shortMix=mixTitle||`FMix - ${t('special')}`;
   if(shortMix.length>42)shortMix=shortMix.slice(0,41)+'…';
   ctx.fillStyle='#fb923c';ctx.font='700 26px sans-serif';ctx.fillText(shortMix,540,776);
-  ctx.fillStyle='#94a3b8';ctx.font='600 22px sans-serif';ctx.fillText(`${count} músicas mixadas • Duração: ${durStr}`,540,812);
+  ctx.fillStyle='#94a3b8';ctx.font='600 22px sans-serif';ctx.fillText(`${count} ${count===1?t('one'):t('many')} ${t('pMixed')} • ${t('dur')}: ${durStr}`,540,812);
 
   const eq=[18,32,24,48,36,64,44,72,56,82,48,68,86,58,76,44,64,78,52,66,38,54,28,40,22];
   ctx.fillStyle='#f97316';
@@ -409,17 +573,17 @@ async function makePromoPosterJpeg(mixTitle,count,durStr,durSec){
   ctx.fillStyle='#f97316';ctx.beginPath();ctx.arc(540,982,34,0,Math.PI*2);ctx.fill();ctx.restore();
   ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(532,968);ctx.lineTo(555,982);ctx.lineTo(532,996);ctx.closePath();ctx.fill();
 
-  rrPath(ctx,200,1062,680,46,23);
+  rrPath(ctx,180,1062,720,46,23);
   ctx.fillStyle='rgba(255,255,255,0.05)';ctx.fill();
   ctx.strokeStyle='rgba(255,255,255,0.16)';ctx.lineWidth=1.5;ctx.stroke();
-  ctx.fillStyle='#e2e8f0';ctx.textAlign='center';ctx.font='600 21px sans-serif';
-  ctx.fillText('• Mix Automático • Exporta em MP3 • Vai direto para o telemóvel •',540,1092);
+  ctx.fillStyle='#e2e8f0';ctx.textAlign='center';ctx.font='600 20px sans-serif';
+  ctx.fillText(t('pPill'),540,1092);
 
   rrPath(ctx,180,1142,350,68,34);
   ctx.fillStyle='rgba(16,185,129,0.10)';ctx.fill();
   ctx.strokeStyle='#22c55e';ctx.lineWidth=2.5;ctx.stroke();
   ctx.fillStyle='#ffffff';ctx.font='700 24px sans-serif';
-  ctx.fillText('Baixe grátis no Android',355,1184);
+  ctx.fillText(t('pLeftBtn'),355,1184);
 
   rrPath(ctx,560,1142,340,68,14);
   ctx.fillStyle='#09090b';ctx.fill();
@@ -432,11 +596,11 @@ async function makePromoPosterJpeg(mixTitle,count,durStr,durSec){
   ctx.fillStyle='#ff3a44';ctx.beginPath();ctx.moveTo(px,py+ph);ctx.lineTo(mx,my);ctx.lineTo(tx,dy);ctx.closePath();ctx.fill();
   ctx.fillStyle='#ffd800';ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(px+pw,my);ctx.lineTo(tx,dy);ctx.lineTo(mx,my);ctx.closePath();ctx.fill();
   ctx.restore();
-  ctx.fillStyle='#cbd5e1';ctx.textAlign='left';ctx.font='600 13px sans-serif';ctx.fillText('DISPONÍVEL NO',632,1166);
+  ctx.fillStyle='#cbd5e1';ctx.textAlign='left';ctx.font='600 13px sans-serif';ctx.fillText(t('pAvail'),632,1166);
   ctx.fillStyle='#ffffff';ctx.font='700 28px sans-serif';ctx.fillText('Google Play',632,1196);
 
-  ctx.fillStyle='#94a3b8';ctx.textAlign='center';ctx.font='500 22px sans-serif';
-  ctx.fillText('A tua música, o teu ritmo. Faz já o teu mix no FMix Music!',540,1278);
+  ctx.fillStyle='#94a3b8';ctx.textAlign='center';ctx.font='500 21px sans-serif';
+  ctx.fillText(t('pFoot'),540,1278);
 
   return new Promise(r=>cv.toBlob(r,'image/jpeg',.92));
 }
@@ -485,18 +649,17 @@ btnAutoName.addEventListener('click',()=>{mixFileNameInput.value=generateSmartMi
 btnMake.addEventListener('click',async()=>{
   const N=tracks.length;if(N<2)return;
   showError('');saveFeedback.style.display='none';saveFeedback.classList.remove('err');saveProgressWrap.style.display='none';cachedUri=null;cachedKey='';posterBlob=null;
-  setupCard.style.display='none';resultBox.style.display='none';progressBox.style.display='block';barFill.style.width='4%';
+  setupCard.style.display='none';resultBox.style.display='none';progressBox.style.display='block';progressSub.textContent=t('progPrep');barFill.style.width='4%';
   let audioCtx=null,mp3Worker=null;
   try{
     const useMp3=(outFormat==='mp3'&&typeof lamejs!=='undefined'&&lamejs.Mp3Encoder),sampleRate=44100;
     const AC=window.AudioContext||window.webkitAudioContext;
     try{audioCtx=new AC({sampleRate})}catch(e){audioCtx=new AC()}
-    const autoTitle=generateSmartMixName(tracks),allTitles=tracks.map(t=>extractCleanSongTitle(t.name)||t.name).join(' • '),coverBytes=await makeCoverJpeg();
+    const autoTitle=generateSmartMixName(tracks),allTitles=tracks.map(tr=>extractCleanSongTitle(tr.name)||tr.name).join(' • '),coverBytes=await makeCoverJpeg();
     let enc=null,mp3Parts=null,wavParts=null,totalWavPcmBytes=0;
     if(useMp3){mp3Worker=await startMp3Worker(sampleRate,192).catch(()=>null);if(!mp3Worker){enc=new lamejs.Mp3Encoder(2,sampleRate,192);mp3Parts=[buildId3v23Tag(autoTitle,'FMix Music','FMix Music',coverBytes)]}}else{wavParts=[null]}
     let remL=new Int16Array(0),remR=new Int16Array(0),pendingEncode=Promise.resolve();
 
-    // Limitador suave de estudio (sem distorcao nem oscilacao na voz!) + limpa sub <18Hz
     const aSub=1-Math.exp(-2*Math.PI*18/sampleRate);
     let mSubL=0,mSubR=0,limEnv=0;
 
@@ -506,8 +669,7 @@ btnMake.addEventListener('click',async()=>{
         const pcm=new Int16Array(len*2);
         for(let j=0;j<len;j++){
           mSubL+=aSub*(cL[j]-mSubL);mSubR+=aSub*(cR[j]-mSubR);
-          const xL=cL[j]-mSubL,xR=cR[j]-mSubR;
-          const pk=Math.max(Math.abs(xL),Math.abs(xR));
+          const xL=cL[j]-mSubL,xR=cR[j]-mSubR,pk=Math.max(Math.abs(xL),Math.abs(xR));
           limEnv=pk>limEnv?limEnv+.15*(pk-limEnv):limEnv+.0003*(pk-limEnv);
           const lg=limEnv>.95?(.95/limEnv):1;
           const l=Math.max(-.99,Math.min(.99,xL*lg)),r=Math.max(-.99,Math.min(.99,xR*lg));
@@ -519,8 +681,7 @@ btnMake.addEventListener('click',async()=>{
       if(remL.length){allL.set(remL,0);allR.set(remR,0)}
       for(let j=0;j<len;j++){
         mSubL+=aSub*(cL[j]-mSubL);mSubR+=aSub*(cR[j]-mSubR);
-        const xL=cL[j]-mSubL,xR=cR[j]-mSubR;
-        const pk=Math.max(Math.abs(xL),Math.abs(xR));
+        const xL=cL[j]-mSubL,xR=cR[j]-mSubR,pk=Math.max(Math.abs(xL),Math.abs(xR));
         limEnv=pk>limEnv?limEnv+.15*(pk-limEnv):limEnv+.0003*(pk-limEnv);
         const lg=limEnv>.95?(.95/limEnv):1;
         const l=Math.max(-.99,Math.min(.99,xL*lg)),r=Math.max(-.99,Math.min(.99,xR*lg));
@@ -535,13 +696,12 @@ btnMake.addEventListener('click',async()=>{
       }
     }
 
-    // Transicao leve e sedosa de 8.0s com eco delicado
     const fadeMax=Math.floor(8.0*sampleRate),tailMax=Math.floor(1.4*sampleRate),alpha=2*Math.PI*170/sampleRate,dLen=Math.floor(.36*sampleRate);
-    progressSub.textContent=`Carregando faixa 1 de ${N}...`;
+    progressSub.textContent=`${t('loading1')} ${N}...`;
     let cur=analyzeTrackClip(await audioCtx.decodeAudioData(await tracks[0].file.arrayBuffer()),0,sampleRate),inFade=0,carryL=null,carryR=null,totalFrames=0;
 
     for(let i=0;i<N;i++){
-      progressSub.textContent=`Mixando faixa ${i+1} de ${N}: ${tracks[i].name}`;
+      progressSub.textContent=`${t('mixing')} ${i+1} ${t('of')} ${N}: ${tracks[i].name}`;
       barFill.style.width=`${8+Math.round((i/N)*84)}%`;
       let next=null;if(i+1<N)next=analyzeTrackClip(await audioCtx.decodeAudioData(await tracks[i+1].file.arrayBuffer()),i+1,sampleRate);
       const outFade=next?Math.min(fadeMax,Math.floor(cur.outFrames*.35),Math.floor(next.outFrames*.35)):Math.min(Math.floor(6.5*sampleRate),Math.floor(cur.outFrames*.30));
@@ -555,43 +715,42 @@ btnMake.addEventListener('click',async()=>{
       const dL=next?new Float32Array(dLen):null,dR=next?new Float32Array(dLen):null;let lpL=0,lpR=0,nLpL=0,nLpR=0,dp=0;
       for(let k=fadeStartK;k<baseLen;k++){
         const f=inFade+k,si=cur.startFrame+Math.min(cur.frameCount-1,Math.floor(f*ratio));
-        let vL=(sL[si]||0)*gCur,vR=(sR[si]||0)*gCur;const t=(k-fadeStartK)/outFade;
+        let vL=(sL[si]||0)*gCur,vR=(sR[si]||0)*gCur;const tt=(k-fadeStartK)/outFade;
         if(next){
-          const envOut=Math.cos(t*Math.PI*.5);lpL+=alpha*(vL-lpL);lpR+=alpha*(vR-lpR);const hpL=vL-lpL,hpR=vR-lpR,bOut=Math.max(0,1-Math.min(1,t/.65));
+          const envOut=Math.cos(tt*Math.PI*.5);lpL+=alpha*(vL-lpL);lpR+=alpha*(vR-lpR);const hpL=vL-lpL,hpR=vR-lpR,bOut=Math.max(0,1-Math.min(1,tt/.65));
           if(bOut<1){vL=vL*bOut+hpL*(1-bOut);vR=vR*bOut+hpR*(1-bOut)}
-          const send=t<.7?(t/.7)*.14:.14*(1-(t-.7)/.3),wetL=dL[dp],wetR=dR[dp];dL[dp]=hpL*send+wetL*.32;dR[dp]=hpR*send+wetR*.32;dp=(dp+1)%dLen;
+          const send=tt<.7?(tt/.7)*.14:.14*(1-(tt-.7)/.3),wetL=dL[dp],wetR=dR[dp];dL[dp]=hpL*send+wetL*.32;dR[dp]=hpR*send+wetR*.32;dp=(dp+1)%dLen;
           const nf=k-fadeStartK,nsi=next.startFrame+Math.min(next.frameCount-1,Math.floor(nf*nRatio));let nvL=(nL[nsi]||0)*next.gain,nvR=(nR[nsi]||0)*next.gain;
-          nLpL+=alpha*(nvL-nLpL);nLpR+=alpha*(nvR-nLpR);const envIn=Math.sin(Math.min(1,t/.78)*Math.PI*.5),bIn=Math.max(0,Math.min(1,(t-.20)/.52));
+          nLpL+=alpha*(nvL-nLpL);nLpR+=alpha*(nvR-nLpR);const envIn=Math.sin(Math.min(1,tt/.78)*Math.PI*.5),bIn=Math.max(0,Math.min(1,(tt-.20)/.52));
           if(bIn<1){nvL=nvL*bIn+(nvL-nLpL)*(1-bIn);nvR=nvR*bIn+(nvR-nLpR)*(1-bIn)}
           chunkL[k]+=vL*envOut+wetL*.45+nvL*envIn;chunkR[k]+=vR*envOut+wetR*.45+nvR*envIn;
-        }else{const envOut=Math.pow(Math.max(0,1-t),1.85);chunkL[k]+=vL*envOut;chunkR[k]+=vR*envOut}
+        }else{const envOut=Math.pow(Math.max(0,1-tt),1.85);chunkL[k]+=vL*envOut;chunkR[k]+=vR*envOut}
       }
       if(next){carryL=new Float32Array(tailMax);carryR=new Float32Array(tailMax);for(let e=0;e<tailMax;e++){const ft=1-(e/tailMax),wetL=dL[dp],wetR=dR[dp];dL[dp]=wetL*.30;dR[dp]=wetR*.30;dp=(dp+1)%dLen;carryL[e]=wetL*.45*ft;carryR[e]=wetR*.45*ft}}
       totalFrames+=chunkLen;cur.buf=null;await pushChunkToEncoder(chunkL,chunkR);cur=next;inFade=outFade;
     }
 
-    barFill.style.width='96%';progressSub.textContent='Finalizando arquivo HD...';
+    barFill.style.width='96%';progressSub.textContent=t('finalizing');
     if(useMp3){
-      finalExt='mp3';finalMime='audio/mpeg';masterBadge.textContent='● MASTERIZADO • MP3 HD 192kbps';fmtTag.innerHTML='Áudio: <span>MP3 44.1kHz + Capa</span>';
+      finalExt='mp3';finalMime='audio/mpeg';
       if(mp3Worker){await pendingEncode;const rawMp3=await mp3Worker.flush(remL,remR);mp3Worker.close();mp3Worker=null;finalBlob=new Blob([buildId3v23Tag(autoTitle,'FMix Music','FMix Music',coverBytes),rawMp3],{type:'audio/mpeg'})}
       else{if(remL.length>0){const mb=enc.encodeBuffer(remL,remR);if(mb.length>0)mp3Parts.push(new Int8Array(mb))}const eb=enc.flush();if(eb.length>0)mp3Parts.push(new Int8Array(eb));finalBlob=new Blob(mp3Parts,{type:'audio/mpeg'})}
     }else{
       const listChunk=buildWavListChunk(autoTitle,allTitles);wavParts[0]=buildWavHeader(totalWavPcmBytes,listChunk.length,sampleRate);wavParts.push(listChunk);
-      finalExt='wav';finalMime='audio/wav';masterBadge.textContent='● MASTERIZADO • 44.1kHz WAV';fmtTag.innerHTML='Áudio: <span>WAV Pro Sem Perdas</span>';finalBlob=new Blob(wavParts,{type:'audio/wav'});
+      finalExt='wav';finalMime='audio/wav';finalBlob=new Blob(wavParts,{type:'audio/wav'});
     }
 
     if(finalAudioUrl)URL.revokeObjectURL(finalAudioUrl);
     finalAudioUrl=URL.createObjectURL(finalBlob);
     lastMixSec=totalFrames/sampleRate;lastMixDurStr=fmtDur(lastMixSec);
     mixFileNameInput.value=autoTitle;extBadge.textContent=`.${finalExt}`;
-    summaryChips.innerHTML=tracks.map((t,idx)=>`<span class="song-chip">${String(idx+1).padStart(2,'0')}. ${escapeHtml(extractCleanSongTitle(t.name)||t.name.replace(/\.[^/.]+$/,''))}</span>`).join('');
-    resultMeta.textContent=`${N} músicas • Duração: ${lastMixDurStr}`;
-    fileSizeTag.innerHTML=`Tamanho: <span>${(finalBlob.size/1048576).toFixed(1)} MB</span>`;
+    summaryChips.innerHTML=tracks.map((tr,idx)=>`<span class="song-chip">${String(idx+1).padStart(2,'0')}. ${escapeHtml(extractCleanSongTitle(tr.name)||tr.name.replace(/\.[^/.]+$/,''))}</span>`).join('');
+    applyLang();
     audioPlayer.src=finalAudioUrl;barFill.style.width='100%';await new Promise(r=>setTimeout(r,200));
     progressBox.style.display='none';resultBox.style.display='block';maybeShowInterstitial();
   }catch(err){
     console.error(err);progressBox.style.display='none';setupCard.style.display='block';if(mp3Worker)mp3Worker.close();
-    showError('Erro ao processar as músicas. Verifique se os arquivos são áudios válidos (MP3, WAV, M4A).');
+    showError(t('errAudio'));
   }finally{if(audioCtx)audioCtx.close().catch(()=>{})}
 });
 
@@ -605,7 +764,7 @@ async function saveBlobViaFMixSaver(blob,fn,mime){
   for(let off=0;off<total;off+=CHUNK){
     const end=Math.min(total,off+CHUNK),b64=u8ToB64(new Uint8Array(await blob.slice(off,end).arrayBuffer()));
     await saver.writeChunk({base64:b64});
-    upSaveProg(Math.min(95,Math.round((end/total)*95)),'Gravando na pasta Download...');
+    upSaveProg(Math.min(95,Math.round((end/total)*95)),t('savingWrite'));
   }
   await saver.finishSave();return true;
 }
@@ -616,21 +775,21 @@ btnSave.addEventListener('click',async()=>{
   if(!finalBlob)return;
   const clean=sanitizeFileName(mixFileNameInput.value),fn=`${clean}.${finalExt}`;
   btnSave.disabled=true;btnShare.disabled=true;
-  saveFeedback.style.display='none';saveFeedback.classList.remove('err');upSaveProg(5,'Iniciando salvamento...');
+  saveFeedback.style.display='none';saveFeedback.classList.remove('err');upSaveProg(5,t('savingStart'));
   try{
     const cap=window.Capacitor,isNat=!!(cap&&typeof cap.isNativePlatform==='function'&&cap.isNativePlatform());
     if(isNat&&cap.Plugins?.FMixSaver){
-      await saveBlobViaFMixSaver(finalBlob,fn,finalMime);upSaveProg(100,'Concluído!');
-      saveFeedback.innerHTML=`<div class="fb-title">✅ Mix salvo direto em Downloads!</div><div class="fb-path">📁 Pasta Download / <strong>${escapeHtml(fn)}</strong></div>`;
+      await saveBlobViaFMixSaver(finalBlob,fn,finalMime);upSaveProg(100,t('savingDone'));
+      saveFeedback.innerHTML=`<div class="fb-title">${t('savedOk')}</div><div class="fb-path">${t('savedFolder')} <strong>${escapeHtml(fn)}</strong></div>`;
       saveFeedback.style.display='block';
     }else if(!isNat){
-      upSaveProg(100,'Enviando para Downloads...');browserDl(finalAudioUrl,fn);
-      saveFeedback.innerHTML=`<div class="fb-title">✅ Transferência iniciada!</div><div class="fb-path">📁 Downloads / <strong>${escapeHtml(fn)}</strong></div>`;
+      upSaveProg(100,t('savingDone'));browserDl(finalAudioUrl,fn);
+      saveFeedback.innerHTML=`<div class="fb-title">${t('dlStart')}</div><div class="fb-path">${t('dlFolder')} <strong>${escapeHtml(fn)}</strong></div>`;
       saveFeedback.style.display='block';
-    }else{throw new Error('Plugin de salvamento não disponível neste APK.')}
+    }else{throw new Error(t('noPlugin'))}
   }catch(err){
     console.error(err);saveFeedback.classList.add('err');
-    saveFeedback.innerHTML=`<div class="fb-title">❌ Não foi possível salvar direto</div><div class="fb-path">${escapeHtml(err?.message||'Erro desconhecido')}</div>`;
+    saveFeedback.innerHTML=`<div class="fb-title">${t('saveErr')}</div><div class="fb-path">${escapeHtml(err?.message||'Error')}</div>`;
     saveFeedback.style.display='block';
   }finally{
     btnSave.disabled=false;btnShare.disabled=false;setTimeout(()=>{saveProgressWrap.style.display='none'},1800);
@@ -652,8 +811,8 @@ shareModal.addEventListener('click',e=>{if(e.target===shareModal)shareModal.styl
 
 btnSendPost.addEventListener('click',async()=>{
   if(!posterBlob)return;
-  const mixTitle=sanitizeFileName(mixFileNameInput.value);
-  const caption=`🔥 Acabei de criar este mix no FMix Music!\n🎧 ${mixTitle} (${tracks.length} músicas • ${lastMixDurStr})\n\nEscolhe as músicas, o FMix mistura!`;
+  const mixTitle=sanitizeFileName(mixFileNameInput.value),c=tracks.length;
+  const caption=`${t('cap1')}\n🎧 ${mixTitle} (${c} ${c===1?t('one'):t('many')} • ${lastMixDurStr})\n\n${t('cap2')}`;
   btnSendPost.disabled=true;
   try{
     const cap=window.Capacitor,isNat=!!(cap&&typeof cap.isNativePlatform==='function'&&cap.isNativePlatform());
@@ -667,7 +826,7 @@ btnSendPost.addEventListener('click',async()=>{
     }else{browserDl(posterUrl,imgName)}
   }catch(err){
     saveFeedback.classList.add('err');
-    saveFeedback.innerHTML=`<div class="fb-title">❌ Erro ao partilhar</div><div class="fb-path">${escapeHtml(err?.message||'Tente guardar o cartaz e enviar manualmente.')}</div>`;
+    saveFeedback.innerHTML=`<div class="fb-title">${t('shareErr')}</div><div class="fb-path">${escapeHtml(err?.message||t('shareErrSub'))}</div>`;
     saveFeedback.style.display='block';
   }finally{btnSendPost.disabled=false}
 });
@@ -682,7 +841,7 @@ btnSavePostImg.addEventListener('click',async()=>{
     else{browserDl(posterUrl,imgName)}
     shareModal.style.display='none';
     saveFeedback.classList.remove('err');
-    saveFeedback.innerHTML=`<div class="fb-title">✅ Cartaz salvo na Galeria / Downloads!</div><div class="fb-path">🖼️ Pronto para postar no Facebook, TikTok e Status: <strong>${escapeHtml(imgName)}</strong></div>`;
+    saveFeedback.innerHTML=`<div class="fb-title">${t('postSavedOk')}</div><div class="fb-path">${t('postSavedSub')} <strong>${escapeHtml(imgName)}</strong></div>`;
     saveFeedback.style.display='block';
   }catch(e){console.error(e)}
   finally{btnSavePostImg.disabled=false;setTimeout(()=>{saveProgressWrap.style.display='none'},1500)}
