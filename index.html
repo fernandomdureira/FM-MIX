@@ -18,10 +18,6 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
 .hdr-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
 .lang-sel{background:var(--panel-2);border:1px solid var(--border);color:var(--text);font-size:11px;font-weight:700;padding:4px 8px;border-radius:8px;outline:none;cursor:pointer}
 .count-pill{background:var(--panel-2);border:1px solid var(--border);padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;color:var(--accent-2);white-space:nowrap}
-#iosInstallBanner{display:none;background:linear-gradient(135deg,rgba(249,115,22,.18),rgba(19,26,42,.95));border:1px solid rgba(249,115,22,.4);border-radius:14px;padding:12px 14px;margin-bottom:14px;align-items:center;gap:10px;font-size:12px;color:#f1f5f9;line-height:1.4}
-#iosInstallBanner span{flex:1}
-#iosInstallBanner strong{color:var(--accent-2)}
-.btn-close-ios{background:transparent;border:none;color:var(--muted);font-size:16px;cursor:pointer;padding:2px 6px}
 .card{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:18px;margin-bottom:16px}
 .step-title{font-size:15px;font-weight:700;margin-bottom:10px;color:var(--text)}
 .helper-txt{font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.4}
@@ -202,7 +198,7 @@ audio{width:100%;display:block;border-radius:8px}
   </div>
 </div>
 
-<script src="lamejs.iife.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js';document.head.appendChild(s);"></script>
+<script src="lamejs.iife.js"></script>
 <script>
 const I18N={
   pt:{
@@ -286,7 +282,7 @@ const I18N={
     dlStart:'✅ ¡Descarga iniciada!',dlFolder:'📁 Descargas /',
     saveErr:'❌ No se pudo guardar directo',noPlugin:'Plugin de guardado no disponible.',
     modTitle:'📣 Publicación de tu FMix',savePostBtn:'Guardar Imagen en Galería',sendPostBtn:'Compartir en Redes Sociales',
-    postSavedOk:'✅ ¡Cartel guardado en Galería / Descargas!',postSavedSub:'🖼️ Listo para publicar en redes:',
+    postSavedOk:'✅ ¡Cartel guardado en Galería / Downloads!',postSavedSub:'🖼️ Listo para publicar en redes:',
     shareErr:'❌ Error al compartir',shareErrSub:'Intenta guardar la imagen y enviarla manualmente.',
     special:'Seleção Especial',
     iosTipTitle:'Tip para iPhone:',iosTipText:'Toca Compartir (⬆️) y selecciona "Añadir a la pantalla de inicio" para instalar FMix.',
@@ -508,7 +504,7 @@ function analyzeTrackClip(buf,idx,targetSr){
   const startFrame=Math.floor(cueIn*sr),frameCount=Math.floor(playDur*sr);
 
   let rSq=0,rC=0;for(let s=startFrame;s<startFrame+frameCount&&s<ch.length;s+=512){rSq+=ch[s]*ch[s];rC++}
-  const rms=Math.sqrt(rSq/Math.max(1,rC)),gain=Math.min(1.55,Math.max(.94,.27/Math.max(.03,rms)));
+  const rms=Math.sqrt(rSq/Math.max(1,rC)),gain=Math.min(1.45,Math.max(1.0,.28/Math.max(.03,rms)));
   return{buf,startFrame,frameCount,sr,gain,outFrames:Math.floor((frameCount/sr)*targetSr)};
 }
 
@@ -603,10 +599,10 @@ async function makePromoPosterJpeg(mixTitle,count,durStr,durSec){
   ctx.fillStyle='#f97316';ctx.beginPath();ctx.arc(540,982,34,0,Math.PI*2);ctx.fill();ctx.restore();
   ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(532,968);ctx.lineTo(555,982);ctx.lineTo(532,996);ctx.closePath();ctx.fill();
 
-  rrPath(ctx,200,1062,680,46,23);
+  rrPath(ctx,180,1062,720,46,23);
   ctx.fillStyle='rgba(255,255,255,0.05)';ctx.fill();
   ctx.strokeStyle='rgba(255,255,255,0.16)';ctx.lineWidth=1.5;ctx.stroke();
-  ctx.fillStyle='#e2e8f0';ctx.textAlign='center';ctx.font='600 21px sans-serif';
+  ctx.fillStyle='#e2e8f0';ctx.textAlign='center';ctx.font='600 20px sans-serif';
   ctx.fillText(t('pPill'),540,1092);
 
   rrPath(ctx,180,1142,350,68,34);
@@ -661,11 +657,18 @@ function buildWavListChunk(mixTitle,trackSummary){
   let mo=12;buf.set(inam,mo);mo+=inam.length;buf.set(iart,mo);mo+=iart.length;buf.set(icmt,mo);return buf;
 }
 
+// Masterizacao Hi-Fi com Limiter Transparente (mantem 100% da potencia original sem abaixar a voz!)
+function softLimit(x){
+  if(x>0.985)return 0.985+0.015*Math.tanh((x-0.985)/0.015);
+  if(x<-0.985)return -0.985+0.015*Math.tanh((x+0.985)/0.015);
+  return x;
+}
+
 function startMp3Worker(sr,kbps){
   return new Promise((resolve,reject)=>{
     try{
       const lameUrl=new URL('lamejs.iife.js',location.href).href;
-      const code=`self.window=self;try{importScripts(${JSON.stringify(lameUrl)});self.postMessage({ready:true});}catch(err){try{importScripts('https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js');}catch(e2){self.postMessage({initError:String(e2)});}}self.postMessage({ready:true});let enc=null;const parts=[];self.onmessage=function(e){const d=e.data;if(d.cmd==='init'){enc=new lamejs.Mp3Encoder(2,d.sr,d.kbps)}else if(d.cmd==='chunk'){const l=new Int16Array(d.l),r=new Int16Array(d.r),STEP=1152*64;for(let p=0;p<l.length;p+=STEP){const end=Math.min(l.length,p+STEP),mb=enc.encodeBuffer(l.subarray(p,end),r.subarray(p,end));if(mb.length>0)parts.push(new Int8Array(mb))}self.postMessage({doneChunk:true})}else if(d.cmd==='flush'){if(d.l&&d.l.byteLength>0){const mb=enc.encodeBuffer(new Int16Array(d.l),new Int16Array(d.r));if(mb.length>0)parts.push(new Int8Array(mb))}const eb=enc.flush();if(eb.length>0)parts.push(new Int8Array(eb));self.postMessage({finished:true,blob:new Blob(parts,{type:'audio/mpeg'})})}};`;
+      const code=`self.window=self;try{importScripts(${JSON.stringify(lameUrl)});self.postMessage({ready:true});}catch(err){self.postMessage({initError:String(err)});}let enc=null;const parts=[];self.onmessage=function(e){const d=e.data;if(d.cmd==='init'){enc=new lamejs.Mp3Encoder(2,d.sr,d.kbps)}else if(d.cmd==='chunk'){const l=new Int16Array(d.l),r=new Int16Array(d.r),STEP=1152*64;for(let p=0;p<l.length;p+=STEP){const end=Math.min(l.length,p+STEP),mb=enc.encodeBuffer(l.subarray(p,end),r.subarray(p,end));if(mb.length>0)parts.push(new Int8Array(mb))}self.postMessage({doneChunk:true})}else if(d.cmd==='flush'){if(d.l&&d.l.byteLength>0){const mb=enc.encodeBuffer(new Int16Array(d.l),new Int16Array(d.r));if(mb.length>0)parts.push(new Int8Array(mb))}const eb=enc.flush();if(eb.length>0)parts.push(new Int8Array(eb));self.postMessage({finished:true,blob:new Blob(parts,{type:'audio/mpeg'})})}};`;
       const wUrl=URL.createObjectURL(new Blob([code],{type:'application/javascript'})),w=new Worker(wUrl);
       let cr=null,fr=null;
       w.onmessage=e=>{const m=e.data;if(m.ready){w.postMessage({cmd:'init',sr,kbps});resolve({encode:(l,r)=>new Promise(res=>{cr=res;w.postMessage({cmd:'chunk',l:l.buffer,r:r.buffer},[l.buffer,r.buffer])}),flush:(l,r)=>new Promise(res=>{fr=res;w.postMessage({cmd:'flush',l:l.buffer,r:r.buffer},[l.buffer,r.buffer])}),close:()=>{w.terminate();URL.revokeObjectURL(wUrl)}})}else if(m.initError){w.terminate();URL.revokeObjectURL(wUrl);reject(m.initError)}else if(m.doneChunk&&cr){const f=cr;cr=null;f()}else if(m.finished&&fr){const f=fr;fr=null;f(m.blob)}};
@@ -691,7 +694,7 @@ btnMake.addEventListener('click',async()=>{
     let remL=new Int16Array(0),remR=new Int16Array(0),pendingEncode=Promise.resolve();
 
     const aSub=1-Math.exp(-2*Math.PI*18/sampleRate);
-    let mSubL=0,mSubR=0,limEnv=0;
+    let mSubL=0,mSubR=0;
 
     async function pushChunkToEncoder(cL,cR){
       const len=cL.length;
@@ -699,10 +702,7 @@ btnMake.addEventListener('click',async()=>{
         const pcm=new Int16Array(len*2);
         for(let j=0;j<len;j++){
           mSubL+=aSub*(cL[j]-mSubL);mSubR+=aSub*(cR[j]-mSubR);
-          const xL=cL[j]-mSubL,xR=cR[j]-mSubR,pk=Math.max(Math.abs(xL),Math.abs(xR));
-          limEnv=pk>limEnv?limEnv+.15*(pk-limEnv):limEnv+.0003*(pk-limEnv);
-          const lg=limEnv>.95?(.95/limEnv):1;
-          const l=Math.max(-.99,Math.min(.99,xL*lg)),r=Math.max(-.99,Math.min(.99,xR*lg));
+          const l=softLimit(cL[j]-mSubL),r=softLimit(cR[j]-mSubR);
           pcm[j*2]=l<0?l*0x8000:l*0x7FFF;pcm[j*2+1]=r<0?r*0x8000:r*0x7FFF;
         }
         const bytes=new Uint8Array(pcm.buffer);wavParts.push(bytes);totalWavPcmBytes+=bytes.byteLength;return;
@@ -711,11 +711,9 @@ btnMake.addEventListener('click',async()=>{
       if(remL.length){allL.set(remL,0);allR.set(remR,0)}
       for(let j=0;j<len;j++){
         mSubL+=aSub*(cL[j]-mSubL);mSubR+=aSub*(cR[j]-mSubR);
-        const xL=cL[j]-mSubL,xR=cR[j]-mSubR,pk=Math.max(Math.abs(xL),Math.abs(xR));
-        limEnv=pk>limEnv?limEnv+.15*(pk-limEnv):limEnv+.0003*(pk-limEnv);
-        const lg=limEnv>.95?(.95/limEnv):1;
-        const l=Math.max(-.99,Math.min(.99,xL*lg)),r=Math.max(-.99,Math.min(.99,xR*lg));
-        allL[remL.length+j]=l<0?l*0x8000:l*0x7FFF;allR[remL.length+j]=r<0?r*0x8000:r*0x7FFF;
+        const l=softLimit(cL[j]-mSubL),r=softLimit(cR[j]-mSubR);
+        allL[remL.length+j]=l<0?l*0x8000:l*0x7FFF;
+        allR[remL.length+j]=r<0?r*0x8000:r*0x7FFF;
       }
       const full=Math.floor(tot/1152)*1152;remL=allL.slice(full);remR=allR.slice(full);
       const sendL=allL.slice(0,full),sendR=allR.slice(0,full);
