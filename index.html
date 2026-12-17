@@ -4,13 +4,17 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
 <meta name="theme-color" content="#0b0f19"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="FMix Music"/>
+<link rel="apple-touch-icon" href="img.png"/>
 <title>FMix Music</title>
 <style>
 :root{--bg:#0b0f19;--panel:#131a2a;--panel-2:#1b2438;--border:#27324b;--text:#f1f5f9;--muted:#94a3b8;--accent:#f97316;--accent-2:#fb923c;--green:#22c55e;--red:#ef4444;--blue:#38bdf8}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:radial-gradient(circle at top,#182238 0%,var(--bg) 65%);color:var(--text);min-height:100vh;padding:calc(16px + env(safe-area-inset-top)) 16px calc(86px + env(safe-area-inset-bottom))}
 .container{max-width:680px;margin:0 auto}
-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;background:rgba(19,26,42,.92);border:1px solid var(--border);border-radius:18px;margin-bottom:16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;background:rgba(19,26,42,.92);border:1px solid var(--border);border-radius:18px;margin-bottom:14px}
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
 .logo-wrap{width:50px;height:50px;border-radius:14px;overflow:hidden;flex-shrink:0;box-shadow:0 6px 20px rgba(249,115,22,.35);border:1px solid rgba(255,255,255,.12);background:#ea580c}
 .logo-wrap img{width:100%;height:100%;object-fit:cover;transform:scale(1.18);display:block}
@@ -18,6 +22,10 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
 .hdr-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
 .lang-sel{background:var(--panel-2);border:1px solid var(--border);color:var(--text);font-size:11px;font-weight:700;padding:4px 8px;border-radius:8px;outline:none;cursor:pointer}
 .count-pill{background:var(--panel-2);border:1px solid var(--border);padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;color:var(--accent-2);white-space:nowrap}
+#iosInstallBanner{display:none;background:linear-gradient(135deg,rgba(249,115,22,.18),rgba(19,26,42,.95));border:1px solid rgba(249,115,22,.4);border-radius:14px;padding:12px 14px;margin-bottom:14px;align-items:center;gap:10px;font-size:12px;color:#f1f5f9;line-height:1.4}
+#iosInstallBanner span{flex:1}
+#iosInstallBanner strong{color:var(--accent-2)}
+.btn-close-ios{background:transparent;border:none;color:var(--muted);font-size:16px;cursor:pointer;padding:2px 6px}
 .card{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:18px;margin-bottom:16px}
 .step-title{font-size:15px;font-weight:700;margin-bottom:10px;color:var(--text)}
 .helper-txt{font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.4}
@@ -102,6 +110,12 @@ audio{width:100%;display:block;border-radius:8px}
     <div class="count-pill" id="topCount">0 músicas</div>
   </div>
 </header>
+
+<div id="iosInstallBanner">
+  <span>📲 <strong id="iosTipTitle">Dica para iPhone:</strong> <span id="iosTipText">Toque no botão de Partilhar (⬆️) e selecione <strong>"Adicionar ao Ecrã Principal"</strong> para instalar o FMix Music em tela cheia!</span></span>
+  <button type="button" class="btn-close-ios" id="btnCloseIos">✕</button>
+</div>
+
 <div class="card" id="setupCard">
   <div class="step-title"><span id="stepTitle">1. Adicione suas músicas na lista</span></div>
   <p class="helper-txt" id="helperTxt">Adicione suas músicas abaixo e crie o seu mix completo em poucos segundos.</p>
@@ -192,7 +206,7 @@ audio{width:100%;display:block;border-radius:8px}
   </div>
 </div>
 
-<script src="lamejs.iife.js"></script>
+<script src="lamejs.iife.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js';document.head.appendChild(s);"></script>
 <script>
 const I18N={
   pt:{
@@ -218,6 +232,7 @@ const I18N={
     postSavedOk:'✅ Cartaz salvo na Galeria / Downloads!',postSavedSub:'🖼️ Pronto para postar nas redes:',
     shareErr:'❌ Erro ao partilhar',shareErrSub:'Tente guardar o cartaz e enviar manualmente.',
     special:'Seleção Especial',
+    iosTipTitle:'Dica para iPhone:',iosTipText:'Toque em Partilhar (⬆️) e selecione "Adicionar ao Ecrã Principal" para usar o FMix em tela cheia!',
     pAppSub:'O aplicativo de música',pHead1:'Escolhe as músicas,',pHead2:'o FMix mistura!',
     pCardTitle:'Faz o teu mix quando quiseres',pMixed:'mixadas',
     pPill:'• Mix Automático • Exporta em MP3 • Vai direto para o telemóvel •',
@@ -248,6 +263,7 @@ const I18N={
     postSavedOk:'✅ Poster saved to Gallery / Downloads!',postSavedSub:'🖼️ Ready to post on social media:',
     shareErr:'❌ Share failed',shareErrSub:'Try saving the poster and sharing manually.',
     special:'Special Mix',
+    iosTipTitle:'iPhone Tip:',iosTipText:'Tap Share (⬆️) and select "Add to Home Screen" to install FMix full-screen!',
     pAppSub:'The music mixing app',pHead1:'Pick the tracks,',pHead2:'FMix mixes them!',
     pCardTitle:'Make your mix anytime',pMixed:'mixed',
     pPill:'• Auto Mix • MP3 Export • Saves straight to phone •',
@@ -278,6 +294,7 @@ const I18N={
     postSavedOk:'✅ ¡Cartel guardado en Galería / Descargas!',postSavedSub:'🖼️ Listo para publicar en redes:',
     shareErr:'❌ Error al compartir',shareErrSub:'Intenta guardar la imagen y enviarla manualmente.',
     special:'Selección Especial',
+    iosTipTitle:'Tip para iPhone:',iosTipText:'Toca Compartir (⬆️) y selecciona "Añadir a la pantalla de inicio" para instalar FMix.',
     pAppSub:'La app de música',pHead1:'Elige las canciones,',pHead2:'¡FMix las mezcla!',
     pCardTitle:'Haz tu mix cuando quieras',pMixed:'mezcladas',
     pPill:'• Mix Automático • Exporta en MP3 • Directo a tu móvil •',
@@ -308,6 +325,7 @@ const I18N={
     postSavedOk:'✅ Affiche enregistrée dans la Galerie !',postSavedSub:'🖼️ Prête à publier :',
     shareErr:'❌ Erreur de partage',shareErrSub:'Enregistre l’affiche pour la partager manuellement.',
     special:'Sélection Spéciale',
+    iosTipTitle:'Astuce iPhone :',iosTipText:'Appuie sur Partager (⬆️) puis "Sur l’écran d’accueil" pour installer FMix plein écran !',
     pAppSub:'L’application de musique',pHead1:'Choisis les sons,',pHead2:'FMix fait le mix !',
     pCardTitle:'Fais ton mix quand tu veux',pMixed:'mixés',
     pPill:'• Mix Automatique • Export MP3 • Direct sur téléphone •',
@@ -328,7 +346,7 @@ function t(k){return(I18N[curLang]&&I18N[curLang][k])||I18N.pt[k]||k}
 
 const ADMOB_CFG={bannerId:'ca-app-pub-3940256099942544/6300978111',interstitialId:'ca-app-pub-3940256099942544/1033173712',isTesting:true};
 let tracks=[],outFormat='mp3',finalBlob=null,finalExt='mp3',finalMime='audio/mpeg',finalAudioUrl=null,cachedUri=null,cachedKey='',lastAdAt=0,coverUrlCache=null,lastMixDurStr='06:45',lastMixSec=405,posterBlob=null,posterUrl=null;
-const langSelect=document.getElementById('langSelect'),hdrSub=document.getElementById('hdrSub'),stepTitle=document.getElementById('stepTitle'),helperTxt=document.getElementById('helperTxt'),fmtLbl=document.getElementById('fmtLbl'),progTitle=document.getElementById('progTitle'),resTitle=document.getElementById('resTitle'),sumLbl=document.getElementById('sumLbl'),fnLbl=document.getElementById('fnLbl'),btnSaveTxt=document.getElementById('btnSaveTxt'),btnShareTxt=document.getElementById('btnShareTxt'),btnResetTxt=document.getElementById('btnResetTxt'),modTitle=document.getElementById('modTitle'),btnSavePostTxt=document.getElementById('btnSavePostTxt'),btnSendPostTxt=document.getElementById('btnSendPostTxt');
+const langSelect=document.getElementById('langSelect'),hdrSub=document.getElementById('hdrSub'),stepTitle=document.getElementById('stepTitle'),helperTxt=document.getElementById('helperTxt'),fmtLbl=document.getElementById('fmtLbl'),progTitle=document.getElementById('progTitle'),resTitle=document.getElementById('resTitle'),sumLbl=document.getElementById('sumLbl'),fnLbl=document.getElementById('fnLbl'),btnSaveTxt=document.getElementById('btnSaveTxt'),btnShareTxt=document.getElementById('btnShareTxt'),btnResetTxt=document.getElementById('btnResetTxt'),modTitle=document.getElementById('modTitle'),btnSavePostTxt=document.getElementById('btnSavePostTxt'),btnSendPostTxt=document.getElementById('btnSendPostTxt'),iosInstallBanner=document.getElementById('iosInstallBanner'),iosTipTitle=document.getElementById('iosTipTitle'),iosTipText=document.getElementById('iosTipText'),btnCloseIos=document.getElementById('btnCloseIos');
 const multiInput=document.getElementById('multiInput'),trackList=document.getElementById('trackList'),topCount=document.getElementById('topCount'),listTitle=document.getElementById('listTitle'),btnClear=document.getElementById('btnClear'),fmtMp3=document.getElementById('fmtMp3'),fmtWav=document.getElementById('fmtWav'),btnMake=document.getElementById('btnMake'),msgBox=document.getElementById('msgBox'),setupCard=document.getElementById('setupCard'),progressBox=document.getElementById('progressBox'),progressSub=document.getElementById('progressSub'),barFill=document.getElementById('barFill'),resultBox=document.getElementById('resultBox'),coverThumb=document.getElementById('coverThumb'),masterBadge=document.getElementById('masterBadge'),resultMeta=document.getElementById('resultMeta'),summaryChips=document.getElementById('summaryChips'),audioPlayer=document.getElementById('audioPlayer'),mixFileNameInput=document.getElementById('mixFileNameInput'),extBadge=document.getElementById('extBadge'),btnAutoName=document.getElementById('btnAutoName'),btnSave=document.getElementById('btnSave'),btnShare=document.getElementById('btnShare'),btnReset=document.getElementById('btnReset'),saveProgressWrap=document.getElementById('saveProgressWrap'),saveProgLabel=document.getElementById('saveProgLabel'),saveProgPct=document.getElementById('saveProgPct'),saveBarFill=document.getElementById('saveBarFill'),saveFeedback=document.getElementById('saveFeedback'),shareModal=document.getElementById('shareModal'),closeModalBtn=document.getElementById('closeModalBtn'),posterImg=document.getElementById('posterImg'),btnSendPost=document.getElementById('btnSendPost'),btnSavePostImg=document.getElementById('btnSavePostImg');
 
 function applyLang(){
@@ -352,6 +370,8 @@ function applyLang(){
   modTitle.textContent=t('modTitle');
   btnSavePostTxt.textContent=t('savePostBtn');
   btnSendPostTxt.textContent=t('sendPostBtn');
+  iosTipTitle.textContent=t('iosTipTitle');
+  iosTipText.innerHTML=t('iosTipText');
   mixFileNameInput.placeholder=`FMix - ${t('special')}`;
   renderList();
   if(finalBlob){
@@ -365,6 +385,19 @@ langSelect.addEventListener('change',()=>{
   curLang=langSelect.value;
   try{localStorage.setItem('fmmix_lang',curLang)}catch(e){}
   applyLang();
+});
+
+// Detecta se e iPhone/iPad no Safari (nao instalado) para mostrar dica de instalacao
+function checkIosBanner(){
+  const isIos=/iPad|iPhone|iPod/.test(navigator.userAgent)&&!window.MSStream;
+  const isStandalone=window.navigator.standalone||window.matchMedia('(display-mode: standalone)').matches;
+  if(isIos&&!isStandalone){
+    try{if(!sessionStorage.getItem('hide_ios_banner'))iosInstallBanner.style.display='flex'}catch(e){iosInstallBanner.style.display='flex'}
+  }
+}
+btnCloseIos.addEventListener('click',()=>{
+  iosInstallBanner.style.display='none';
+  try{sessionStorage.setItem('hide_ios_banner','1')}catch(e){}
 });
 
 fmtMp3.addEventListener('click',()=>{outFormat='mp3';fmtMp3.classList.add('active');fmtWav.classList.remove('active')});
@@ -384,7 +417,7 @@ async function maybeShowInterstitial(){
   try{await admob.showInterstitial();lastAdAt=Date.now();setTimeout(()=>{admob.prepareInterstitial({adId:ADMOB_CFG.interstitialId,isTesting:ADMOB_CFG.isTesting}).catch(()=>{})},1500)}
   catch(e){admob.prepareInterstitial({adId:ADMOB_CFG.interstitialId,isTesting:ADMOB_CFG.isTesting}).catch(()=>{})}
 }
-document.addEventListener('DOMContentLoaded',()=>{applyLang();setTimeout(initAds,800)});
+document.addEventListener('DOMContentLoaded',()=>{applyLang();checkIosBanner();setTimeout(initAds,800)});
 
 function showError(txt){msgBox.textContent=txt;msgBox.style.display=txt?'block':'none'}
 function escapeHtml(s){return s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
@@ -459,6 +492,7 @@ function analyzeTrackClip(buf,idx,targetSr){
   const bodyRms=Math.sqrt(bSq/Math.max(1,bCnt));
   let cueIn=0;
   for(let i=0;i<ch.length;i+=256){if(Math.abs(ch[i])>.032){cueIn=Math.max(0,(i/sr)-.05);break}}
+
   if(idx>0&&td>55){
     const minJ=td>140?14:(td>90?10:6),maxJ=Math.min(td*.28,minJ+16),win=Math.floor(sr*.8);
     let bestT=minJ,bestR=0,found=false;
@@ -472,11 +506,13 @@ function analyzeTrackClip(buf,idx,targetSr){
     if(!found)cueIn=bestT;
     cueIn=snapCueToBeat(ch,sr,cueIn);
   }
+
   let endS=ch.length-1;
   for(let i=ch.length-1;i>=0;i-=256){if(Math.abs(ch[i])>.045){endS=i;break}}
   let rawEnd=endS/sr;if(rawEnd-cueIn>30)rawEnd-=5;
   const avail=Math.max(12,rawEnd-cueIn),playDur=Math.min(140,avail);
   const startFrame=Math.floor(cueIn*sr),frameCount=Math.floor(playDur*sr);
+
   let rSq=0,rC=0;for(let s=startFrame;s<startFrame+frameCount&&s<ch.length;s+=512){rSq+=ch[s]*ch[s];rC++}
   const rms=Math.sqrt(rSq/Math.max(1,rC)),gain=Math.min(1.55,Math.max(.94,.27/Math.max(.03,rms)));
   return{buf,startFrame,frameCount,sr,gain,outFrames:Math.floor((frameCount/sr)*targetSr)};
@@ -599,7 +635,7 @@ async function makePromoPosterJpeg(mixTitle,count,durStr,durSec){
   ctx.fillStyle='#cbd5e1';ctx.textAlign='left';ctx.font='600 13px sans-serif';ctx.fillText(t('pAvail'),632,1166);
   ctx.fillStyle='#ffffff';ctx.font='700 28px sans-serif';ctx.fillText('Google Play',632,1196);
 
-  ctx.fillStyle='#94a3b8';ctx.textAlign='center';ctx.font='500 21px sans-serif';
+  ctx.fillStyle='#94a3b8';ctx.textAlign='center';ctx.font='500 22px sans-serif';
   ctx.fillText(t('pFoot'),540,1278);
 
   return new Promise(r=>cv.toBlob(r,'image/jpeg',.92));
@@ -635,7 +671,7 @@ function startMp3Worker(sr,kbps){
   return new Promise((resolve,reject)=>{
     try{
       const lameUrl=new URL('lamejs.iife.js',location.href).href;
-      const code=`self.window=self;try{importScripts(${JSON.stringify(lameUrl)});self.postMessage({ready:true});}catch(err){self.postMessage({initError:String(err)});}let enc=null;const parts=[];self.onmessage=function(e){const d=e.data;if(d.cmd==='init'){enc=new lamejs.Mp3Encoder(2,d.sr,d.kbps)}else if(d.cmd==='chunk'){const l=new Int16Array(d.l),r=new Int16Array(d.r),STEP=1152*64;for(let p=0;p<l.length;p+=STEP){const end=Math.min(l.length,p+STEP),mb=enc.encodeBuffer(l.subarray(p,end),r.subarray(p,end));if(mb.length>0)parts.push(new Int8Array(mb))}self.postMessage({doneChunk:true})}else if(d.cmd==='flush'){if(d.l&&d.l.byteLength>0){const mb=enc.encodeBuffer(new Int16Array(d.l),new Int16Array(d.r));if(mb.length>0)parts.push(new Int8Array(mb))}const eb=enc.flush();if(eb.length>0)parts.push(new Int8Array(eb));self.postMessage({finished:true,blob:new Blob(parts,{type:'audio/mpeg'})})}};`;
+      const code=`self.window=self;try{importScripts(${JSON.stringify(lameUrl)});}catch(err){try{importScripts('https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js');}catch(e2){self.postMessage({initError:String(e2)});}}self.postMessage({ready:true});let enc=null;const parts=[];self.onmessage=function(e){const d=e.data;if(d.cmd==='init'){enc=new lamejs.Mp3Encoder(2,d.sr,d.kbps)}else if(d.cmd==='chunk'){const l=new Int16Array(d.l),r=new Int16Array(d.r),STEP=1152*64;for(let p=0;p<l.length;p+=STEP){const end=Math.min(l.length,p+STEP),mb=enc.encodeBuffer(l.subarray(p,end),r.subarray(p,end));if(mb.length>0)parts.push(new Int8Array(mb))}self.postMessage({doneChunk:true})}else if(d.cmd==='flush'){if(d.l&&d.l.byteLength>0){const mb=enc.encodeBuffer(new Int16Array(d.l),new Int16Array(d.r));if(mb.length>0)parts.push(new Int8Array(mb))}const eb=enc.flush();if(eb.length>0)parts.push(new Int8Array(eb));self.postMessage({finished:true,blob:new Blob(parts,{type:'audio/mpeg'})})}};`;
       const wUrl=URL.createObjectURL(new Blob([code],{type:'application/javascript'})),w=new Worker(wUrl);
       let cr=null,fr=null;
       w.onmessage=e=>{const m=e.data;if(m.ready){w.postMessage({cmd:'init',sr,kbps});resolve({encode:(l,r)=>new Promise(res=>{cr=res;w.postMessage({cmd:'chunk',l:l.buffer,r:r.buffer},[l.buffer,r.buffer])}),flush:(l,r)=>new Promise(res=>{fr=res;w.postMessage({cmd:'flush',l:l.buffer,r:r.buffer},[l.buffer,r.buffer])}),close:()=>{w.terminate();URL.revokeObjectURL(wUrl)}})}else if(m.initError){w.terminate();URL.revokeObjectURL(wUrl);reject(m.initError)}else if(m.doneChunk&&cr){const f=cr;cr=null;f()}else if(m.finished&&fr){const f=fr;fr=null;f(m.blob)}};
