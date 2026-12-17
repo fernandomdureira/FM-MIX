@@ -91,13 +91,13 @@ audio{width:100%;display:block;border-radius:8px}
 <header>
   <div class="brand">
     <div class="logo-wrap"><img src="img.png" alt="FMix" onerror="this.style.display='none'"/></div>
-    <div><h1>FMix Music</h1><p>Faça o Seu Mix • Motor Turbo DJ</p></div>
+    <div><h1>FMix Music</h1><p>Faça o Seu Mix • Áudio Hi-Fi Pro</p></div>
   </div>
   <div class="count-pill" id="topCount">0 músicas</div>
 </header>
 <div class="card" id="setupCard">
   <div class="step-title"><span>1. Adicione suas músicas na lista</span></div>
-  <p class="helper-txt">Escolha quantas músicas quiser! Cada faixa toca até ~2m20s, entra cravada na batida com troca de grave, eco suave, finalização elegante e motor turbo.</p>
+  <p class="helper-txt">Escolha quantas músicas quiser! Cada faixa toca até ~2m20s com som Hi-Fi cristalino em 44.1kHz, entra na batida com troca de grave, eco suave e finalização elegante.</p>
   <input type="file" id="multiInput" class="native-file-input" accept="audio/*" multiple/>
   <div class="list-header">
     <span id="listTitle">LISTA DO MIX (0)</span>
@@ -107,7 +107,7 @@ audio{width:100%;display:block;border-radius:8px}
   <div class="fmt-box">
     <span class="fmt-lbl">Formato para salvar o mix:</span>
     <div class="fmt-grid">
-      <button type="button" class="fmt-btn active" id="fmtMp3">🎵 MP3 (Rápido + Capa)</button>
+      <button type="button" class="fmt-btn active" id="fmtMp3">🎵 MP3 HD (192k + Capa)</button>
       <button type="button" class="fmt-btn" id="fmtWav">💿 WAV (Estúdio)</button>
     </div>
   </div>
@@ -115,7 +115,7 @@ audio{width:100%;display:block;border-radius:8px}
   <button type="button" class="btn-make" id="btnMake" disabled>Adicione pelo menos 2 músicas</button>
 </div>
 <div class="card" id="progressBox">
-  <div class="progress-title">⚡ Criando seu FMix Turbo...</div>
+  <div class="progress-title">⚡ Masterizando seu FMix HD...</div>
   <div class="progress-sub" id="progressSub">Preparando músicas...</div>
   <div class="bar-bg"><div class="bar-fill" id="barFill"></div></div>
 </div>
@@ -123,14 +123,14 @@ audio{width:100%;display:block;border-radius:8px}
   <div class="result-head">
     <img id="coverThumb" class="cover-thumb" alt="Capa FMix"/>
     <div>
-      <div class="result-badge" id="masterBadge">● MASTERIZADO • MP3 TURBO</div>
+      <div class="result-badge" id="masterBadge">● MASTERIZADO • MP3 HD 192kbps</div>
       <div class="result-title">Seu FMix está pronto para ouvir</div>
       <div class="result-meta" id="resultMeta">0 músicas • Duração: 00:00</div>
     </div>
   </div>
   <div class="quality-tags">
-    <div class="q-tag" id="fmtTag">Áudio: <span>MP3 + Capa FMix</span></div>
-    <div class="q-tag">Volume: <span>Normalizado (-0.5dB)</span></div>
+    <div class="q-tag" id="fmtTag">Áudio: <span>MP3 44.1kHz + Capa</span></div>
+    <div class="q-tag">Master: <span>Hi-Fi Punch (-0.2dB)</span></div>
     <div class="q-tag" id="fileSizeTag">Tamanho: <span>0 MB</span></div>
   </div>
   <div class="mix-tracks-summary">
@@ -306,7 +306,9 @@ function analyzeTrackClip(buf,idx,targetSr){
   const avail=Math.max(12,rawEnd-cueIn),playDur=Math.min(140,avail);
   const startFrame=Math.floor(cueIn*sr),frameCount=Math.floor(playDur*sr);
   let rSq=0,rC=0;for(let s=startFrame;s<startFrame+frameCount&&s<ch.length;s+=512){rSq+=ch[s]*ch[s];rC++}
-  const rms=Math.sqrt(rSq/Math.max(1,rC)),gain=Math.min(1.9,Math.max(.88,.26/Math.max(.03,rms)));
+  const rms=Math.sqrt(rSq/Math.max(1,rC));
+  // Nunca abaixa abaixo de 100% (1.0) do volume original e levanta musicas mais baixinhas!
+  const gain=Math.min(1.75,Math.max(1.0,.29/Math.max(.03,rms)));
   return{buf,startFrame,frameCount,sr,gain,outFrames:Math.floor((frameCount/sr)*targetSr)};
 }
 
@@ -407,14 +409,12 @@ async function makePromoPosterJpeg(mixTitle,count,durStr,durSec){
   ctx.fillStyle='#e2e8f0';ctx.textAlign='center';ctx.font='600 21px sans-serif';
   ctx.fillText('• Mix Automático • Exporta em MP3 • Vai direto para o telemóvel •',540,1092);
 
-  // Esquerda: Baixe gratis no Android
   rrPath(ctx,180,1142,350,68,34);
   ctx.fillStyle='rgba(16,185,129,0.10)';ctx.fill();
   ctx.strokeStyle='#22c55e';ctx.lineWidth=2.5;ctx.stroke();
   ctx.fillStyle='#ffffff';ctx.font='700 24px sans-serif';
   ctx.fillText('Baixe grátis no Android',355,1184);
 
-  // Direita: Selo oficial Google Play com simbolo 4 cores desenhado
   rrPath(ctx,560,1142,340,68,14);
   ctx.fillStyle='#09090b';ctx.fill();
   ctx.strokeStyle='#64748b';ctx.lineWidth=2;ctx.stroke();
@@ -460,7 +460,9 @@ function buildWavListChunk(mixTitle,trackSummary){
   'INFO'.split('').forEach((c,i)=>buf[8+i]=c.charCodeAt(i));
   let mo=12;buf.set(inam,mo);mo+=inam.length;buf.set(iart,mo);mo+=iart.length;buf.set(icmt,mo);return buf;
 }
-function softLimit(x){if(x>.94)return .94+.05*Math.tanh((x-.94)/.05);if(x<-.94)return -.94+.05*Math.tanh((x+.94)/.05);return x}
+
+// Limitador transparente em 0.975 (mantem 100% da potencia original sem abafar nem estourar!)
+function softLimit(x){if(x>.975)return .975+.025*Math.tanh((x-.975)/.025);if(x<-.975)return -.975+.025*Math.tanh((x+.975)/.025);return x}
 
 function startMp3Worker(sr,kbps){
   return new Promise((resolve,reject)=>{
@@ -483,24 +485,43 @@ btnMake.addEventListener('click',async()=>{
   setupCard.style.display='none';resultBox.style.display='none';progressBox.style.display='block';barFill.style.width='4%';
   let audioCtx=null,mp3Worker=null;
   try{
-    const useMp3=(outFormat==='mp3'&&typeof lamejs!=='undefined'&&lamejs.Mp3Encoder),sampleRate=useMp3?32000:44100;
+    // Qualidade maxima 44.1kHz + 192kbps para som cristalino em fones e colunas JBL/Bose!
+    const useMp3=(outFormat==='mp3'&&typeof lamejs!=='undefined'&&lamejs.Mp3Encoder),sampleRate=44100;
     const AC=window.AudioContext||window.webkitAudioContext;
     try{audioCtx=new AC({sampleRate})}catch(e){audioCtx=new AC()}
     const autoTitle=generateSmartMixName(tracks),allTitles=tracks.map(t=>extractCleanSongTitle(t.name)||t.name).join(' • '),coverBytes=await makeCoverJpeg();
     let enc=null,mp3Parts=null,wavParts=null,totalWavPcmBytes=0;
-    if(useMp3){mp3Worker=await startMp3Worker(sampleRate,160).catch(()=>null);if(!mp3Worker){enc=new lamejs.Mp3Encoder(2,sampleRate,160);mp3Parts=[buildId3v23Tag(autoTitle,'FMix Music','FMix Music',coverBytes)]}}else{wavParts=[null]}
+    if(useMp3){mp3Worker=await startMp3Worker(sampleRate,192).catch(()=>null);if(!mp3Worker){enc=new lamejs.Mp3Encoder(2,sampleRate,192);mp3Parts=[buildId3v23Tag(autoTitle,'FMix Music','FMix Music',coverBytes)]}}else{wavParts=[null]}
     let remL=new Int16Array(0),remR=new Int16Array(0),pendingEncode=Promise.resolve();
+
+    // Masterizacao Hi-Fi continua (limpa sub <18Hz, da punch nos graves 105Hz e clareza nos agudos >4.5kHz)
+    const aSub=1-Math.exp(-2*Math.PI*18/sampleRate),aBass=1-Math.exp(-2*Math.PI*105/sampleRate),aAir=1-Math.exp(-2*Math.PI*4500/sampleRate);
+    let mSubL=0,mSubR=0,mBassL=0,mBassR=0,mAirL=0,mAirR=0;
 
     async function pushChunkToEncoder(cL,cR){
       const len=cL.length;
       if(!useMp3){
         const pcm=new Int16Array(len*2);
-        for(let j=0;j<len;j++){const l=softLimit(cL[j]),r=softLimit(cR[j]);pcm[j*2]=l<0?l*0x8000:l*0x7FFF;pcm[j*2+1]=r<0?r*0x8000:r*0x7FFF}
+        for(let j=0;j<len;j++){
+          let xL=cL[j],xR=cR[j];
+          mSubL+=aSub*(xL-mSubL);mSubR+=aSub*(xR-mSubR);xL-=mSubL;xR-=mSubR;
+          mBassL+=aBass*(xL-mBassL);mBassR+=aBass*(xR-mBassR);
+          mAirL+=aAir*(xL-mAirL);mAirR+=aAir*(xR-mAirR);
+          const l=softLimit(xL+.15*mBassL+.09*(xL-mAirL)),r=softLimit(xR+.15*mBassR+.09*(xR-mAirR));
+          pcm[j*2]=l<0?l*0x8000:l*0x7FFF;pcm[j*2+1]=r<0?r*0x8000:r*0x7FFF;
+        }
         const bytes=new Uint8Array(pcm.buffer);wavParts.push(bytes);totalWavPcmBytes+=bytes.byteLength;return;
       }
       const tot=remL.length+len,allL=new Int16Array(tot),allR=new Int16Array(tot);
       if(remL.length){allL.set(remL,0);allR.set(remR,0)}
-      for(let j=0;j<len;j++){const l=softLimit(cL[j]),r=softLimit(cR[j]);allL[remL.length+j]=l<0?l*0x8000:l*0x7FFF;allR[remL.length+j]=r<0?r*0x8000:r*0x7FFF}
+      for(let j=0;j<len;j++){
+        let xL=cL[j],xR=cR[j];
+        mSubL+=aSub*(xL-mSubL);mSubR+=aSub*(xR-mSubR);xL-=mSubL;xR-=mSubR;
+        mBassL+=aBass*(xL-mBassL);mBassR+=aBass*(xR-mBassR);
+        mAirL+=aAir*(xL-mAirL);mAirR+=aAir*(xR-mAirR);
+        const l=softLimit(xL+.15*mBassL+.09*(xL-mAirL)),r=softLimit(xR+.15*mBassR+.09*(xR-mAirR));
+        allL[remL.length+j]=l<0?l*0x8000:l*0x7FFF;allR[remL.length+j]=r<0?r*0x8000:r*0x7FFF;
+      }
       const full=Math.floor(tot/1152)*1152;remL=allL.slice(full);remR=allR.slice(full);
       const sendL=allL.slice(0,full),sendR=allR.slice(0,full);
       if(mp3Worker){await pendingEncode;pendingEncode=mp3Worker.encode(sendL,sendR)}
@@ -544,9 +565,9 @@ btnMake.addEventListener('click',async()=>{
       totalFrames+=chunkLen;cur.buf=null;await pushChunkToEncoder(chunkL,chunkR);cur=next;inFade=outFade;
     }
 
-    barFill.style.width='96%';progressSub.textContent='Finalizando arquivo...';
+    barFill.style.width='96%';progressSub.textContent='Finalizando arquivo HD...';
     if(useMp3){
-      finalExt='mp3';finalMime='audio/mpeg';masterBadge.textContent='● MASTERIZADO • MP3 TURBO';fmtTag.innerHTML='Áudio: <span>MP3 + Capa FMix</span>';
+      finalExt='mp3';finalMime='audio/mpeg';masterBadge.textContent='● MASTERIZADO • MP3 HD 192kbps';fmtTag.innerHTML='Áudio: <span>MP3 44.1kHz + Capa</span>';
       if(mp3Worker){await pendingEncode;const rawMp3=await mp3Worker.flush(remL,remR);mp3Worker.close();mp3Worker=null;finalBlob=new Blob([buildId3v23Tag(autoTitle,'FMix Music','FMix Music',coverBytes),rawMp3],{type:'audio/mpeg'})}
       else{if(remL.length>0){const mb=enc.encodeBuffer(remL,remR);if(mb.length>0)mp3Parts.push(new Int8Array(mb))}const eb=enc.flush();if(eb.length>0)mp3Parts.push(new Int8Array(eb));finalBlob=new Blob(mp3Parts,{type:'audio/mpeg'})}
     }else{
