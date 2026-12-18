@@ -314,7 +314,7 @@ const I18N={
     empty:'Aucune musique ajoutée. Choisis tes sons ci-dessus !',
     pickBtn:'🎵 + Ajouter des morceaux de la bibliothèque',
     fmtLbl:'Format d’enregistrement :',fmtMp3:'🎵 MP3 (Recommandé)',fmtWav:'💿 WAV',
-    addTwo:'Ajoute au menos 2 musiques',makeBtn:'🔥 Créer FMix',
+    addTwo:'Ajoute au moins 2 musiques',makeBtn:'🔥 Créer FMix',
     progTitle:'🎧 Création de ton FMix...',progPrep:'Préparation des titres...',
     loading1:'Chargement piste 1 sur',mixing:'Mixage piste',of:'sur',finalizing:'Finalisation du fichier...',
     errAudio:'Erreur de lecture audio. Vérifie que ce sont des fichiers valides (MP3, WAV, M4A).',
@@ -555,11 +555,12 @@ function estimateBeatSec(ch,sr,startS,endS){
   return bestLag*0.02;
 }
 
+// Analisa a faixa preservando 100% da dinâmica e volume original (zero distorção/oscilação)
 function analyzeTrackClip(buf,idx,targetSr){
   const sr=buf.sampleRate,td=buf.duration;
   const ch0=buf.getChannelData(0),ch1=buf.numberOfChannels>1?buf.getChannelData(1):ch0;
 
-  // Mede o pico real da música para tocar a 100% no volume original limpo
+  // Mede pico real para tocar a 100% no volume original puro
   let maxPk=0.001;
   const step=Math.max(1,Math.floor(ch0.length/40000));
   for(let i=0;i<ch0.length;i+=step){
@@ -583,11 +584,11 @@ function analyzeTrackClip(buf,idx,targetSr){
   const maxAvail=Math.max(0.5,(ch0.length/sr)-cueIn);
   const rawEnd=endS/sr,avail=Math.min(maxAvail,Math.max(1.0,rawEnd-cueIn));
 
-  // Regra clara: se tiver mais de 2m20s (140s), toca até 2m20s; se for mais curta, toca toda!
-  let playDur=Math.min(140,avail);
-  if(avail>141.5){
-    const snappedEnd=snapCueToBeat(ch0,sr,cueIn+140,1.2,1.2);
-    if(snappedEnd-cueIn>=136&&snappedEnd<=rawEnd)playDur=snappedEnd-cueIn;
+  // Regra atualizada: toca até 2m30s (150s)! Músicas mais curtas tocam completas até ao fim.
+  let playDur=Math.min(150,avail);
+  if(avail>151.5){
+    const snappedEnd=snapCueToBeat(ch0,sr,cueIn+150,1.2,1.2);
+    if(snappedEnd-cueIn>=145&&snappedEnd<=rawEnd)playDur=snappedEnd-cueIn;
   }
 
   const startFrame=Math.floor(cueIn*sr),frameCount=Math.max(1,Math.min(ch0.length-startFrame,Math.floor(playDur*sr)));
@@ -616,7 +617,7 @@ btnMake.addEventListener('click',async()=>{
     }else{wavParts=[null]}
     let remL=new Int16Array(0),remR=new Int16Array(0),pendingEncode=Promise.resolve();
 
-    // Limitador de saída transparente: som 100% puro fora da transição
+    // Limitador de saída transparente: som 100% puro e sem oscilações
     function processPureBlock(cL,cR,outL,outR,off,interleaved){
       const len=cL.length;
       for(let j=0;j<len;j++){
@@ -664,7 +665,7 @@ btnMake.addEventListener('click',async()=>{
       }
     }
 
-    const fadeMax=Math.floor(8.5*sampleRate),tailMax=Math.floor(2.8*sampleRate);
+    const fadeMax=Math.floor(6.5*sampleRate),tailMax=Math.floor(2.5*sampleRate);
     progressSub.textContent=`${t('loading1')} ${N}...`;
 
     let decPromise=tracks[0].file.arrayBuffer().then(ab=>audioCtx.decodeAudioData(ab));
@@ -678,19 +679,19 @@ btnMake.addEventListener('click',async()=>{
       let next=nextDecPromise?analyzeTrackClip(await nextDecPromise,i+1,sampleRate):null;
 
       const sL=cur.buf.getChannelData(0),sR=cur.buf.numberOfChannels>1?cur.buf.getChannelData(1):sL,sMax=sL.length-1,ratio=cur.sr/sampleRate,gCur=cur.gain;
-      const barsSec=(cur.beatSec>0.54?8:16)*cur.beatSec;
-      const targetFade=next?Math.min(fadeMax,Math.max(Math.floor(5.5*sampleRate),Math.round(barsSec*sampleRate))):Math.min(Math.floor(6.5*sampleRate),Math.floor(cur.outFrames*0.28));
+      const barsSec=8*cur.beatSec;
+      const targetFade=next?Math.min(fadeMax,Math.max(Math.floor(4.2*sampleRate),Math.round(barsSec*sampleRate))):Math.min(Math.floor(6.0*sampleRate),Math.floor(cur.outFrames*0.28));
       const baseLen=Math.max(1,cur.outFrames-inFade);
-      let outFade=next?Math.min(targetFade,Math.floor(baseLen*0.72),Math.floor(next.outFrames*0.38)):Math.min(targetFade,baseLen);
+      let outFade=next?Math.min(targetFade,Math.floor(baseLen*0.70),Math.floor(next.outFrames*0.35)):Math.min(targetFade,baseLen);
       let fadeStartK=Math.max(0,baseLen-outFade);
 
-      // Sincroniza o ponto exato da chamada na batida
+      // Sincroniza a transição exata na batida da música
       if(next&&baseLen>Math.floor(8*sampleRate)){
         const curFadeSec=(cur.startFrame/cur.sr)+((inFade+fadeStartK)/sampleRate);
         const snappedFadeSec=snapCueToBeat(sL,cur.sr,curFadeSec,0.45,0.45);
         const deltaK=Math.round((snappedFadeSec-curFadeSec)*sampleRate);
         const newStartK=fadeStartK+deltaK;
-        if(newStartK>=Math.floor(baseLen*0.25)&&(baseLen-newStartK)>=Math.floor(4.5*sampleRate)&&(baseLen-newStartK)<=Math.floor(next.outFrames*0.42)){
+        if(newStartK>=Math.floor(baseLen*0.25)&&(baseLen-newStartK)>=Math.floor(3.8*sampleRate)&&(baseLen-newStartK)<=Math.floor(next.outFrames*0.40)){
           fadeStartK=newStartK;outFade=baseLen-fadeStartK;
         }
       }
@@ -699,7 +700,7 @@ btnMake.addEventListener('click',async()=>{
       const chunkL=new Float32Array(chunkLen),chunkR=new Float32Array(chunkLen);
       if(carryL){const cl=Math.min(carryL.length,baseLen);for(let k=0;k<cl;k++){chunkL[k]+=carryL[k];chunkR[k]+=carryR[k]}carryL=null;carryR=null}
 
-      // 1. Toca 100% no modo normal com a sua dinâmica original
+      // 1. Toca 100% no modo normal com o seu volume original intocado
       if(cur.sr===sampleRate){
         const baseOff=cur.startFrame+inFade;
         for(let k=0;k<fadeStartK;k++){chunkL[k]+=(sL[baseOff+k]||0)*gCur;chunkR[k]+=(sR[baseOff+k]||0)*gCur}
@@ -714,26 +715,15 @@ btnMake.addEventListener('click',async()=>{
         }
       }
 
-      // 2. Transição "Vem Chamando" de DJ: Track 1 chama no eco + Track 2 responde e sobe do fundo
+      // 2. Transição Slam/Power Drop: A 1.ª vai diminuindo no eco e a 2.ª entra JÁ A 100% NO MÁXIMO
       const nL=next?next.buf.getChannelData(0):null,nR=next?(next.buf.numberOfChannels>1?next.buf.getChannelData(1):nL):null,nMax=nL?nL.length-1:0,nRatio=next?(next.sr/sampleRate):1;
-      // Eco rítmico cravado a meio-tempo (1/2 beat) para dar balanço à chamada
-      const echoSec=Math.max(0.20,Math.min(0.50,cur.beatSec*0.5)),dLen=Math.floor(echoSec*sampleRate);
+      const echoSec=Math.max(0.20,Math.min(0.48,cur.beatSec*0.5)),dLen=Math.floor(echoSec*sampleRate);
       const dL=next?new Float32Array(dLen):null,dR=next?new Float32Array(dLen):null;
       const cLp=makeBiquad('lpf',130,sampleRate,0.5),cHp=makeBiquad('hpf',130,sampleRate,0.5);
-      const nLp=makeBiquad('lpf',130,sampleRate,0.5),nHp=makeBiquad('hpf',130,sampleRate,0.5);
       const dBp=makeBiquad('bpf',1100,sampleRate,0.82);
-      let dp=0,outFiltL=0,outFiltR=0,inFiltL=0,inFiltR=0;
+      let dp=0,outFiltL=0,outFiltR=0;
 
-      if(next){
-        const warmStart=Math.max(0,fadeStartK-512);
-        for(let wk=warmStart;wk<fadeStartK;wk++){
-          const off=(inFade+wk)*ratio,pos=cur.startFrame+(off<cur.frameCount-1?off:cur.frameCount-1);
-          const i0=pos|0,f=pos-i0,i1=i0<sMax?i0+1:sMax;
-          const wL=(sL[i0]+f*(sL[i1]-sL[i0]))*gCur,wR=(sR[i0]+f*(sR[i1]-sR[i0]))*gCur;
-          runBiquadL(cLp,wL);runBiquadR(cLp,wR);
-          outFiltL=-runBiquadL(cHp,wL);outFiltR=-runBiquadR(cHp,wR);
-        }
-      }else{
+      if(!next){
         const warmStart=Math.max(0,fadeStartK-256);
         for(let wk=warmStart;wk<fadeStartK;wk++){
           const off=(inFade+wk)*ratio,pos=cur.startFrame+(off<cur.frameCount-1?off:cur.frameCount-1);
@@ -749,51 +739,42 @@ btnMake.addEventListener('click',async()=>{
         const tt=(k-fadeStartK)/Math.max(1,outFade);
 
         if(next){
-          // --- A CHAMADA (Track 1): O grave recua e o eco rítmico chama a próxima ---
+          // --- A 2.ª MÚSICA ENTRA JÁ TOCANDO NO MÁXIMO (100% VOLUME ORIGINAL, SEM BAIXAR) ---
+          const noff=(k-fadeStartK)*nRatio,npos=next.startFrame+(noff<next.frameCount-1?noff:next.frameCount-1);
+          const ni0=npos|0,nf=npos-ni0,ni1=ni0<nMax?ni0+1:nMax;
+          const nvL=(nL[ni0]+nf*(nL[ni1]-nL[ni0]))*next.gain;
+          const nvR=(nR[ni0]+nf*(nR[ni1]-nR[ni0]))*next.gain;
+
+          // Micro rampa anti-estalo de apenas 25ms para não dar estalo digital no primeiro instante
+          const microIn=Math.min(1.0,(k-fadeStartK)/Math.floor(0.025*sampleRate));
+          const inL=nvL*microIn;
+          const inR=nvR*microIn;
+
+          // --- A 1.ª MÚSICA VAI DIMINUINDO POR BAIXO COM ECO ---
           const cLowL=runBiquadL(cLp,vL),cLowR=runBiquadR(cLp,vR);
           const cHiL=-runBiquadL(cHp,vL),cHiR=-runBiquadR(cHp,vR);
 
-          // O grave da 1.ª faixa segura o compasso e recua suavemente entre 35% e 70%
-          const bassA=tt<0.35?1.0:(tt>0.70?0.0:Math.cos(((tt-0.35)/0.35)*Math.PI*0.5));
-          // Os médios/vozes desvanecem suavemente
-          const midA=tt<0.45?1.0:Math.cos(((tt-0.45)/0.55)*Math.PI*0.5);
-          outFiltL+=0.25*(cHiL-outFiltL);outFiltR+=0.25*(cHiR-outFiltR);
+          // O grave da 1.ª desce rápido nos primeiros 15% para dar espaço total ao grave da 2.ª bater a 100%
+          const bassA=tt<0.15?(1.0-tt/0.15):0.0;
+          // Os médios e voz da 1.ª vão diminuindo progressivamente
+          const volOut=Math.cos(tt*Math.PI*0.5);
 
-          // Eco rítmico da chamada: atinge o pico entre 25% e 65% chamando no tempo certo
-          const sendEnvelope=tt<0.20?0:(tt<0.60?(tt-0.20)/0.40:Math.max(0,1.0-(tt-0.60)/0.35));
+          // Eco da 1.ª que vai diminuindo
+          const echoSend=Math.pow(1-tt,1.2)*0.24;
           const bpL=runBiquadL(dBp,cHiL),bpR=runBiquadR(dBp,cHiR);
           const wetL=dL[dp],wetR=dR[dp];
-          dL[dp]=bpL*(sendEnvelope*0.35)+wetR*0.40;
-          dR[dp]=bpR*(sendEnvelope*0.35)+wetL*0.40;
+          dL[dp]=bpL*echoSend+wetR*0.35;
+          dR[dp]=bpR*echoSend+wetL*0.35;
           dp=(dp+1)%dLen;
 
-          const mixOutL=cLowL*bassA+outFiltL*midA;
-          const mixOutR=cLowR*bassA+outFiltR*midA;
+          const echoFade=Math.pow(1-tt,1.4);
+          const mixOutL=cLowL*bassA+cHiL*volOut+wetL*0.28*echoFade;
+          const mixOutR=cLowR*bassA+cHiR*volOut+wetR*0.28*echoFade;
 
-          // --- A RESPOSTA (Track 2): Entra no fundo e abre suavemente para a frente ---
-          const noff=(k-fadeStartK)*nRatio,npos=next.startFrame+(noff<next.frameCount-1?noff:next.frameCount-1);
-          const ni0=npos|0,nf=npos-ni0,ni1=ni0<nMax?ni0+1:nMax;
-          const nvL=(nL[ni0]+nf*(nL[ni1]-nL[ni0]))*next.gain,nvR=(nR[ni0]+nf*(nR[ni1]-nR[ni0]))*next.gain;
-          const nLowL=runBiquadL(nLp,nvL),nLowR=runBiquadR(nLp,nvR);
-          const nHiL=-runBiquadL(nHp,nvL),nHiR=-runBiquadR(nHp,nvR);
-
-          // Filtro que abre progressivamente (vem do fundo/abafado para a frente em HD)
-          const inAlpha=0.06+Math.pow(Math.min(1.0,tt/0.85),2.0)*0.94;
-          inFiltL+=inAlpha*(nHiL-inFiltL);inFiltR+=inAlpha*(nHiR-inFiltR);
-
-          // Curva de subida da 2.ª faixa (começa suave e assume o palco)
-          const volIn=tt<0.15?(tt/0.15)*0.10:(0.10+0.90*Math.sin(((tt-0.15)/0.85)*Math.PI*0.5));
-          // O grave da 2.ª faixa só assume a liderança aos 60% quando o da 1.ª já abriu espaço
-          const bassIn=tt<0.55?0.0:(tt>0.85?1.0:Math.sin(((tt-0.55)/0.30)*Math.PI*0.5));
-
-          const mixInL=nLowL*bassIn+inFiltL*volIn;
-          const mixInR=nLowR*bassIn+inFiltR*volIn;
-
-          // Soma mágica da chamada com o eco a desvanecer
-          chunkL[k]+=mixOutL+mixInL+wetL*0.34;
-          chunkR[k]+=mixOutR+mixInR+wetR*0.34;
+          chunkL[k]+=mixOutL+inL;
+          chunkR[k]+=mixOutR+inR;
         }else{
-          // Encerramento natural e elegante do mix no final
+          // Encerramento natural no fim da última música do mix
           const dampE=Math.max(0.20,1.0-tt*0.80);
           outFiltL+=dampE*(vL-outFiltL);outFiltR+=dampE*(vR-outFiltR);
           const envOut=Math.cos(tt*Math.PI*0.5),smoothOut=envOut*envOut;
@@ -801,14 +782,14 @@ btnMake.addEventListener('click',async()=>{
         }
       }
 
-      // Cauda de eco que termina de diminuir sobre os primeiros segundos da 2.ª música
+      // Cauda de eco da 1.ª música terminando de diminuir suavemente por cima da 2.ª
       if(next){
         carryL=new Float32Array(tailMax);carryR=new Float32Array(tailMax);
         for(let e=0;e<tailMax;e++){
           const ft=Math.pow(1-(e/tailMax),1.8);
           const wetL=dL[dp],wetR=dR[dp];
-          dL[dp]=wetR*0.30;dR[dp]=wetL*0.30;dp=(dp+1)%dLen;
-          carryL[e]=wetL*0.34*ft;carryR[e]=wetR*0.34*ft;
+          dL[dp]=wetR*0.28;dR[dp]=wetL*0.28;dp=(dp+1)%dLen;
+          carryL[e]=wetL*0.28*ft;carryR[e]=wetR*0.28*ft;
         }
       }
       totalFrames+=chunkLen;cur.buf=null;await pushChunkToEncoder(chunkL,chunkR);cur=next;inFade=outFade;
@@ -993,6 +974,7 @@ function roundRect(ctx,x,y,w,h,r){
   ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
 }
 
+// Cartaz do segundo modelo com dados dinâmicos do Mix
 async function makePromoPosterJpeg(mixTitle,trackCount,durStr,durSec){
   const c=document.createElement('canvas');c.width=1080;c.height=1350;
   const ctx=c.getContext('2d');
@@ -1081,7 +1063,7 @@ async function makePromoPosterJpeg(mixTitle,trackCount,durStr,durSec){
   ctx.restore();
   ctx.fillStyle='#ffffff';ctx.beginPath();ctx.moveTo(530,942);ctx.lineTo(558,958);ctx.lineTo(530,974);ctx.closePath();ctx.fill();
 
-  ctx.fillStyle='rgba(24,24,28,0.92)';roundRect(ctx,150,1054,780,54,27);ctx.fill();
+  ctx.fillStyle='rgba(249,115,22,0.92)';roundRect(ctx,150,1054,780,54,27);ctx.fill();
   ctx.strokeStyle='rgba(148,163,184,0.35)';ctx.lineWidth=1.8;ctx.stroke();
   ctx.textAlign='center';ctx.fillStyle='#e2e8f0';ctx.font='600 22px sans-serif';ctx.fillText(t('pPill'),540,1089);
 
