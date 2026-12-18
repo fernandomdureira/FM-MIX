@@ -526,64 +526,107 @@ function makeBiquad(type,fc,fs,Q,gainDb){
 function runBiquadL(f,x){const y=f.b0*x+f.z1L;f.z1L=f.b1*x-f.a1*y+f.z2L;f.z2L=f.b2*x-f.a2*y;return y}
 function runBiquadR(f,x){const y=f.b0*x+f.z1R;f.z1R=f.b1*x-f.a1*y+f.z2R;f.z2R=f.b2*x-f.a2*y;return y}
 
-function createMasterChain(fs){
+function createFastMaster(fs){
   const LA=Math.floor(0.005*fs);
-  const hpfSub=makeBiquad('hpf',28,fs,0.7071,0);
-  const eqLow=makeBiquad('peak',68,fs,0.85,1.8);
-  const eqMud=makeBiquad('peak',290,fs,1.1,-1.6);
-  const eqPres=makeBiquad('peak',3200,fs,0.9,1.3);
-  const eqAir=makeBiquad('hshelf',10500,fs,1.0,1.8);
-  const msLp=makeBiquad('lpf',130,fs,0.5,0);
-  const msHp=makeBiquad('hpf',130,fs,0.5,0);
+  const fSub=makeBiquad('hpf',28,fs,0.7071,0);
+  const fLow=makeBiquad('peak',68,fs,0.85,1.8);
+  const fMud=makeBiquad('peak',290,fs,1.1,-1.6);
+  const fPre=makeBiquad('peak',3200,fs,0.9,1.3);
+  const fAir=makeBiquad('hshelf',10500,fs,1.0,1.8);
+  const fMLp=makeBiquad('lpf',130,fs,0.5,0);
+  const fMHp=makeBiquad('hpf',130,fs,0.5,0);
   const ringL=new Float32Array(LA),ringR=new Float32Array(LA);
   const compAtk=1-Math.exp(-1/(0.008*fs)),compRel=1-Math.exp(-1/(0.120*fs));
   const limAtk=1-Math.exp(-1/(0.0012*fs)),limRel=1-Math.exp(-1/(0.085*fs));
+  let rIdx=0,compEnv=0,limPeak=0,gLim=1.0;
+
   return{
-    LA,hpfSub,eqLow,eqMud,eqPres,eqAir,msLp,msHp,ringL,ringR,rIdx:0,
-    compEnv:0,limPeak:0,gLim:1.0,compAtk,compRel,limAtk,limRel,ceiling:0.955,
-    processSample(inL,inR){
-      let l=runBiquadL(hpfSub,inL),r=runBiquadR(hpfSub,inR);
-      l=runBiquadL(eqLow,l);r=runBiquadR(eqLow,r);
-      l=runBiquadL(eqMud,l);r=runBiquadR(eqMud,r);
-      l=runBiquadL(eqPres,l);r=runBiquadR(eqPres,r);
-      l=runBiquadL(eqAir,l);r=runBiquadR(eqAir,r);
+    LA,
+    processBlock(cL,cR,outL,outR,off,interleaved){
+      const len=cL.length,ceil=0.955;
+      const sb0=fSub.b0,sb1=fSub.b1,sb2=fSub.b2,sa1=fSub.a1,sa2=fSub.a2;
+      const lb0=fLow.b0,lb1=fLow.b1,lb2=fLow.b2,la1=fLow.a1,la2=fLow.a2;
+      const mb0=fMud.b0,mb1=fMud.b1,mb2=fMud.b2,ma1=fMud.a1,ma2=fMud.a2;
+      const pb0=fPre.b0,pb1=fPre.b1,pb2=fPre.b2,pa1=fPre.a1,pa2=fPre.a2;
+      const ab0=fAir.b0,ab1=fAir.b1,ab2=fAir.b2,aa1=fAir.a1,aa2=fAir.a2;
+      const xlb0=fMLp.b0,xlb1=fMLp.b1,xlb2=fMLp.b2,xla1=fMLp.a1,xla2=fMLp.a2;
+      const xhb0=fMHp.b0,xhb1=fMHp.b1,xhb2=fMHp.b2,xha1=fMHp.a1,xha2=fMHp.a2;
 
-      const lowL=runBiquadL(msLp,l),lowR=runBiquadR(msLp,r);
-      const hiL=-runBiquadL(msHp,l),hiR=-runBiquadR(msHp,r);
-      const lowMid=0.5*(lowL+lowR),lowSide=0.5*(lowL-lowR)*0.25;
-      const hiMid=0.5*(hiL+hiR),hiSide=0.5*(hiL-hiR)*1.15;
-      l=(lowMid+lowSide)+(hiMid+hiSide);
-      r=(lowMid-lowSide)+(hiMid-hiSide);
+      let sz1L=fSub.z1L,sz2L=fSub.z2L,sz1R=fSub.z1R,sz2R=fSub.z2R;
+      let lz1L=fLow.z1L,lz2L=fLow.z2L,lz1R=fLow.z1R,lz2R=fLow.z2R;
+      let mz1L=fMud.z1L,mz2L=fMud.z2L,mz1R=fMud.z1R,mz2R=fMud.z2R;
+      let pz1L=fPre.z1L,pz2L=fPre.z2L,pz1R=fPre.z1R,pz2R=fPre.z2R;
+      let az1L=fAir.z1L,az2L=fAir.z2L,az1R=fAir.z1R,az2R=fAir.z2R;
+      let xlz1L=fMLp.z1L,xlz2L=fMLp.z2L,xlz1R=fMLp.z1R,xlz2R=fMLp.z2R;
+      let xhz1L=fMHp.z1L,xhz2L=fMHp.z2L,xhz1R=fMHp.z1R,xhz2R=fMHp.z2R;
 
-      const pk=Math.max(Math.abs(l),Math.abs(r));
-      this.compEnv+=(pk>this.compEnv?compAtk:compRel)*(pk-this.compEnv);
-      let gBus=1.0;
-      if(this.compEnv>0.46){
-        const over=this.compEnv/0.46;
-        gBus=Math.pow(over,-0.35);
+      for(let j=0;j<len;j++){
+        let xL=cL[j],xR=cR[j];
+        let yL=sb0*xL+sz1L;sz1L=sb1*xL-sa1*yL+sz2L;sz2L=sb2*xL-sa2*yL;xL=yL;
+        let yR=sb0*xR+sz1R;sz1R=sb1*xR-sa1*yR+sz2R;sz2R=sb2*xR-sa2*yR;xR=yR;
+
+        yL=lb0*xL+lz1L;lz1L=lb1*xL-la1*yL+lz2L;lz2L=lb2*xL-la2*yL;xL=yL;
+        yR=lb0*xR+lz1R;lz1R=lb1*xR-la1*yR+lz2R;lz2R=lb2*xR-la2*yR;xR=yR;
+
+        yL=mb0*xL+mz1L;mz1L=mb1*xL-ma1*yL+mz2L;mz2L=mb2*xL-ma2*yL;xL=yL;
+        yR=mb0*xR+mz1R;mz1R=mb1*xR-ma1*yR+mz2R;mz2R=mb2*xR-ma2*yR;xR=yR;
+
+        yL=pb0*xL+pz1L;pz1L=pb1*xL-pa1*yL+pz2L;pz2L=pb2*xL-pa2*yL;xL=yL;
+        yR=pb0*xR+pz1R;pz1R=pb1*xR-pa1*yR+pz2R;pz2R=pb2*xR-pa2*yR;xR=yR;
+
+        yL=ab0*xL+az1L;az1L=ab1*xL-aa1*yL+az2L;az2L=ab2*xL-aa2*yL;xL=yL;
+        yR=ab0*xR+az1R;az1R=ab1*xR-aa1*yR+az2R;az2R=ab2*xR-aa2*yR;xR=yR;
+
+        const lowL=xlb0*xL+xlz1L;xlz1L=xlb1*xL-xla1*lowL+xlz2L;xlz2L=xlb2*xL-xla2*lowL;
+        const lowR=xlb0*xR+xlz1R;xlz1R=xlb1*xR-xla1*lowR+xlz2R;xlz2R=xlb2*xR-xla2*lowR;
+        const hiLp=xhb0*xL+xhz1L;xhz1L=xhb1*xL-xha1*hiLp+xhz2L;xhz2L=xhb2*xL-xha2*hiLp;
+        const hiRp=xhb0*xR+xhz1R;xhz1R=xhb1*xR-xha1*hiRp+xhz2R;xhz2R=xhb2*xR-xha2*hiRp;
+        const hiL=-hiLp,hiR=-hiRp;
+
+        const lowM=0.5*(lowL+lowR),lowS=0.125*(lowL-lowR);
+        const hiM=0.5*(hiL+hiR),hiS=0.575*(hiL-hiR);
+        let l=(lowM+lowS)+(hiM+hiS),r=(lowM-lowS)+(hiM-hiS);
+
+        const pk=l>0?(r>0?(l>r?l:r):(l>-r?l:-r)):(r>0?(-l>r?-l:r):(-l>-r?-l:-r));
+        compEnv+=(pk>compEnv?compAtk:compRel)*(pk-compEnv);
+        let gBus=1.22;
+        if(compEnv>0.46){gBus=1.22/(1.0+0.34*((compEnv-0.46)/0.46))}
+        l*=gBus;r*=gBus;
+
+        const curPk=(l<0?-l:l)>(r<0?-r:r)?(l<0?-l:l):(r<0?-r:r);
+        if(curPk>limPeak)limPeak=curPk;
+        else limPeak+=limRel*(curPk-limPeak);
+
+        const tG=limPeak>ceil?(ceil/limPeak):1.0;
+        gLim+=(tG<gLim?limAtk:limRel)*(tG-gLim);
+
+        let dl=ringL[rIdx]*gLim,dr=ringR[rIdx]*gLim;
+        ringL[rIdx]=l;ringR[rIdx]=r;
+        rIdx++;if(rIdx===LA)rIdx=0;
+
+        if(dl>0.96){const u=(dl-0.96)*14;dl=u>2.5?0.999:0.96+0.039*(u*(27+u*u)/(27+9*u*u))}
+        else if(dl<-0.96){const u=(-dl-0.96)*14;dl=u>2.5?-0.999:-0.96-0.039*(u*(27+u*u)/(27+9*u*u))}
+        if(dr>0.96){const u=(dr-0.96)*14;dr=u>2.5?0.999:0.96+0.039*(u*(27+u*u)/(27+9*u*u))}
+        else if(dr<-0.96){const u=(-dr-0.96)*14;dr=u>2.5?-0.999:-0.96-0.039*(u*(27+u*u)/(27+9*u*u))}
+
+        const sL=dl<0?(dl*0x8000)|0:(dl*0x7FFF)|0;
+        const sR=dr<0?(dr*0x8000)|0:(dr*0x7FFF)|0;
+        if(interleaved){
+          const idx=(off+j)*2;outL[idx]=sL;outL[idx+1]=sR;
+        }else{
+          outL[off+j]=sL;outR[off+j]=sR;
+        }
       }
-      l*=gBus*1.22;r*=gBus*1.22;
 
-      const curPk=Math.max(Math.abs(l),Math.abs(r));
-      if(curPk>this.limPeak)this.limPeak=curPk;
-      else this.limPeak+=limRel*(curPk-this.limPeak);
-
-      const targetG=this.limPeak>this.ceiling?(this.ceiling/this.limPeak):1.0;
-      this.gLim+=(targetG<this.gLim?limAtk:limRel)*(targetG-this.gLim);
-
-      const dl=ringL[this.rIdx],dr=ringR[this.rIdx];
-      ringL[this.rIdx]=l;ringR[this.rIdx]=r;
-      this.rIdx=(this.rIdx+1)%LA;
-
-      return[softLimit(dl*this.gLim),softLimit(dr*this.gLim)];
+      fSub.z1L=sz1L;fSub.z2L=sz2L;fSub.z1R=sz1R;fSub.z2R=sz2R;
+      fLow.z1L=lz1L;fLow.z2L=lz2L;fLow.z1R=lz1R;fLow.z2R=lz2R;
+      fMud.z1L=mz1L;fMud.z2L=mz2L;fMud.z1R=mz1R;fMud.z2R=mz2R;
+      fPre.z1L=pz1L;fPre.z2L=pz2L;fPre.z1R=pz1R;fPre.z2R=pz2R;
+      fAir.z1L=az1L;fAir.z2L=az2L;fAir.z1R=az1R;fAir.z2R=az2R;
+      fMLp.z1L=xlz1L;fMLp.z2L=xlz2L;fMLp.z1R=xlz1R;fMLp.z2R=xlz2R;
+      fMHp.z1L=xhz1L;fMHp.z2L=xhz2L;fMHp.z1R=xhz1R;fMHp.z2R=xhz2R;
     }
   };
-}
-
-function softLimit(x){
-  if(x>0.96)return 0.96+0.039*Math.tanh((x-0.96)*14);
-  if(x<-0.96)return -0.96-0.039*Math.tanh((-x-0.96)*14);
-  return x;
 }
 
 function snapCueToBeat(ch,sr,cueSec,searchBack,searchFwd){
@@ -604,19 +647,19 @@ function snapCueToBeat(ch,sr,cueSec,searchBack,searchFwd){
 }
 
 function estimateBeatSec(ch,sr,startS,endS){
-  const hop=Math.floor(sr*0.02),len=Math.min(Math.floor(16*sr),endS-startS);
+  const hop=Math.floor(sr*0.02),len=Math.min(Math.floor(14*sr),endS-startS);
   const nF=Math.floor(len/hop);if(nF<120)return 0.5;
   const env=new Float32Array(nF),aLp=1-Math.exp(-2*Math.PI*150/sr);
   let lp=0,prev=0;
   for(let i=0;i<nF;i++){
     const base=startS+i*hop;let e=0;
-    for(let k=0;k<hop;k+=4){lp+=aLp*(ch[base+k]-lp);e+=lp*lp}
+    for(let k=0;k<hop;k+=8){lp+=aLp*(ch[base+k]-lp);e+=lp*lp}
     env[i]=Math.max(0,e-prev);prev=e;
   }
   const minLag=Math.floor((60/165)/0.02),maxLag=Math.min(nF-10,Math.floor((60/68)/0.02));
   let bestLag=Math.floor(0.5/0.02),bestCorr=0;
   for(let lag=minLag;lag<=maxLag;lag++){
-    let sum=0;for(let i=0;i<nF-lag;i++)sum+=env[i]*env[i+lag];
+    let sum=0;for(let i=0;i<nF-lag;i+=2)sum+=env[i]*env[i+lag];
     if(sum>bestCorr){bestCorr=sum;bestLag=lag}
   }
   return bestLag*0.02;
@@ -628,7 +671,7 @@ function analyzeTrackClip(buf,idx,targetSr){
 
   const b0=Math.floor(ch0.length*0.20),b1=Math.floor(ch0.length*0.80);
   let rawSq=0,rawCnt=0;
-  for(let i=b0;i<b1;i+=128){rawSq+=0.5*(ch0[i]*ch0[i]+ch1[i]*ch1[i]);rawCnt++}
+  for(let i=b0;i<b1;i+=256){rawSq+=0.5*(ch0[i]*ch0[i]+ch1[i]*ch1[i]);rawCnt++}
   const bodyRms=Math.sqrt(rawSq/Math.max(1,rawCnt));
 
   let cueIn=0;
@@ -669,13 +712,6 @@ function analyzeTrackClip(buf,idx,targetSr){
   return{buf,startFrame,frameCount,sr,gain,beatSec,outFrames:Math.floor((frameCount/sr)*targetSr)};
 }
 
-function readInterp(arr,pos,maxIdx){
-  if(pos<=0)return arr[0]||0;
-  if(pos>=maxIdx)return arr[maxIdx]||0;
-  const i0=pos|0,f=pos-i0;
-  return arr[i0]+f*(arr[i0+1]-arr[i0]);
-}
-
 btnAutoName.addEventListener('click',()=>{mixFileNameInput.value=generateSmartMixName(tracks)});
 
 btnMake.addEventListener('click',async()=>{
@@ -690,46 +726,57 @@ btnMake.addEventListener('click',async()=>{
     const autoTitle=generateSmartMixName(tracks),allTitles=tracks.map(tr=>extractCleanSongTitle(tr.name)||tr.name).join(' • '),coverBytes=await makeCoverJpeg();
     let enc=null,mp3Parts=null,wavParts=null,totalWavPcmBytes=0;
     if(useMp3){
-      mp3Worker=await startMp3Worker(sampleRate,320).catch(()=>null);
-      if(!mp3Worker){enc=new lamejs.Mp3Encoder(2,sampleRate,320);mp3Parts=[buildId3v23Tag(autoTitle,'FMix Music','FMix Music',coverBytes)]}
+      mp3Worker=await startMp3Worker(sampleRate,256).catch(()=>null);
+      if(!mp3Worker){enc=new lamejs.Mp3Encoder(2,sampleRate,256);mp3Parts=[buildId3v23Tag(autoTitle,'FMix Music','FMix Music',coverBytes)]}
     }else{wavParts=[null]}
     let remL=new Int16Array(0),remR=new Int16Array(0),pendingEncode=Promise.resolve();
-    const master=createMasterChain(sampleRate);
+    const master=createFastMaster(sampleRate);
 
     async function pushChunkToEncoder(cL,cR){
       const len=cL.length;
       if(!useMp3){
         const pcm=new Int16Array(len*2);
-        for(let j=0;j<len;j++){
-          const[l,r]=master.processSample(cL[j],cR[j]);
-          pcm[j*2]=l<0?l*0x8000:l*0x7FFF;pcm[j*2+1]=r<0?r*0x8000:r*0x7FFF;
-        }
+        master.processBlock(cL,cR,pcm,pcm,0,true);
         const bytes=new Uint8Array(pcm.buffer);wavParts.push(bytes);totalWavPcmBytes+=bytes.byteLength;return;
       }
-      const tot=remL.length+len,allL=new Int16Array(tot),allR=new Int16Array(tot);
-      if(remL.length){allL.set(remL,0);allR.set(remR,0)}
-      for(let j=0;j<len;j++){
-        const[l,r]=master.processSample(cL[j],cR[j]);
-        allL[remL.length+j]=l<0?l*0x8000:l*0x7FFF;
-        allR[remL.length+j]=r<0?r*0x8000:r*0x7FFF;
+      const tot=remL.length+len,full=Math.floor(tot/1152)*1152;
+      const sendL=new Int16Array(full),sendR=new Int16Array(full);
+      if(remL.length){sendL.set(remL,0);sendR.set(remR,0)}
+      const fitLen=full-remL.length;
+      if(fitLen>0){
+        master.processBlock(cL.subarray(0,fitLen),cR.subarray(0,fitLen),sendL,sendR,remL.length,false);
       }
-      const full=Math.floor(tot/1152)*1152;remL=allL.slice(full);remR=allR.slice(full);
-      const sendL=allL.slice(0,full),sendR=allR.slice(0,full);
+      const remCnt=tot-full;
+      const newRemL=new Int16Array(remCnt),newRemR=new Int16Array(remCnt);
+      if(remCnt>0){
+        if(fitLen<0){
+          newRemL.set(remL.subarray(full));newRemR.set(remR.subarray(full));
+        }else{
+          master.processBlock(cL.subarray(fitLen),cR.subarray(fitLen),newRemL,newRemR,0,false);
+        }
+      }
+      remL=newRemL;remR=newRemR;
+      if(full===0)return;
       if(mp3Worker){await pendingEncode;pendingEncode=mp3Worker.encode(sendL,sendR)}
       else{
         const STEP=1152*128;let lastY=performance.now();
-        for(let p=0;p<full;p+=STEP){const end=Math.min(full,p+STEP),mb=enc.encodeBuffer(sendL.subarray(p,end),sendR.subarray(p,end));if(mb.length>0)mp3Parts.push(new Int8Array(mb));if(performance.now()-lastY>150){await new Promise(r=>setTimeout(r,0));lastY=performance.now()}}
+        for(let p=0;p<full;p+=STEP){const end=Math.min(full,p+STEP),mb=enc.encodeBuffer(sendL.subarray(p,end),sendR.subarray(p,end));if(mb.length>0)mp3Parts.push(new Int8Array(mb));if(performance.now()-lastY>120){await new Promise(r=>setTimeout(r,0));lastY=performance.now()}}
       }
     }
 
     const fadeMax=Math.floor(7.5*sampleRate),tailMax=Math.floor(1.5*sampleRate);
     progressSub.textContent=`${t('loading1')} ${N}...`;
-    let cur=analyzeTrackClip(await audioCtx.decodeAudioData(await tracks[0].file.arrayBuffer()),0,sampleRate),inFade=0,carryL=null,carryR=null,totalFrames=0;
+
+    // Decodificação antecipada em paralelo da primeira e próxima faixa
+    let decPromise=tracks[0].file.arrayBuffer().then(ab=>audioCtx.decodeAudioData(ab));
+    let cur=analyzeTrackClip(await decPromise,0,sampleRate),inFade=0,carryL=null,carryR=null,totalFrames=0;
 
     for(let i=0;i<N;i++){
       progressSub.textContent=`${t('mixing')} ${i+1} ${t('of')} ${N}: ${tracks[i].name}`;
       barFill.style.width=`${8+Math.round((i/N)*84)}%`;
-      let next=null;if(i+1<N)next=analyzeTrackClip(await audioCtx.decodeAudioData(await tracks[i+1].file.arrayBuffer()),i+1,sampleRate);
+
+      let nextDecPromise=(i+1<N)?tracks[i+1].file.arrayBuffer().then(ab=>audioCtx.decodeAudioData(ab)):null;
+      let next=nextDecPromise?analyzeTrackClip(await nextDecPromise,i+1,sampleRate):null;
 
       const targetFade=next?Math.min(fadeMax,Math.max(Math.floor(4.5*sampleRate),Math.round((cur.beatSec*12)*sampleRate))):Math.min(Math.floor(6.0*sampleRate),Math.floor(cur.outFrames*0.28));
       const baseLen=Math.max(1,cur.outFrames-inFade);
@@ -743,9 +790,13 @@ btnMake.addEventListener('click',async()=>{
         const baseOff=cur.startFrame+inFade;
         for(let k=0;k<fadeStartK;k++){chunkL[k]+=(sL[baseOff+k]||0)*gCur;chunkR[k]+=(sR[baseOff+k]||0)*gCur}
       }else{
+        const maxPos=cur.frameCount-1;
         for(let k=0;k<fadeStartK;k++){
-          const pos=cur.startFrame+Math.min(cur.frameCount-1,(inFade+k)*ratio);
-          chunkL[k]+=readInterp(sL,pos,sMax)*gCur;chunkR[k]+=readInterp(sR,pos,sMax)*gCur;
+          const off=(inFade+k)*ratio;
+          const pos=cur.startFrame+(off<maxPos?off:maxPos);
+          const i0=pos|0,f=pos-i0,i1=i0<sMax?i0+1:sMax;
+          chunkL[k]+=(sL[i0]+f*(sL[i1]-sL[i0]))*gCur;
+          chunkR[k]+=(sR[i0]+f*(sR[i1]-sR[i0]))*gCur;
         }
       }
 
@@ -760,16 +811,18 @@ btnMake.addEventListener('click',async()=>{
       if(next){
         const warmStart=Math.max(0,fadeStartK-512);
         for(let wk=warmStart;wk<fadeStartK;wk++){
-          const pos=cur.startFrame+Math.min(cur.frameCount-1,(inFade+wk)*ratio);
-          const wL=readInterp(sL,pos,sMax)*gCur,wR=readInterp(sR,pos,sMax)*gCur;
+          const off=(inFade+wk)*ratio,pos=cur.startFrame+(off<cur.frameCount-1?off:cur.frameCount-1);
+          const i0=pos|0,f=pos-i0,i1=i0<sMax?i0+1:sMax;
+          const wL=(sL[i0]+f*(sL[i1]-sL[i0]))*gCur,wR=(sR[i0]+f*(sR[i1]-sR[i0]))*gCur;
           runBiquadL(cLp,wL);runBiquadR(cLp,wR);
           outFiltL=-runBiquadL(cHp,wL);outFiltR=-runBiquadR(cHp,wR);
         }
       }
 
       for(let k=fadeStartK;k<baseLen;k++){
-        const pos=cur.startFrame+Math.min(cur.frameCount-1,(inFade+k)*ratio);
-        const vL=readInterp(sL,pos,sMax)*gCur,vR=readInterp(sR,pos,sMax)*gCur;
+        const off=(inFade+k)*ratio,pos=cur.startFrame+(off<cur.frameCount-1?off:cur.frameCount-1);
+        const i0=pos|0,f=pos-i0,i1=i0<sMax?i0+1:sMax;
+        const vL=(sL[i0]+f*(sL[i1]-sL[i0]))*gCur,vR=(sR[i0]+f*(sR[i1]-sR[i0]))*gCur;
         const tt=(k-fadeStartK)/Math.max(1,outFade);
 
         if(next){
@@ -786,8 +839,9 @@ btnMake.addEventListener('click',async()=>{
           const wetL=dL[dp],wetR=dR[dp];
           dL[dp]=bpL*send+wetR*0.30;dR[dp]=bpR*send+wetL*0.30;dp=(dp+1)%dLen;
 
-          const npos=next.startFrame+Math.min(next.frameCount-1,(k-fadeStartK)*nRatio);
-          const nvL=readInterp(nL,npos,nMax)*next.gain,nvR=readInterp(nR,npos,nMax)*next.gain;
+          const noff=(k-fadeStartK)*nRatio,npos=next.startFrame+(noff<next.frameCount-1?noff:next.frameCount-1);
+          const ni0=npos|0,nf=npos-ni0,ni1=ni0<nMax?ni0+1:nMax;
+          const nvL=(nL[ni0]+nf*(nL[ni1]-nL[ni0]))*next.gain,nvR=(nR[ni0]+nf*(nR[ni1]-nR[ni0]))*next.gain;
           const nLowL=runBiquadL(nLp,nvL),nLowR=runBiquadR(nLp,nvR);
           const nHiL=-runBiquadL(nHp,nvL),nHiR=-runBiquadR(nHp,nvR);
           const envInHi=Math.sin(Math.min(1,tt/0.82)*Math.PI*0.5);
@@ -840,7 +894,7 @@ btnMake.addEventListener('click',async()=>{
     mixFileNameInput.value=autoTitle;extBadge.textContent=`.${finalExt}`;
     summaryChips.innerHTML=tracks.map((tr,idx)=>`<span class="song-chip">${String(idx+1).padStart(2,'0')}. ${escapeHtml(extractCleanSongTitle(tr.name)||tr.name.replace(/\.[^/.]+$/,''))}</span>`).join('');
     applyLang();
-    audioPlayer.src=finalAudioUrl;barFill.style.width='100%';await new Promise(r=>setTimeout(r,200));
+    audioPlayer.src=finalAudioUrl;barFill.style.width='100%';await new Promise(r=>setTimeout(r,150));
     progressBox.style.display='none';resultBox.style.display='block';maybeShowInterstitial();
   }catch(err){
     console.error(err);progressBox.style.display='none';setupCard.style.display='block';if(mp3Worker)mp3Worker.close();
@@ -848,18 +902,25 @@ btnMake.addEventListener('click',async()=>{
   }finally{if(audioCtx)audioCtx.close().catch(()=>{})}
 });
 
-function startMp3Worker(sr,kbps){
+let lameSrcCache=null;
+async function startMp3Worker(sr,kbps){
+  if(!lameSrcCache){
+    try{
+      const resp=await fetch('lamejs.iife.js');
+      if(resp.ok)lameSrcCache=await resp.text();
+    }catch(e){}
+  }
   return new Promise((resolve,reject)=>{
     try{
-      const lameUrl=new URL('lamejs.iife.js',location.href).href;
+      const head=lameSrcCache?lameSrcCache:`importScripts(${JSON.stringify(new URL('lamejs.iife.js',location.href).href)});`;
       const code=`
-        importScripts(${JSON.stringify(lameUrl)});
+        ${head}
         var enc=new lamejs.Mp3Encoder(2,${sr},${kbps});
         var chunks=[];
         self.onmessage=function(e){
           var d=e.data;
           if(d.type==='enc'){
-            var L=new Int16Array(d.L),R=new Int16Array(d.R),STEP=1152*128;
+            var L=new Int16Array(d.L),R=new Int16Array(d.R),STEP=1152*256;
             for(var p=0;p<L.length;p+=STEP){
               var mb=enc.encodeBuffer(L.subarray(p,Math.min(L.length,p+STEP)),R.subarray(p,Math.min(R.length,p+STEP)));
               if(mb.length>0)chunks.push(new Uint8Array(mb));
@@ -880,7 +941,7 @@ function startMp3Worker(sr,kbps){
       `;
       const bUrl=URL.createObjectURL(new Blob([code],{type:'application/javascript'}));
       const w=new Worker(bUrl);
-      const timer=setTimeout(()=>{try{w.terminate()}catch(e){}URL.revokeObjectURL(bUrl);reject(new Error('timeout'))},1500);
+      const timer=setTimeout(()=>{try{w.terminate()}catch(e){}URL.revokeObjectURL(bUrl);reject(new Error('timeout'))},2000);
       let msgId=1;const pending=new Map();
       w.onerror=err=>{clearTimeout(timer);try{w.terminate()}catch(e){}URL.revokeObjectURL(bUrl);reject(err)};
       w.onmessage=e=>{
