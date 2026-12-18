@@ -314,10 +314,10 @@ const I18N={
     empty:'Aucune musique ajoutée. Choisis tes sons ci-dessus !',
     pickBtn:'🎵 + Ajouter des morceaux de la bibliothèque',
     fmtLbl:'Format d’enregistrement :',fmtMp3:'🎵 MP3 (Recommandé)',fmtWav:'💿 WAV',
-    addTwo:'Ajoute au moins 2 musiques',makeBtn:'🔥 Créer FMix',
+    addTwo:'Ajoute au menos 2 musiques',makeBtn:'🔥 Créer FMix',
     progTitle:'🎧 Création de ton FMix...',progPrep:'Préparation des titres...',
     loading1:'Chargement piste 1 sur',mixing:'Mixage piste',of:'sur',finalizing:'Finalisation du fichier...',
-    errAudio:'Erreur de lecture audio. Vérifie que ce sont des fichiers valides (MP3, WAV, M4A).',
+    errAudio:'Erreur de lecture audio. Vérifie que ce são des fichiers valides (MP3, WAV, M4A).',
     resTitle:'Ton FMix est prêt à écouter',dur:'Durée',
     badgeMix:'● MIX PRÊT',
     sumLbl:'Titres inclus dans ce mix :',fnLbl:'Nom du fichier à enregistrer :',autoBtn:'✨ Rétablir Titres',
@@ -584,11 +584,11 @@ function analyzeTrackClip(buf,idx,targetSr){
   const maxAvail=Math.max(0.5,(ch0.length/sr)-cueIn);
   const rawEnd=endS/sr,avail=Math.min(maxAvail,Math.max(1.0,rawEnd-cueIn));
 
-  // Regra atualizada: toca até 2m30s (150s)! Músicas mais curtas tocam completas até ao fim.
-  let playDur=Math.min(150,avail);
-  if(avail>151.5){
-    const snappedEnd=snapCueToBeat(ch0,sr,cueIn+150,1.2,1.2);
-    if(snappedEnd-cueIn>=145&&snappedEnd<=rawEnd)playDur=snappedEnd-cueIn;
+  // Regra atualizada: toca até 3 minutos (180s)! Músicas mais curtas tocam completas até ao fim.
+  let playDur=Math.min(180,avail);
+  if(avail>181.5){
+    const snappedEnd=snapCueToBeat(ch0,sr,cueIn+180,1.2,1.2);
+    if(snappedEnd-cueIn>=175&&snappedEnd<=rawEnd)playDur=snappedEnd-cueIn;
   }
 
   const startFrame=Math.floor(cueIn*sr),frameCount=Math.max(1,Math.min(ch0.length-startFrame,Math.floor(playDur*sr)));
