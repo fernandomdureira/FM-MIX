@@ -136,7 +136,7 @@ audio{width:100%;display:block;border-radius:8px}
 </div>
 
 <div class="card" id="progressBox">
-  <div class="progress-title" id="progTitle">🎧 Criando seu FMix...</div>
+    <div class="progress-title" id="progTitle">🎧 Criando seu FMix...</div>
   <div class="progress-sub" id="progressSub"></div>
   <div class="bar-bg"><div class="bar-fill" id="barFill"></div></div>
 </div>
@@ -342,7 +342,7 @@ const I18N={
 
 function detectLang(){
   try{const saved=localStorage.getItem('fmmix_lang');if(saved&&I18N[saved])return saved}catch(e){}
-  const nav=(navigator.language||'en').toLowerCase().slice(0,2);
+    const nav=(navigator.language||'en').toLowerCase().slice(0,2);
   if(I18N[nav])return nav;
   return 'en';
 }
@@ -547,7 +547,7 @@ function estimateBeatSec(ch,sr,startS,endS){
     env[i]=Math.max(0,e-prev);prev=e;
   }
   const minLag=Math.floor((60/165)/0.02),maxLag=Math.min(nF-10,Math.floor((60/68)/0.02));
-  let bestLag=Math.floor(0.5/0.02),bestCorr=0;
+    let bestLag=Math.floor(0.5/0.02),bestCorr=0;
   for(let lag=minLag;lag<=maxLag;lag++){
     let sum=0;for(let i=0;i<nF-lag;i+=2)sum+=env[i]*env[i+lag];
     if(sum>bestCorr){bestCorr=sum;bestLag=lag}
@@ -665,7 +665,7 @@ btnMake.addEventListener('click',async()=>{
       }
     }
 
-    const fadeMax=Math.floor(6.5*sampleRate),tailMax=Math.floor(2.5*sampleRate);
+    const fadeMax=Math.floor(4.5*sampleRate),tailMax=Math.floor(2.5*sampleRate);
     progressSub.textContent=`${t('loading1')} ${N}...`;
 
     let decPromise=tracks[0].file.arrayBuffer().then(ab=>audioCtx.decodeAudioData(ab));
@@ -680,7 +680,7 @@ btnMake.addEventListener('click',async()=>{
 
       const sL=cur.buf.getChannelData(0),sR=cur.buf.numberOfChannels>1?cur.buf.getChannelData(1):sL,sMax=sL.length-1,ratio=cur.sr/sampleRate,gCur=cur.gain;
       const barsSec=8*cur.beatSec;
-      const targetFade=next?Math.min(fadeMax,Math.max(Math.floor(4.2*sampleRate),Math.round(barsSec*sampleRate))):Math.min(Math.floor(6.0*sampleRate),Math.floor(cur.outFrames*0.28));
+      const targetFade=next?Math.min(fadeMax,Math.max(Math.floor(3.5*sampleRate),Math.round(barsSec*sampleRate))):Math.min(Math.floor(6.0*sampleRate),Math.floor(cur.outFrames*0.28));
       const baseLen=Math.max(1,cur.outFrames-inFade);
       let outFade=next?Math.min(targetFade,Math.floor(baseLen*0.70),Math.floor(next.outFrames*0.35)):Math.min(targetFade,baseLen);
       let fadeStartK=Math.max(0,baseLen-outFade);
@@ -691,12 +691,12 @@ btnMake.addEventListener('click',async()=>{
         const snappedFadeSec=snapCueToBeat(sL,cur.sr,curFadeSec,0.45,0.45);
         const deltaK=Math.round((snappedFadeSec-curFadeSec)*sampleRate);
         const newStartK=fadeStartK+deltaK;
-        if(newStartK>=Math.floor(baseLen*0.25)&&(baseLen-newStartK)>=Math.floor(3.8*sampleRate)&&(baseLen-newStartK)<=Math.floor(next.outFrames*0.40)){
+        if(newStartK>=Math.floor(baseLen*0.25)&&(baseLen-newStartK)>=Math.floor(3.0*sampleRate)&&(baseLen-newStartK)<=Math.floor(next.outFrames*0.40)){
           fadeStartK=newStartK;outFade=baseLen-fadeStartK;
         }
       }
 
-      const padEnd=next?0:Math.floor(0.8*sampleRate),chunkLen=baseLen+padEnd;
+      const padEnd=next?0:Math.floor(1.5*sampleRate),chunkLen=baseLen+padEnd;
       const chunkL=new Float32Array(chunkLen),chunkR=new Float32Array(chunkLen);
       if(carryL){const cl=Math.min(carryL.length,baseLen);for(let k=0;k<cl;k++){chunkL[k]+=carryL[k];chunkR[k]+=carryR[k]}carryL=null;carryR=null}
 
@@ -718,7 +718,7 @@ btnMake.addEventListener('click',async()=>{
       // 2. Transição Slam/Power Drop: A 1.ª vai diminuindo no eco e a 2.ª entra JÁ A 100% NO MÁXIMO
       const nL=next?next.buf.getChannelData(0):null,nR=next?(next.buf.numberOfChannels>1?next.buf.getChannelData(1):nL):null,nMax=nL?nL.length-1:0,nRatio=next?(next.sr/sampleRate):1;
       const echoSec=Math.max(0.20,Math.min(0.48,cur.beatSec*0.5)),dLen=Math.floor(echoSec*sampleRate);
-      const dL=next?new Float32Array(dLen):null,dR=next?new Float32Array(dLen):null;
+      const dL=new Float32Array(dLen),dR=new Float32Array(dLen);
       const cLp=makeBiquad('lpf',130,sampleRate,0.5),cHp=makeBiquad('hpf',130,sampleRate,0.5);
       const dBp=makeBiquad('bpf',1100,sampleRate,0.82);
       let dp=0,outFiltL=0,outFiltR=0;
@@ -745,8 +745,8 @@ btnMake.addEventListener('click',async()=>{
           const nvL=(nL[ni0]+nf*(nL[ni1]-nL[ni0]))*next.gain;
           const nvR=(nR[ni0]+nf*(nR[ni1]-nR[ni0]))*next.gain;
 
-          // Micro rampa anti-estalo de apenas 25ms para não dar estalo digital no primeiro instante
-          const microIn=Math.min(1.0,(k-fadeStartK)/Math.floor(0.025*sampleRate));
+          // A 2.ª música começa a entrar nos últimos segundos da 1.ª e sobe suavemente até tomar o controlo a 100% do volume original
+          const microIn=Math.pow(Math.sin(Math.min(1.0,tt)*Math.PI*0.5),2);
           const inL=nvL*microIn;
           const inR=nvR*microIn;
 
@@ -778,7 +778,11 @@ btnMake.addEventListener('click',async()=>{
           const dampE=Math.max(0.20,1.0-tt*0.80);
           outFiltL+=dampE*(vL-outFiltL);outFiltR+=dampE*(vR-outFiltR);
           const envOut=Math.cos(tt*Math.PI*0.5),smoothOut=envOut*envOut;
-          chunkL[k]+=outFiltL*smoothOut;chunkR[k]+=outFiltR*smoothOut;
+          // Eco de término: entra suavemente e continua a ecoar depois de a música acabar
+          const eSend=Math.min(1.0,tt*3)*Math.pow(1-tt,0.6)*0.20;
+          const eInL=runBiquadL(dBp,outFiltL),eInR=runBiquadR(dBp,outFiltR),wL=dL[dp],wR=dR[dp];
+          dL[dp]=eInL*eSend+wR*0.30;dR[dp]=eInR*eSend+wL*0.30;dp=(dp+1)%dLen;
+          chunkL[k]+=outFiltL*smoothOut+wL*0.55;chunkR[k]+=outFiltR*smoothOut+wR*0.55;
         }
       }
 
@@ -791,6 +795,14 @@ btnMake.addEventListener('click',async()=>{
           dL[dp]=wetR*0.28;dR[dp]=wetL*0.28;dp=(dp+1)%dLen;
           carryL[e]=wetL*0.28*ft;carryR[e]=wetR*0.28*ft;
         }
+      }
+      else{
+        for(let e=0;e<padEnd;e++){
+          const ft=Math.pow(1-(e/padEnd),1.5);
+          const wL=dL[dp],wR=dR[dp];
+          dL[dp]=wR*0.30;dR[dp]=wL*0.30;dp=(dp+1)%dLen;
+          chunkL[baseLen+e]+=wL*0.55*ft;chunkR[baseLen+e]+=wR*0.55*ft;
+                  }
       }
       totalFrames+=chunkLen;cur.buf=null;await pushChunkToEncoder(chunkL,chunkR);cur=next;inFade=outFade;
     }
@@ -1059,7 +1071,7 @@ async function makePromoPosterJpeg(mixTitle,trackCount,durStr,durSec){
 
   ctx.save();
   ctx.shadowColor='rgba(249,115,22,0.5)';ctx.shadowBlur=22;
-  ctx.fillStyle='#f97316';ctx.beginPath();ctx.arc(540,958,36,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#f97316';ctx.beginPath();ctx.arc(540,958,36,0,Math.PI*2);ctx.fill();
   ctx.restore();
   ctx.fillStyle='#ffffff';ctx.beginPath();ctx.moveTo(530,942);ctx.lineTo(558,958);ctx.lineTo(530,974);ctx.closePath();ctx.fill();
 
@@ -1184,3 +1196,4 @@ btnReset.addEventListener('click',()=>{audioPlayer.pause();resultBox.style.displ
 </script>
 </body>
 </html>
+  
