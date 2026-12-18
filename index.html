@@ -510,7 +510,7 @@ function makeBiquad(type,fc,fs,Q,gainDb){
     const al=sinW/(2*(Q||0.7071));
     b0=(1-cosW)/2;b1=1-cosW;b2=(1-cosW)/2;a0=1+al;a1=-2*cosW;a2=1-al;
   }else if(type==='bpf'){
-    const al=sinW/(2*(Q||0.9));
+    const al=sinW/(2*(Q||0.78));
     b0=al;b1=0;b2=-al;a0=1+al;a1=-2*cosW;a2=1-al;
   }else if(type==='peak'){
     const A=Math.pow(10,(gainDb||0)/40),al=sinW/(2*(Q||1));
@@ -585,8 +585,7 @@ function createFastMaster(fs){
 
         const lowM=0.5*(lowL+lowR),lowS=0.125*(lowL-lowR);
         const hiM=0.5*(hiL+hiR),hiS=0.575*(hiL-hiR);
-        let l=(lowM+lowS)+(hiM+hiS),r=(lowM-lowS)+(hiM-hiR+hiR-hiS);
-        r=(lowM-lowS)+(hiM-hiS);
+        let l=(lowM+lowS)+(hiM+hiS),r=(lowM-lowS)+(hiM-hiS);
 
         const pk=l>0?(r>0?(l>r?l:r):(l>-r?l:-r)):(r>0?(-l>r?-l:r):(-l>-r?-l:-r));
         compEnv+=(pk>compEnv?compAtk:compRel)*(pk-compEnv);
@@ -764,7 +763,7 @@ btnMake.addEventListener('click',async()=>{
       }
     }
 
-    const fadeMax=Math.floor(7.5*sampleRate),tailMax=Math.floor(1.5*sampleRate);
+    const fadeMax=Math.floor(8.5*sampleRate),tailMax=Math.floor(1.5*sampleRate);
     progressSub.textContent=`${t('loading1')} ${N}...`;
 
     let decPromise=tracks[0].file.arrayBuffer().then(ab=>audioCtx.decodeAudioData(ab));
@@ -777,14 +776,28 @@ btnMake.addEventListener('click',async()=>{
       let nextDecPromise=(i+1<N)?tracks[i+1].file.arrayBuffer().then(ab=>audioCtx.decodeAudioData(ab)):null;
       let next=nextDecPromise?analyzeTrackClip(await nextDecPromise,i+1,sampleRate):null;
 
-      const targetFade=next?Math.min(fadeMax,Math.max(Math.floor(4.5*sampleRate),Math.round((cur.beatSec*12)*sampleRate))):Math.min(Math.floor(6.0*sampleRate),Math.floor(cur.outFrames*0.28));
+      const sL=cur.buf.getChannelData(0),sR=cur.buf.numberOfChannels>1?cur.buf.getChannelData(1):sL,sMax=sL.length-1,ratio=cur.sr/sampleRate,gCur=cur.gain;
+      const barsSec=(cur.beatSec>0.54?8:16)*cur.beatSec;
+      const targetFade=next?Math.min(fadeMax,Math.max(Math.floor(5.2*sampleRate),Math.round(barsSec*sampleRate))):Math.min(Math.floor(6.5*sampleRate),Math.floor(cur.outFrames*0.28));
       const baseLen=Math.max(1,cur.outFrames-inFade);
-      const outFade=next?Math.min(targetFade,Math.floor(baseLen*0.75),Math.floor(next.outFrames*0.35)):Math.min(targetFade,baseLen);
+      let outFade=next?Math.min(targetFade,Math.floor(baseLen*0.70),Math.floor(next.outFrames*0.35)):Math.min(targetFade,baseLen);
+      let fadeStartK=Math.max(0,baseLen-outFade);
+
+      // Alinha a saída exata de `cur` na batida para encaixar na entrada de `next`
+      if(next&&baseLen>Math.floor(8*sampleRate)){
+        const curFadeSec=(cur.startFrame/cur.sr)+((inFade+fadeStartK)/sampleRate);
+        const snappedFadeSec=snapCueToBeat(sL,cur.sr,curFadeSec,0.42,0.42);
+        const deltaK=Math.round((snappedFadeSec-curFadeSec)*sampleRate);
+        const newStartK=fadeStartK+deltaK;
+        if(newStartK>=Math.floor(baseLen*0.25)&&(baseLen-newStartK)>=Math.floor(4.2*sampleRate)&&(baseLen-newStartK)<=Math.floor(next.outFrames*0.40)){
+          fadeStartK=newStartK;outFade=baseLen-fadeStartK;
+        }
+      }
+
       const padEnd=next?0:Math.floor(0.8*sampleRate),chunkLen=baseLen+padEnd;
       const chunkL=new Float32Array(chunkLen),chunkR=new Float32Array(chunkLen);
       if(carryL){const cl=Math.min(carryL.length,baseLen);for(let k=0;k<cl;k++){chunkL[k]+=carryL[k];chunkR[k]+=carryR[k]}carryL=null;carryR=null}
 
-      const sL=cur.buf.getChannelData(0),sR=cur.buf.numberOfChannels>1?cur.buf.getChannelData(1):sL,sMax=sL.length-1,ratio=cur.sr/sampleRate,gCur=cur.gain,fadeStartK=Math.max(0,baseLen-outFade);
       if(cur.sr===sampleRate){
         const baseOff=cur.startFrame+inFade;
         for(let k=0;k<fadeStartK;k++){chunkL[k]+=(sL[baseOff+k]||0)*gCur;chunkR[k]+=(sR[baseOff+k]||0)*gCur}
@@ -804,7 +817,7 @@ btnMake.addEventListener('click',async()=>{
       const dL=next?new Float32Array(dLen):null,dR=next?new Float32Array(dLen):null;
       const cLp=makeBiquad('lpf',130,sampleRate,0.5,0),cHp=makeBiquad('hpf',130,sampleRate,0.5,0);
       const nLp=makeBiquad('lpf',130,sampleRate,0.5,0),nHp=makeBiquad('hpf',130,sampleRate,0.5,0);
-      const dBp=makeBiquad('bpf',1100,sampleRate,0.85,0);
+      const dBp=makeBiquad('bpf',1050,sampleRate,0.78,0);
       let dp=0,outFiltL=0,outFiltR=0;
 
       if(next){
@@ -815,6 +828,13 @@ btnMake.addEventListener('click',async()=>{
           const wL=(sL[i0]+f*(sL[i1]-sL[i0]))*gCur,wR=(sR[i0]+f*(sR[i1]-sR[i0]))*gCur;
           runBiquadL(cLp,wL);runBiquadR(cLp,wR);
           outFiltL=-runBiquadL(cHp,wL);outFiltR=-runBiquadR(cHp,wR);
+        }
+      }else{
+        const warmStart=Math.max(0,fadeStartK-256);
+        for(let wk=warmStart;wk<fadeStartK;wk++){
+          const off=(inFade+wk)*ratio,pos=cur.startFrame+(off<cur.frameCount-1?off:cur.frameCount-1);
+          const i0=pos|0,f=pos-i0,i1=i0<sMax?i0+1:sMax;
+          outFiltL=(sL[i0]+f*(sL[i1]-sL[i0]))*gCur;outFiltR=(sR[i0]+f*(sR[i1]-sR[i0]))*gCur;
         }
       }
 
@@ -827,32 +847,35 @@ btnMake.addEventListener('click',async()=>{
         if(next){
           const cLowL=runBiquadL(cLp,vL),cLowR=runBiquadR(cLp,vR);
           const cHiL=-runBiquadL(cHp,vL),cHiR=-runBiquadR(cHp,vR);
-          const dampA=Math.max(0.18,1.0-tt*0.82);
+          const dampA=Math.max(0.20,1.0-tt*0.80);
           outFiltL+=dampA*(cHiL-outFiltL);outFiltR+=dampA*(cHiR-outFiltR);
           const envOutHi=Math.cos(tt*Math.PI*0.5);
-          const bOut=Math.max(0,Math.cos(Math.min(1,tt/0.55)*Math.PI*0.5));
+
+          // Equal-power Bass-Swap entre 25% e 65% da transição
+          const swapT=tt<=0.25?0:(tt>=0.65?1:(tt-0.25)*2.5);
+          const bOut=Math.cos(swapT*Math.PI*0.5),bIn=Math.sin(swapT*Math.PI*0.5);
           const mixOutL=cLowL*bOut+outFiltL*envOutHi,mixOutR=cLowR*bOut+outFiltR*envOutHi;
 
-          const send=tt<0.65?(tt/0.65)*0.16:0.16*(1-(tt-0.65)/0.35);
+          const send=tt<0.62?(tt/0.62)*0.14:0.14*(1-(tt-0.62)/0.38);
           const bpL=runBiquadL(dBp,cHiL),bpR=runBiquadR(dBp,cHiR);
           const wetL=dL[dp],wetR=dR[dp];
-          dL[dp]=bpL*send+wetR*0.30;dR[dp]=bpR*send+wetL*0.30;dp=(dp+1)%dLen;
+          dL[dp]=bpL*send+wetR*0.28;dR[dp]=bpR*send+wetL*0.28;dp=(dp+1)%dLen;
 
           const noff=(k-fadeStartK)*nRatio,npos=next.startFrame+(noff<next.frameCount-1?noff:next.frameCount-1);
           const ni0=npos|0,nf=npos-ni0,ni1=ni0<nMax?ni0+1:nMax;
           const nvL=(nL[ni0]+nf*(nL[ni1]-nL[ni0]))*next.gain,nvR=(nR[ni0]+nf*(nR[ni1]-nR[ni0]))*next.gain;
           const nLowL=runBiquadL(nLp,nvL),nLowR=runBiquadR(nLp,nvR);
           const nHiL=-runBiquadL(nHp,nvL),nHiR=-runBiquadR(nHp,nvR);
-          const envInHi=Math.sin(Math.min(1,tt/0.82)*Math.PI*0.5);
-          const bIn=tt<0.32?0:Math.sin(Math.min(1,(tt-0.32)/0.48)*Math.PI*0.5);
+          const envInHi=Math.sin((tt<0.82?tt/0.82:1.0)*Math.PI*0.5);
           const mixInL=nLowL*bIn+nHiL*envInHi,mixInR=nLowR*bIn+nHiR*envInHi;
 
-          chunkL[k]+=mixOutL+mixInL+wetL*0.38;
-          chunkR[k]+=mixOutR+mixInR+wetR*0.38;
+          chunkL[k]+=mixOutL+mixInL+wetL*0.34;
+          chunkR[k]+=mixOutR+mixInR+wetR*0.34;
         }else{
-          const envOut=Math.cos(tt*Math.PI*0.5);
-          const smoothOut=envOut*envOut;
-          chunkL[k]+=vL*smoothOut;chunkR[k]+=vR*smoothOut;
+          const dampE=Math.max(0.24,1.0-tt*0.76);
+          outFiltL+=dampE*(vL-outFiltL);outFiltR+=dampE*(vR-outFiltR);
+          const envOut=Math.cos(tt*Math.PI*0.5),smoothOut=envOut*envOut;
+          chunkL[k]+=outFiltL*smoothOut;chunkR[k]+=outFiltR*smoothOut;
         }
       }
 
@@ -860,8 +883,8 @@ btnMake.addEventListener('click',async()=>{
         carryL=new Float32Array(tailMax);carryR=new Float32Array(tailMax);
         for(let e=0;e<tailMax;e++){
           const ft=1-(e/tailMax),wetL=dL[dp],wetR=dR[dp];
-          dL[dp]=wetR*0.26;dR[dp]=wetL*0.26;dp=(dp+1)%dLen;
-          carryL[e]=wetL*0.38*ft*ft;carryR[e]=wetR*0.38*ft*ft;
+          dL[dp]=wetR*0.24;dR[dp]=wetL*0.24;dp=(dp+1)%dLen;
+          carryL[e]=wetL*0.34*ft*ft;carryR[e]=wetR*0.34*ft*ft;
         }
       }
       totalFrames+=chunkLen;cur.buf=null;await pushChunkToEncoder(chunkL,chunkR);cur=next;inFade=outFade;
