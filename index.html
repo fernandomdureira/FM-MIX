@@ -115,7 +115,7 @@ audio{width:100%;display:block;border-radius:8px}
 <div class="card" id="setupCard">
   <div class="step-title"><span id="stepTitle">1. Adicione suas músicas na lista</span></div>
   <p class="helper-txt" id="helperTxt">Adicione suas músicas abaixo e crie o seu mix completo em poucos segundos.</p>
-  
+
   <input type="file" id="webFileInput" accept="audio/*" multiple hidden />
   <button type="button" class="btn-pick" id="pickMusicBtn">🎵 + Adicionar Músicas da Biblioteca</button>
 
@@ -134,11 +134,13 @@ audio{width:100%;display:block;border-radius:8px}
   <div id="msgBox"></div>
   <button type="button" class="btn-make" id="btnMake" disabled></button>
 </div>
+
 <div class="card" id="progressBox">
   <div class="progress-title" id="progTitle">🎧 Criando seu FMix...</div>
   <div class="progress-sub" id="progressSub"></div>
   <div class="bar-bg"><div class="bar-fill" id="barFill"></div></div>
 </div>
+
 <div class="card" id="resultBox">
   <div class="result-head">
     <img id="coverThumb" class="cover-thumb" alt="FMix"/>
@@ -215,13 +217,13 @@ const I18N={
     listTitle:'LISTA DO MIX',clear:'Limpar lista',
     empty:'Nenhuma música na lista ainda. Escolha suas músicas acima!',
     pickBtn:'🎵 + Adicionar Músicas da Biblioteca',
-    fmtLbl:'Formato para salvar:',fmtMp3:'🎵 MP3 (Recomendado)',fmtWav:'💿 WAV',
-    addTwo:'Adicione pelo menos 2 músicas',makeBtn:'🔥 Criar FMix',
-    progTitle:'🎧 Criando seu FMix...',progPrep:'Preparando músicas...',
-    loading1:'Carregando faixa 1 de',mixing:'Mixando faixa',of:'de',finalizing:'Finalizando arquivo...',
+    fmtLbl:'Formato para salvar:',fmtMp3:'🎵 MP3 Hi-Fi (320 kbps)',fmtWav:'💿 WAV Studio',
+    addTwo:'Adicione pelo menos 2 músicas',makeBtn:'🔥 Criar FMix Hi-Fi',
+    progTitle:'🎧 Criando seu FMix Hi-Fi Pro...',progPrep:'Preparando músicas...',
+    loading1:'Analisando faixa 1 de',mixing:'Mixando e masterizando faixa',of:'de',finalizing:'Finalizando masterização...',
     errAudio:'Erro ao processar as músicas. Verifique se os arquivos são áudios válidos (MP3, WAV, M4A).',
     resTitle:'Seu FMix está pronto para ouvir',dur:'Duração',
-    badgeMix:'● MIX PRONTO',
+    badgeMix:'● HI-FI PRO MIX',
     sumLbl:'Músicas compostas neste mix:',fnLbl:'Nome do arquivo para salvar:',autoBtn:'✨ Restaurar Títulos',
     saveBtn:'Salvar Direto em Downloads',shareBtn:'Partilhar Mix',resetBtn:'Fazer Outro Mix',
     savingStart:'Iniciando salvamento...',savingWrite:'Gravando na pasta Download...',savingDone:'Concluído!',
@@ -233,9 +235,9 @@ const I18N={
     shareErr:'❌ Erro ao partilhar',shareErrSub:'Tente guardar o cartaz e enviar manualmente.',
     special:'Seleção Especial',
     iosTipTitle:'Dica para iPhone:',iosTipText:'Toque em Partilhar (⬆️) e selecione "Adicionar ao Ecrã Principal" para usar o FMix em tela cheia!',
-    pAppSub:'O aplicativo de música',pHead1:'Escolhe as músicas,',pHead2:'o FMix mistura!',
+    pAppSub:'O aplicativo de música Hi-Fi Pro',pHead1:'Escolhe as músicas,',pHead2:'o FMix mistura!',
     pCardTitle:'Faz o teu mix quando quiseres',pMixed:'mixadas',
-    pPill:'• Mix Automático • Exporta em MP3 • Vai direto para o telemóvel •',
+    pPill:'• Mix Hi-Fi Pro • Exporta em MP3 • Vai direto para o telemóvel •',
     pLeftBtn:'Baixe grátis no Android',pAvail:'DISPONÍVEL NO',
     pFoot:'A tua música, o teu ritmo. Faz já o teu mix no FMix Music!',
     cap1:'🔥 Acabei de criar este mix no FMix Music!',cap2:'Escolhe as músicas, o FMix mistura!'
@@ -247,13 +249,13 @@ const I18N={
     listTitle:'MIX PLAYLIST',clear:'Clear list',
     empty:'No songs added yet. Pick your songs above!',
     pickBtn:'🎵 + Add Songs from Library',
-    fmtLbl:'Save format:',fmtMp3:'🎵 MP3 (Recommended)',fmtWav:'💿 WAV',
-    addTwo:'Add at least 2 tracks',makeBtn:'🔥 Create FMix',
-    progTitle:'🎧 Creating your FMix...',progPrep:'Preparing tracks...',
-    loading1:'Loading track 1 of',mixing:'Mixing track',of:'of',finalizing:'Finalizing file...',
+    fmtLbl:'Save format:',fmtMp3:'🎵 MP3 Hi-Fi (320 kbps)',fmtWav:'💿 WAV Studio',
+    addTwo:'Add at least 2 tracks',makeBtn:'🔥 Create Hi-Fi FMix',
+    progTitle:'🎧 Creating your Hi-Fi Pro FMix...',progPrep:'Preparing tracks...',
+    loading1:'Analyzing track 1 of',mixing:'Mixing & mastering track',of:'of',finalizing:'Finalizing master...',
     errAudio:'Error processing tracks. Make sure files are valid audio (MP3, WAV, M4A).',
     resTitle:'Your FMix is ready to play',dur:'Duration',
-    badgeMix:'● MIX READY',
+    badgeMix:'● HI-FI PRO MIX',
     sumLbl:'Tracks featured in this mix:',fnLbl:'File name to save:',autoBtn:'✨ Reset Titles',
     saveBtn:'Save Directly to Downloads',shareBtn:'Share Mix',resetBtn:'Make Another Mix',
     savingStart:'Starting save...',savingWrite:'Saving to Downloads folder...',savingDone:'Done!',
@@ -264,9 +266,10 @@ const I18N={
     postSavedOk:'✅ Poster saved to Gallery / Downloads!',postSavedSub:'🖼️ Ready to post on social media:',
     shareErr:'❌ Share failed',shareErrSub:'Try saving the poster and sharing manually.',
     special:'Special Mix',
-    pAppSub:'The music mixing app',pHead1:'Pick the tracks,',pHead2:'FMix mixes them!',
+    iosTipTitle:'iPhone Tip:',iosTipText:'Tap Share (⬆️) and select "Add to Home Screen" to use FMix in fullscreen!',
+    pAppSub:'The Hi-Fi Pro music mixing app',pHead1:'Pick the tracks,',pHead2:'FMix mixes them!',
     pCardTitle:'Make your mix anytime',pMixed:'mixed',
-    pPill:'• Auto Mix • MP3 Export • Saves straight to phone •',
+    pPill:'• Hi-Fi Pro Mix • MP3 Export • Saves straight to phone •',
     pLeftBtn:'Free on Android',pAvail:'GET IT ON',
     pFoot:'Your music, your rhythm. Make your mix on FMix Music!',
     cap1:'🔥 Just created this mix on FMix Music!',cap2:'Pick the tracks, FMix mixes them!'
@@ -278,13 +281,13 @@ const I18N={
     listTitle:'LISTA DEL MIX',clear:'Limpiar lista',
     empty:'Aún no hay canciones. ¡Elige tu música arriba!',
     pickBtn:'🎵 + Añadir canciones de la biblioteca',
-    fmtLbl:'Formato para guardar:',fmtMp3:'🎵 MP3 (Recomendado)',fmtWav:'💿 WAV',
-    addTwo:'Añade al menos 2 canciones',makeBtn:'🔥 Crear FMix',
-    progTitle:'🎧 Creando tu FMix...',progPrep:'Preparando canciones...',
-    loading1:'Cargando pista 1 de',mixing:'Mezclando pista',of:'de',finalizing:'Finalizando archivo...',
+    fmtLbl:'Formato para guardar:',fmtMp3:'🎵 MP3 Hi-Fi (320 kbps)',fmtWav:'💿 WAV Studio',
+    addTwo:'Añade al menos 2 canciones',makeBtn:'🔥 Crear FMix Hi-Fi',
+    progTitle:'🎧 Creando tu FMix Hi-Fi Pro...',progPrep:'Preparando canciones...',
+    loading1:'Analizando pista 1 de',mixing:'Mezclando y masterizando pista',of:'de',finalizing:'Finalizando máster...',
     errAudio:'Error al procesar los audios. Verifica que sean archivos válidos (MP3, WAV, M4A).',
     resTitle:'Tu FMix está listo para escuchar',dur:'Duración',
-    badgeMix:'● MIX LISTO',
+    badgeMix:'● HI-FI PRO MIX',
     sumLbl:'Canciones incluidas en este mix:',fnLbl:'Nombre del archivo para guardar:',autoBtn:'✨ Restaurar Títulos',
     saveBtn:'Guardar Directo en Descargas',shareBtn:'Compartir Mix',resetBtn:'Hacer Otro Mix',
     savingStart:'Iniciando guardado...',savingWrite:'Guardando en Descargas...',savingDone:'¡Listo!',
@@ -294,13 +297,13 @@ const I18N={
     modTitle:'📣 Publicación de tu FMix',savePostBtn:'Guardar Imagen en Galería',sendPostBtn:'Compartir en Redes Sociales',
     postSavedOk:'✅ ¡Cartel guardado en Galería / Downloads!',postSavedSub:'🖼️ Listo para publicar en redes:',
     shareErr:'❌ Error al compartir',shareErrSub:'Intenta guardar la imagen y enviarla manualmente.',
-    special:'Seleção Especial',
+    special:'Selección Especial',
     iosTipTitle:'Tip para iPhone:',iosTipText:'Toca Compartir (⬆️) y selecciona "Añadir a la pantalla de inicio" para instalar FMix.',
-    pAppSub:'La app de música',pHead1:'Elige las canciones,',pHead2:'¡FMix las mezcla!',
+    pAppSub:'La app de música Hi-Fi Pro',pHead1:'Elige las canciones,',pHead2:'¡FMix las mezcla!',
     pCardTitle:'Haz tu mix cuando quieras',pMixed:'mezcladas',
-    pPill:'• Mix Automático • Exporta en MP3 • Directo a tu móvil •',
+    pPill:'• Mix Hi-Fi Pro • Exporta en MP3 • Directo a tu móvil •',
     pLeftBtn:'Descarga gratis en Android',pAvail:'DISPONIBLE EN',
-    pFoot:'¡Tu música, tu ritmo. Faz já o teu mix na FMix Music!',
+    pFoot:'¡Tu música, tu ritmo. Haz ya tu mix en FMix Music!',
     cap1:'🔥 ¡Acabo de crear este mix en FMix Music!',cap2:'Elige las canciones, ¡FMix las mezcla!'
   },
   fr:{
@@ -310,13 +313,13 @@ const I18N={
     listTitle:'PLAYLIST DU MIX',clear:'Vider la liste',
     empty:'Aucune musique ajoutée. Choisis tes sons ci-dessus !',
     pickBtn:'🎵 + Ajouter des morceaux de la bibliothèque',
-    fmtLbl:'Format d’enregistrement :',fmtMp3:'🎵 MP3 (Recommandé)',fmtWav:'💿 WAV',
-    addTwo:'Ajoute au moins 2 musiques',makeBtn:'🔥 Créer FMix',
-    progTitle:'🎧 Création de ton FMix...',progPrep:'Préparation des titres...',
-    loading1:'Chargement piste 1 sur',mixing:'Mixage piste',of:'sur',finalizing:'Finalisation du fichier...',
+    fmtLbl:'Format d’enregistrement :',fmtMp3:'🎵 MP3 Hi-Fi (320 kbps)',fmtWav:'💿 WAV Studio',
+    addTwo:'Ajoute au moins 2 musiques',makeBtn:'🔥 Créer FMix Hi-Fi',
+    progTitle:'🎧 Création de ton FMix Hi-Fi Pro...',progPrep:'Préparation des titres...',
+    loading1:'Analyse piste 1 sur',mixing:'Mixage et mastering piste',of:'sur',finalizing:'Finalisation du master...',
     errAudio:'Erreur de lecture audio. Vérifie que ce sont des fichiers valides (MP3, WAV, M4A).',
     resTitle:'Ton FMix est prêt à écouter',dur:'Durée',
-    badgeMix:'● MIX PRÊT',
+    badgeMix:'● HI-FI PRO MIX',
     sumLbl:'Titres inclus dans ce mix :',fnLbl:'Nom du fichier à enregistrer :',autoBtn:'✨ Rétablir Titres',
     saveBtn:'Enregistrer dans Téléchargements',shareBtn:'Partager le Mix',resetBtn:'Faire un Autre Mix',
     savingStart:'Démarrage...',savingWrite:'Écriture dans Téléchargements...',savingDone:'Terminé !',
@@ -328,9 +331,9 @@ const I18N={
     shareErr:'❌ Erreur de partage',shareErrSub:'Enregistre l’affiche pour la partager manuellement.',
     special:'Sélection Spéciale',
     iosTipTitle:'Astuce iPhone :',iosTipText:'Appuie sur Partager (⬆️) puis "Sur l’écran d’accueil" pour installer FMix plein écran !',
-    pAppSub:'L’application de musique',pHead1:'Choisis les sons,',pHead2:'FMix fait le mix !',
+    pAppSub:'L’application de musique Hi-Fi Pro',pHead1:'Choisis les sons,',pHead2:'FMix fait le mix !',
     pCardTitle:'Fais ton mix quand tu veux',pMixed:'mixés',
-    pPill:'• Mix Automático • Export MP3 • Direct sur téléphone •',
+    pPill:'• Mix Hi-Fi Pro • Export MP3 • Direct sur téléphone •',
     pLeftBtn:'Gratuit sur Android',pAvail:'DISPONIBLE SUR',
     pFoot:'Ta musique, ton rythme. Crée ton mix sur FMix Music !',
     cap1:'🔥 Je viens de créer ce mix sur FMix Music !',cap2:'Choisis les sons, FMix fait le mix !'
@@ -439,7 +442,7 @@ pickMusicBtn.addEventListener('click',async()=>{
       const picked=res?.files||[];if(!picked.length)return;
       pickMusicBtn.disabled=true;
       for(let i=0;i<picked.length;i++){
-        const pf=picked[i],cleanName=(pf.name||`Música ${tracks.length+1}`).replace(/\.[^/.]+$/,'');
+        const pf=picked[i];
         const srcUrl=pf.webPath||cap.convertFileSrc(pf.path),resp=await fetch(srcUrl);
         if(!resp.ok)throw new Error('Falha');
         const arr=await resp.arrayBuffer();
@@ -497,52 +500,191 @@ function sanitizeFileName(name){
 }
 function fmtDur(sec){return `${String(Math.floor(sec/60)).padStart(2,'0')}:${String(Math.floor(sec%60)).padStart(2,'0')}`}
 
-function snapCueToBeat(ch,sr,cueSec){
-  const step=Math.floor(sr*.02),scanA=Math.max(0,Math.floor((cueSec-.6)*sr)),scanB=Math.min(ch.length-step-1,Math.floor((cueSec+.9)*sr));
-  const aLp=1-Math.exp(-2*Math.PI*160/sr);
+/* =========================================================
+   SENIOR HI-FI PRO DSP ENGINE (Biquad, LR2, Mastering, BPM)
+   ========================================================= */
+function makeBiquad(type,fc,fs,Q,gainDb){
+  const w0=2*Math.PI*fc/fs,cosW=Math.cos(w0),sinW=Math.sin(w0);
+  let b0=1,b1=0,b2=0,a0=1,a1=0,a2=0;
+  if(type==='hpf'){
+    const al=sinW/(2*(Q||0.7071));
+    b0=(1+cosW)/2;b1=-(1+cosW);b2=(1+cosW)/2;a0=1+al;a1=-2*cosW;a2=1-al;
+  }else if(type==='lpf'){
+    const al=sinW/(2*(Q||0.7071));
+    b0=(1-cosW)/2;b1=1-cosW;b2=(1-cosW)/2;a0=1+al;a1=-2*cosW;a2=1-al;
+  }else if(type==='bpf'){
+    const al=sinW/(2*(Q||0.9));
+    b0=al;b1=0;b2=-al;a0=1+al;a1=-2*cosW;a2=1-al;
+  }else if(type==='peak'){
+    const A=Math.pow(10,(gainDb||0)/40),al=sinW/(2*(Q||1));
+    b0=1+al*A;b1=-2*cosW;b2=1-al*A;a0=1+al/A;a1=-2*cosW;a2=1-al/A;
+  }else if(type==='hshelf'){
+    const A=Math.pow(10,(gainDb||0)/40),al=sinW/Math.SQRT2,sq=2*Math.sqrt(A)*al;
+    b0=A*((A+1)+(A-1)*cosW+sq);b1=-2*A*((A-1)+(A+1)*cosW);b2=A*((A+1)+(A-1)*cosW-sq);
+    a0=(A+1)-(A-1)*cosW+sq;a1=2*((A-1)-(A+1)*cosW);a2=(A+1)-(A-1)*cosW-sq;
+  }
+  const inv=1/a0;
+  return{b0:b0*inv,b1:b1*inv,b2:b2*inv,a1:a1*inv,a2:a2*inv,z1L:0,z2L:0,z1R:0,z2R:0};
+}
+function runBiquadL(f,x){const y=f.b0*x+f.z1L;f.z1L=f.b1*x-f.a1*y+f.z2L;f.z2L=f.b2*x-f.a2*y;return y}
+function runBiquadR(f,x){const y=f.b0*x+f.z1R;f.z1R=f.b1*x-f.a1*y+f.z2R;f.z2R=f.b2*x-f.a2*y;return y}
+
+function createMasterChain(fs){
+  const LA=Math.floor(0.005*fs);
+  const hpfSub=makeBiquad('hpf',28,fs,0.7071,0);
+  const eqLow=makeBiquad('peak',68,fs,0.85,1.8);
+  const eqMud=makeBiquad('peak',290,fs,1.1,-1.8);
+  const eqPres=makeBiquad('peak',3200,fs,0.9,1.2);
+  const eqAir=makeBiquad('hshelf',10500,fs,1.0,1.8);
+  const msLp=makeBiquad('lpf',130,fs,0.5,0);
+  const msHp=makeBiquad('hpf',130,fs,0.5,0);
+  const ringL=new Float32Array(LA),ringR=new Float32Array(LA);
+  const compAtk=1-Math.exp(-1/(0.008*fs)),compRel=1-Math.exp(-1/(0.120*fs)),limRel=1-Math.exp(-1/(0.085*fs));
+  return{
+    LA,hpfSub,eqLow,eqMud,eqPres,eqAir,msLp,msHp,ringL,ringR,rIdx:0,
+    compEnv:0,limEnv:0,compAtk,compRel,limRel,ceiling:0.944,
+    processSample(inL,inR){
+      let l=runBiquadL(hpfSub,inL),r=runBiquadR(hpfSub,inR);
+      l=runBiquadL(eqLow,l);r=runBiquadR(eqLow,r);
+      l=runBiquadL(eqMud,l);r=runBiquadR(eqMud,r);
+      l=runBiquadL(eqPres,l);r=runBiquadR(eqPres,r);
+      l=runBiquadL(eqAir,l);r=runBiquadR(eqAir,r);
+
+      const lowL=runBiquadL(msLp,l),lowR=runBiquadR(msLp,r);
+      const hiL=-runBiquadL(msHp,l),hiR=-runBiquadR(msHp,r);
+      const lowMid=0.5*(lowL+lowR),lowSide=0.5*(lowL-lowR)*0.25;
+      const hiMid=0.5*(hiL+hiR),hiSide=0.5*(hiL-hiR)*1.16;
+      l=(lowMid+lowSide)+(hiMid+hiSide);
+      r=(lowMid-lowSide)+(hiMid-hiSide);
+
+      const pk=Math.max(Math.abs(l),Math.abs(r));
+      this.compEnv+=(pk>this.compEnv?compAtk:compRel)*(pk-this.compEnv);
+      let gBus=1.0;
+      if(this.compEnv>0.32){
+        const over=this.compEnv/0.32;
+        gBus=Math.pow(over,-0.45);
+      }
+      l*=gBus*1.06;r*=gBus*1.06;
+
+      const curPk=Math.max(Math.abs(l),Math.abs(r));
+      if(curPk>this.limEnv)this.limEnv=curPk;
+      else this.limEnv+=limRel*(curPk-this.limEnv);
+
+      const dl=ringL[this.rIdx],dr=ringR[this.rIdx];
+      ringL[this.rIdx]=l;ringR[this.rIdx]=r;
+      this.rIdx=(this.rIdx+1)%LA;
+
+      const gLim=this.limEnv>this.ceiling?(this.ceiling/this.limEnv):1.0;
+      return[softLimit(dl*gLim),softLimit(dr*gLim)];
+    }
+  };
+}
+
+function softLimit(x){
+  if(x>0.96)return 0.96+0.039*Math.tanh((x-0.96)*14);
+  if(x<-0.96)return -0.96-0.039*Math.tanh((-x-0.96)*14);
+  return x;
+}
+
+function snapCueToBeat(ch,sr,cueSec,searchBack,searchFwd){
+  const step=Math.floor(sr*0.02);
+  const scanA=Math.max(0,Math.floor((cueSec-(searchBack??0.55))*sr));
+  const scanB=Math.min(ch.length-step-1,Math.floor((cueSec+(searchFwd??0.75))*sr));
+  const aLp=1-Math.exp(-2*Math.PI*150/sr);
   let lp=0,prevE=0,bestJump=0,bestPos=Math.floor(cueSec*sr);
   for(let p=scanA;p<scanB;p+=step){
     let e=0;for(let k=0;k<step;k+=2){lp+=aLp*(ch[p+k]-lp);e+=lp*lp}
     const diff=e-prevE;if(p>scanA&&diff>bestJump){bestJump=diff;bestPos=p}prevE=e;
   }
-  let snap=Math.max(0,bestPos-Math.floor(sr*.01));
+  let snap=Math.max(0,bestPos-Math.floor(sr*0.008));
   for(let z=0;z<400&&snap+z+1<ch.length;z++){
     if((ch[snap+z]<=0&&ch[snap+z+1]>=0)||(ch[snap+z]>=0&&ch[snap+z+1]<=0)){snap+=z;break}
   }
   return snap/sr;
 }
 
-function analyzeTrackClip(buf,idx,targetSr){
-  const sr=buf.sampleRate,td=buf.duration,ch=buf.getChannelData(0);
-  let bSq=0,bCnt=0;
-  for(let i=Math.floor(ch.length*.25);i<Math.floor(ch.length*.75);i+=512){bSq+=ch[i]*ch[i];bCnt++}
-  const bodyRms=Math.sqrt(bSq/Math.max(1,bCnt));
-  let cueIn=0;
-  for(let i=0;i<ch.length;i+=256){if(Math.abs(ch[i])>.032){cueIn=Math.max(0,(i/sr)-.05);break}}
+function estimateBeatSec(ch,sr,startS,endS){
+  const hop=Math.floor(sr*0.02),len=Math.min(Math.floor(16*sr),endS-startS);
+  const nF=Math.floor(len/hop);if(nF<120)return 0.5;
+  const env=new Float32Array(nF),aLp=1-Math.exp(-2*Math.PI*150/sr);
+  let lp=0,prev=0;
+  for(let i=0;i<nF;i++){
+    const base=startS+i*hop;let e=0;
+    for(let k=0;k<hop;k+=4){lp+=aLp*(ch[base+k]-lp);e+=lp*lp}
+    env[i]=Math.max(0,e-prev);prev=e;
+  }
+  const minLag=Math.floor((60/165)/0.02),maxLag=Math.min(nF-10,Math.floor((60/68)/0.02));
+  let bestLag=Math.floor(0.5/0.02),bestCorr=0;
+  for(let lag=minLag;lag<=maxLag;lag++){
+    let sum=0;for(let i=0;i<nF-lag;i++)sum+=env[i]*env[i+lag];
+    if(sum>bestCorr){bestCorr=sum;bestLag=lag}
+  }
+  return bestLag*0.02;
+}
 
-  if(idx>0&&td>55){
-    const minJ=td>140?14:(td>90?10:6),maxJ=Math.min(td*.28,minJ+16),win=Math.floor(sr*.8);
-    let bestT=minJ,bestR=0,found=false;
-    for(let tt=minJ;tt<=maxJ;tt+=1.0){
-      const s0=Math.floor(tt*sr),s1=Math.min(ch.length-1,s0+win);
-      let wSq=0,wC=0;for(let j=s0;j<s1;j+=256){wSq+=ch[j]*ch[j];wC++}
-      const wr=Math.sqrt(wSq/Math.max(1,wC));
-      if(wr>bestR){bestR=wr;bestT=tt}
-      if(wr>=bodyRms*.82){cueIn=tt;found=true;break}
-    }
-    if(!found)cueIn=bestT;
-    cueIn=snapCueToBeat(ch,sr,cueIn);
+function analyzeTrackClip(buf,idx,targetSr){
+  const sr=buf.sampleRate,td=buf.duration;
+  const ch0=buf.getChannelData(0),ch1=buf.numberOfChannels>1?buf.getChannelData(1):ch0;
+
+  // Medição perceptual estéreo (K-weighted) para igualar o volume entre todas as faixas
+  const b0=Math.floor(ch0.length*0.20),b1=Math.floor(ch0.length*0.80);
+  const kwHp=makeBiquad('hpf',80,sr,0.7071,0),kwHs=makeBiquad('hshelf',1680,sr,1.0,3.2);
+  let wSq=0,wCnt=0;
+  for(let i=b0;i<b1;i+=16){
+    const l=runBiquadL(kwHs,runBiquadL(kwHp,ch0[i]));
+    const r=runBiquadR(kwHs,runBiquadR(kwHp,ch1[i]));
+    wSq+=0.5*(l*l+r*r);wCnt++;
+  }
+  const bodyWeightedRms=Math.sqrt(wSq/Math.max(1,wCnt));
+
+  let rawSq=0,rawCnt=0;
+  for(let i=b0;i<b1;i+=256){rawSq+=0.5*(ch0[i]*ch0[i]+ch1[i]*ch1[i]);rawCnt++}
+  const bodyRms=Math.sqrt(rawSq/Math.max(1,rawCnt));
+
+  let cueIn=0;
+  for(let i=0;i<ch0.length;i+=256){
+    if(Math.max(Math.abs(ch0[i]),Math.abs(ch1[i]))>0.032){cueIn=Math.max(0,(i/sr)-0.05);break}
   }
 
-  let endS=ch.length-1;
-  for(let i=ch.length-1;i>=0;i-=256){if(Math.abs(ch[i])>.045){endS=i;break}}
-  let rawEnd=endS/sr;if(rawEnd-cueIn>30)rawEnd-=5;
-  const avail=Math.max(12,rawEnd-cueIn),playDur=Math.min(140,avail);
-  const startFrame=Math.floor(cueIn*sr),frameCount=Math.floor(playDur*sr);
+  // Regra mantida: músicas seguintes entram já a tocar com força no ritmo
+  if(idx>0&&td>55){
+    const minJ=td>140?14:(td>90?10:6),maxJ=Math.min(td*0.28,minJ+16),win=Math.floor(sr*0.8);
+    let bestT=minJ,bestR=0,found=false;
+    for(let tt=minJ;tt<=maxJ;tt+=0.5){
+      const s0=Math.floor(tt*sr),s1=Math.min(ch0.length-1,s0+win);
+      let ws=0,wc=0;for(let j=s0;j<s1;j+=256){ws+=0.5*(ch0[j]*ch0[j]+ch1[j]*ch1[j]);wc++}
+      const wr=Math.sqrt(ws/Math.max(1,wc));
+      if(wr>bestR){bestR=wr;bestT=tt}
+      if(wr>=bodyRms*0.82){cueIn=tt;found=true;break}
+    }
+    if(!found)cueIn=bestT;
+    cueIn=snapCueToBeat(ch0,sr,cueIn,0.55,0.75);
+  }
 
-  let rSq=0,rC=0;for(let s=startFrame;s<startFrame+frameCount&&s<ch.length;s+=512){rSq+=ch[s]*ch[s];rC++}
-  const rms=Math.sqrt(rSq/Math.max(1,rC)),gain=Math.min(1.55,Math.max(1.0,.27/Math.max(.03,rms)));
-  return{buf,startFrame,frameCount,sr,gain,outFrames:Math.floor((frameCount/sr)*targetSr)};
+  // Remove apenas silêncio real no fim e mantém os 2m20s (140s)
+  let endS=ch0.length-1;
+  const tailFloor=Math.max(0.012,bodyRms*0.09);
+  for(let i=ch0.length-1;i>=0;i-=256){
+    if(Math.max(Math.abs(ch0[i]),Math.abs(ch1[i]))>tailFloor){endS=Math.min(ch0.length-1,i+Math.floor(sr*0.25));break}
+  }
+  const rawEnd=endS/sr,avail=Math.max(12,rawEnd-cueIn);
+  let playDur=Math.min(140,avail);
+  if(avail>141.5){
+    const snappedEnd=snapCueToBeat(ch0,sr,cueIn+140,1.2,1.2);
+    if(snappedEnd-cueIn>=136&&snappedEnd<=rawEnd)playDur=snappedEnd-cueIn;
+  }
+
+  const startFrame=Math.floor(cueIn*sr),frameCount=Math.floor(playDur*sr);
+  const beatSec=estimateBeatSec(ch0,sr,b0,b1);
+  const gain=Math.min(2.1,Math.max(0.42,0.21/Math.max(0.02,bodyWeightedRms)));
+  return{buf,startFrame,frameCount,sr,gain,beatSec,outFrames:Math.floor((frameCount/sr)*targetSr)};
+}
+
+function readInterp(arr,pos,maxIdx){
+  if(pos<=0)return arr[0]||0;
+  if(pos>=maxIdx)return arr[maxIdx]||0;
+  const i0=pos|0,f=pos-i0;
+  return arr[i0]+f*(arr[i0+1]-arr[i0]);
 }
 
 btnAutoName.addEventListener('click',()=>{mixFileNameInput.value=generateSmartMixName(tracks)});
@@ -558,19 +700,19 @@ btnMake.addEventListener('click',async()=>{
     try{audioCtx=new AC({sampleRate})}catch(e){audioCtx=new AC()}
     const autoTitle=generateSmartMixName(tracks),allTitles=tracks.map(tr=>extractCleanSongTitle(tr.name)||tr.name).join(' • '),coverBytes=await makeCoverJpeg();
     let enc=null,mp3Parts=null,wavParts=null,totalWavPcmBytes=0;
-    if(useMp3){mp3Worker=await startMp3Worker(sampleRate,192).catch(()=>null);if(!mp3Worker){enc=new lamejs.Mp3Encoder(2,sampleRate,192);mp3Parts=[buildId3v23Tag(autoTitle,'FMix Music','FMix Music',coverBytes)]}}else{wavParts=[null]}
+    if(useMp3){
+      mp3Worker=await startMp3Worker(sampleRate,320).catch(()=>null);
+      if(!mp3Worker){enc=new lamejs.Mp3Encoder(2,sampleRate,320);mp3Parts=[buildId3v23Tag(autoTitle,'FMix Music','FMix Music',coverBytes)]}
+    }else{wavParts=[null]}
     let remL=new Int16Array(0),remR=new Int16Array(0),pendingEncode=Promise.resolve();
-
-    const aSub=1-Math.exp(-2*Math.PI*18/sampleRate);
-    let mSubL=0,mSubR=0;
+    const master=createMasterChain(sampleRate);
 
     async function pushChunkToEncoder(cL,cR){
       const len=cL.length;
       if(!useMp3){
         const pcm=new Int16Array(len*2);
         for(let j=0;j<len;j++){
-          mSubL+=aSub*(cL[j]-mSubL);mSubR+=aSub*(cR[j]-mSubR);
-          const l=softLimit(cL[j]-mSubL),r=softLimit(cR[j]-mSubR);
+          const[l,r]=master.processSample(cL[j],cR[j]);
           pcm[j*2]=l<0?l*0x8000:l*0x7FFF;pcm[j*2+1]=r<0?r*0x8000:r*0x7FFF;
         }
         const bytes=new Uint8Array(pcm.buffer);wavParts.push(bytes);totalWavPcmBytes+=bytes.byteLength;return;
@@ -578,8 +720,7 @@ btnMake.addEventListener('click',async()=>{
       const tot=remL.length+len,allL=new Int16Array(tot),allR=new Int16Array(tot);
       if(remL.length){allL.set(remL,0);allR.set(remR,0)}
       for(let j=0;j<len;j++){
-        mSubL+=aSub*(cL[j]-mSubL);mSubR+=aSub*(cR[j]-mSubR);
-        const l=softLimit(cL[j]-mSubL),r=softLimit(cR[j]-mSubR);
+        const[l,r]=master.processSample(cL[j],cR[j]);
         allL[remL.length+j]=l<0?l*0x8000:l*0x7FFF;
         allR[remL.length+j]=r<0?r*0x8000:r*0x7FFF;
       }
@@ -588,11 +729,11 @@ btnMake.addEventListener('click',async()=>{
       if(mp3Worker){await pendingEncode;pendingEncode=mp3Worker.encode(sendL,sendR)}
       else{
         const STEP=1152*128;let lastY=performance.now();
-        for(let p=0;p<full;p+=STEP){const end=Math.min(full,p+STEP),mb=enc.encodeBuffer(sendL.subarray(p,end),sendR.subarray(p,end));if(mb.length>0)mp3Parts.push(new Int8Array(mb));if(performance.now()-lastY>180){await new Promise(r=>setTimeout(r,0));lastY=performance.now()}}
+        for(let p=0;p<full;p+=STEP){const end=Math.min(full,p+STEP),mb=enc.encodeBuffer(sendL.subarray(p,end),sendR.subarray(p,end));if(mb.length>0)mp3Parts.push(new Int8Array(mb));if(performance.now()-lastY>150){await new Promise(r=>setTimeout(r,0));lastY=performance.now()}}
       }
     }
 
-    const fadeMax=Math.floor(8.0*sampleRate),tailMax=Math.floor(1.4*sampleRate),alpha=2*Math.PI*170/sampleRate,dLen=Math.floor(.36*sampleRate);
+    const fadeMax=Math.floor(7.5*sampleRate),tailMax=Math.floor(1.5*sampleRate);
     progressSub.textContent=`${t('loading1')} ${N}...`;
     let cur=analyzeTrackClip(await audioCtx.decodeAudioData(await tracks[0].file.arrayBuffer()),0,sampleRate),inFade=0,carryL=null,carryR=null,totalFrames=0;
 
@@ -600,39 +741,94 @@ btnMake.addEventListener('click',async()=>{
       progressSub.textContent=`${t('mixing')} ${i+1} ${t('of')} ${N}: ${tracks[i].name}`;
       barFill.style.width=`${8+Math.round((i/N)*84)}%`;
       let next=null;if(i+1<N)next=analyzeTrackClip(await audioCtx.decodeAudioData(await tracks[i+1].file.arrayBuffer()),i+1,sampleRate);
-      const outFade=next?Math.min(fadeMax,Math.floor(cur.outFrames*.35),Math.floor(next.outFrames*.35)):Math.min(Math.floor(6.5*sampleRate),Math.floor(cur.outFrames*.30));
-      const baseLen=Math.max(1,cur.outFrames-inFade),padEnd=next?0:Math.floor(.5*sampleRate),chunkLen=baseLen+padEnd;
+
+      const targetFade=next?Math.min(fadeMax,Math.max(Math.floor(4.5*sampleRate),Math.round((cur.beatSec*12)*sampleRate))):Math.min(Math.floor(6.0*sampleRate),Math.floor(cur.outFrames*0.28));
+      const outFade=next?Math.min(targetFade,Math.floor(cur.outFrames*0.35),Math.floor(next.outFrames*0.35)):targetFade;
+      const baseLen=Math.max(1,cur.outFrames-inFade),padEnd=next?0:Math.floor(0.8*sampleRate),chunkLen=baseLen+padEnd;
       const chunkL=new Float32Array(chunkLen),chunkR=new Float32Array(chunkLen);
       if(carryL){const cl=Math.min(carryL.length,baseLen);for(let k=0;k<cl;k++){chunkL[k]+=carryL[k];chunkR[k]+=carryR[k]}carryL=null;carryR=null}
-      const sL=cur.buf.getChannelData(0),sR=cur.buf.numberOfChannels>1?cur.buf.getChannelData(1):sL,ratio=cur.sr/sampleRate,gCur=cur.gain,fadeStartK=baseLen-outFade;
-      if(cur.sr===sampleRate){const baseOff=cur.startFrame+inFade;for(let k=0;k<fadeStartK;k++){chunkL[k]+=sL[baseOff+k]*gCur;chunkR[k]+=sR[baseOff+k]*gCur}}
-      else{for(let k=0;k<fadeStartK;k++){const si=cur.startFrame+Math.min(cur.frameCount-1,Math.floor((inFade+k)*ratio));chunkL[k]+=(sL[si]||0)*gCur;chunkR[k]+=(sR[si]||0)*gCur}}
-      const nL=next?next.buf.getChannelData(0):null,nR=next?(next.buf.numberOfChannels>1?next.buf.getChannelData(1):nL):null,nRatio=next?(next.sr/sampleRate):1;
-      const dL=next?new Float32Array(dLen):null,dR=next?new Float32Array(dLen):null;let lpL=0,lpR=0,nLpL=0,nLpR=0,dp=0;
-      for(let k=fadeStartK;k<baseLen;k++){
-        const f=inFade+k,si=cur.startFrame+Math.min(cur.frameCount-1,Math.floor(f*ratio));
-        let vL=(sL[si]||0)*gCur,vR=(sR[si]||0)*gCur;const tt=(k-fadeStartK)/outFade;
-        if(next){
-          const envOut=Math.cos(tt*Math.PI*.5);lpL+=alpha*(vL-lpL);lpR+=alpha*(vR-lpR);const hpL=vL-lpL,hpR=vR-lpR,bOut=Math.max(0,1-Math.min(1,tt/.65));
-          if(bOut<1){vL=vL*bOut+hpL*(1-bOut);vR=vR*bOut+hpR*(1-bOut)}
-          const send=tt<.7?(tt/.7)*.14:.14*(1-(tt-.7)/.3),wetL=dL[dp],wetR=dR[dp];dL[dp]=hpL*send+wetL*.32;dR[dp]=hpR*send+wetR*.32;dp=(dp+1)%dLen;
-          const nf=k-fadeStartK,nsi=next.startFrame+Math.min(next.frameCount-1,Math.floor(nf*nRatio));let nvL=(nL[nsi]||0)*next.gain,nvR=(nR[nsi]||0)*next.gain;
-          nLpL+=alpha*(nvL-nLpL);nLpR+=alpha*(nvR-nLpR);const envIn=Math.sin(Math.min(1,tt/.78)*Math.PI*.5),bIn=Math.max(0,Math.min(1,(tt-.20)/.52));
-          if(bIn<1){nvL=nvL*bIn+(nvL-nLpL)*(1-bIn);nvR=nvR*bIn+(nvR-nLpR)*(1-bIn)}
-          chunkL[k]+=vL*envOut+wetL*.45+nvL*envIn;chunkR[k]+=vR*envOut+wetR*.45+nvR*envIn;
-        }else{const envOut=Math.pow(Math.max(0,1-tt),1.85);chunkL[k]+=vL*envOut;chunkR[k]+=vR*envOut}
+
+      const sL=cur.buf.getChannelData(0),sR=cur.buf.numberOfChannels>1?cur.buf.getChannelData(1):sL,sMax=sL.length-1,ratio=cur.sr/sampleRate,gCur=cur.gain,fadeStartK=Math.max(0,baseLen-outFade);
+      if(cur.sr===sampleRate){
+        const baseOff=cur.startFrame+inFade;
+        for(let k=0;k<fadeStartK;k++){chunkL[k]+=sL[baseOff+k]*gCur;chunkR[k]+=sR[baseOff+k]*gCur}
+      }else{
+        for(let k=0;k<fadeStartK;k++){
+          const pos=cur.startFrame+Math.min(cur.frameCount-1,(inFade+k)*ratio);
+          chunkL[k]+=readInterp(sL,pos,sMax)*gCur;chunkR[k]+=readInterp(sR,pos,sMax)*gCur;
+        }
       }
-      if(next){carryL=new Float32Array(tailMax);carryR=new Float32Array(tailMax);for(let e=0;e<tailMax;e++){const ft=1-(e/tailMax),wetL=dL[dp],wetR=dR[dp];dL[dp]=wetL*.30;dR[dp]=wetR*.30;dp=(dp+1)%dLen;carryL[e]=wetL*.45*ft;carryR[e]=wetR*.45*ft}}
+
+      const nL=next?next.buf.getChannelData(0):null,nR=next?(next.buf.numberOfChannels>1?next.buf.getChannelData(1):nL):null,nMax=nL?nL.length-1:0,nRatio=next?(next.sr/sampleRate):1;
+      const echoSec=Math.min(0.45,Math.max(0.24,cur.beatSec*0.75)),dLen=Math.floor(echoSec*sampleRate);
+      const dL=next?new Float32Array(dLen):null,dR=next?new Float32Array(dLen):null;
+      const cLp=makeBiquad('lpf',130,sampleRate,0.5,0),cHp=makeBiquad('hpf',130,sampleRate,0.5,0);
+      const nLp=makeBiquad('lpf',130,sampleRate,0.5,0),nHp=makeBiquad('hpf',130,sampleRate,0.5,0);
+      const dBp=makeBiquad('bpf',1100,sampleRate,0.85,0);
+      let dp=0;
+
+      for(let k=fadeStartK;k<baseLen;k++){
+        const pos=cur.startFrame+Math.min(cur.frameCount-1,(inFade+k)*ratio);
+        const vL=readInterp(sL,pos,sMax)*gCur,vR=readInterp(sR,pos,sMax)*gCur;
+        const tt=(k-fadeStartK)/Math.max(1,outFade);
+
+        if(next){
+          const cLowL=runBiquadL(cLp,vL),cLowR=runBiquadR(cLp,vR);
+          const cHiL=-runBiquadL(cHp,vL),cHiR=-runBiquadR(cHp,vR);
+          const envOutHi=Math.cos(tt*Math.PI*0.5);
+          const bOut=Math.max(0,Math.cos(Math.min(1,tt/0.55)*Math.PI*0.5));
+          const mixOutL=cLowL*bOut+cHiL*envOutHi,mixOutR=cLowR*bOut+cHiR*envOutHi;
+
+          const send=tt<0.65?(tt/0.65)*0.16:0.16*(1-(tt-0.65)/0.35);
+          const bpL=runBiquadL(dBp,cHiL),bpR=runBiquadR(dBp,cHiR);
+          const wetL=dL[dp],wetR=dR[dp];
+          dL[dp]=bpL*send+wetR*0.30;dR[dp]=bpR*send+wetL*0.30;dp=(dp+1)%dLen;
+
+          const npos=next.startFrame+Math.min(next.frameCount-1,(k-fadeStartK)*nRatio);
+          const nvL=readInterp(nL,npos,nMax)*next.gain,nvR=readInterp(nR,npos,nMax)*next.gain;
+          const nLowL=runBiquadL(nLp,nvL),nLowR=runBiquadR(nLp,nvR);
+          const nHiL=-runBiquadL(nHp,nvL),nHiR=-runBiquadR(nHp,nvR);
+          const envInHi=Math.sin(Math.min(1,tt/0.82)*Math.PI*0.5);
+          const bIn=tt<0.32?0:Math.sin(Math.min(1,(tt-0.32)/0.48)*Math.PI*0.5);
+          const mixInL=nLowL*bIn+nHiL*envInHi,mixInR=nLowR*bIn+nHiR*envInHi;
+
+          chunkL[k]+=mixOutL+mixInL+wetL*0.38;
+          chunkR[k]+=mixOutR+mixInR+wetR*0.38;
+        }else{
+          const envOut=Math.cos(tt*Math.PI*0.5);
+          const smoothOut=envOut*envOut;
+          chunkL[k]+=vL*smoothOut;chunkR[k]+=vR*smoothOut;
+        }
+      }
+
+      if(next){
+        carryL=new Float32Array(tailMax);carryR=new Float32Array(tailMax);
+        for(let e=0;e<tailMax;e++){
+          const ft=1-(e/tailMax),wetL=dL[dp],wetR=dR[dp];
+          dL[dp]=wetR*0.26;dR[dp]=wetL*0.26;dp=(dp+1)%dLen;
+          carryL[e]=wetL*0.38*ft*ft;carryR[e]=wetR*0.38*ft*ft;
+        }
+      }
       totalFrames+=chunkLen;cur.buf=null;await pushChunkToEncoder(chunkL,chunkR);cur=next;inFade=outFade;
     }
+
+    await pushChunkToEncoder(new Float32Array(master.LA),new Float32Array(master.LA));
 
     barFill.style.width='96%';progressSub.textContent=t('finalizing');
     if(useMp3){
       finalExt='mp3';finalMime='audio/mpeg';
-      if(mp3Worker){await pendingEncode;const rawMp3=await mp3Worker.flush(remL,remR);mp3Worker.close();mp3Worker=null;finalBlob=new Blob([buildId3v23Tag(autoTitle,'FMix Music','FMix Music',coverBytes),rawMp3],{type:'audio/mpeg'})}
-      else{if(remL.length>0){const mb=enc.encodeBuffer(remL,remR);if(mb.length>0)mp3Parts.push(new Int8Array(mb))}const eb=enc.flush();if(eb.length>0)mp3Parts.push(new Int8Array(eb));finalBlob=new Blob(mp3Parts,{type:'audio/mpeg'})}
+      if(mp3Worker){
+        await pendingEncode;const rawMp3=await mp3Worker.flush(remL,remR);mp3Worker.close();mp3Worker=null;
+        finalBlob=new Blob([buildId3v23Tag(autoTitle,'FMix Music','FMix Music',coverBytes),rawMp3],{type:'audio/mpeg'});
+      }else{
+        if(remL.length>0){const mb=enc.encodeBuffer(remL,remR);if(mb.length>0)mp3Parts.push(new Int8Array(mb))}
+        const eb=enc.flush();if(eb.length>0)mp3Parts.push(new Int8Array(eb));
+        finalBlob=new Blob(mp3Parts,{type:'audio/mpeg'});
+      }
     }else{
-      const listChunk=buildWavListChunk(autoTitle,allTitles);wavParts[0]=buildWavHeader(totalWavPcmBytes,listChunk.length,sampleRate);wavParts.push(listChunk);
+      const listChunk=buildWavListChunk(autoTitle,allTitles);
+      wavParts[0]=buildWavHeader(totalWavPcmBytes,listChunk.length,sampleRate);
+      wavParts.push(listChunk);
       finalExt='wav';finalMime='audio/wav';finalBlob=new Blob(wavParts,{type:'audio/wav'});
     }
 
@@ -649,6 +845,203 @@ btnMake.addEventListener('click',async()=>{
     showError(t('errAudio'));
   }finally{if(audioCtx)audioCtx.close().catch(()=>{})}
 });
+
+/* =========================================================
+   MP3 WORKER, ID3 TAGS, WAV METADATA & COVER / POSTER
+   ========================================================= */
+function startMp3Worker(sr,kbps){
+  return new Promise((resolve,reject)=>{
+    try{
+      const lameUrl=new URL('lamejs.iife.js',location.href).href;
+      const code=`
+        importScripts(${JSON.stringify(lameUrl)});
+        var enc=new lamejs.Mp3Encoder(2,${sr},${kbps});
+        var chunks=[];
+        self.onmessage=function(e){
+          var d=e.data;
+          if(d.type==='enc'){
+            var L=new Int16Array(d.L),R=new Int16Array(d.R),STEP=1152*128;
+            for(var p=0;p<L.length;p+=STEP){
+              var mb=enc.encodeBuffer(L.subarray(p,Math.min(L.length,p+STEP)),R.subarray(p,Math.min(R.length,p+STEP)));
+              if(mb.length>0)chunks.push(new Uint8Array(mb));
+            }
+            self.postMessage({id:d.id});
+          }else if(d.type==='flush'){
+            var L=new Int16Array(d.L),R=new Int16Array(d.R);
+            if(L.length>0){var mb=enc.encodeBuffer(L,R);if(mb.length>0)chunks.push(new Uint8Array(mb))}
+            var eb=enc.flush();if(eb.length>0)chunks.push(new Uint8Array(eb));
+            var tot=0;for(var i=0;i<chunks.length;i++)tot+=chunks[i].byteLength;
+            var out=new Uint8Array(tot),off=0;
+            for(var i=0;i<chunks.length;i++){out.set(chunks[i],off);off+=chunks[i].byteLength}
+            chunks=[];
+            self.postMessage({id:d.id,buf:out.buffer},[out.buffer]);
+          }
+        };
+        self.postMessage({ready:true});
+      `;
+      const bUrl=URL.createObjectURL(new Blob([code],{type:'application/javascript'}));
+      const w=new Worker(bUrl);
+      const timer=setTimeout(()=>{try{w.terminate()}catch(e){}URL.revokeObjectURL(bUrl);reject(new Error('timeout'))},1500);
+      let msgId=1;const pending=new Map();
+      w.onerror=err=>{clearTimeout(timer);try{w.terminate()}catch(e){}URL.revokeObjectURL(bUrl);reject(err)};
+      w.onmessage=e=>{
+        if(e.data?.ready){
+          clearTimeout(timer);
+          resolve({
+            encode:(L,R)=>new Promise(res=>{const id=msgId++;pending.set(id,res);w.postMessage({type:'enc',id,L:L.buffer,R:R.buffer},[L.buffer,R.buffer])}),
+            flush:(L,R)=>new Promise(res=>{const id=msgId++;pending.set(id,res);w.postMessage({type:'flush',id,L:L.buffer,R:R.buffer},[L.buffer,R.buffer])}),
+            close:()=>{w.terminate();URL.revokeObjectURL(bUrl)}
+          });
+          return;
+        }
+        const cb=pending.get(e.data?.id);
+        if(cb){pending.delete(e.data.id);cb(e.data.buf?new Uint8Array(e.data.buf):null)}
+      };
+    }catch(err){reject(err)}
+  });
+}
+
+function loadImgSafe(src){
+  return new Promise(res=>{
+    const im=new Image();im.crossOrigin='anonymous';
+    const tm=setTimeout(()=>res(null),900);
+    im.onload=()=>{clearTimeout(tm);res(im)};
+    im.onerror=()=>{clearTimeout(tm);res(null)};
+    im.src=src;
+  });
+}
+
+async function makeCoverJpeg(){
+  const c=document.createElement('canvas');c.width=600;c.height=600;
+  const ctx=c.getContext('2d'),im=await loadImgSafe('img.png');
+  const g=ctx.createLinearGradient(0,0,600,600);
+  g.addColorStop(0,'#1e293b');g.addColorStop(0.5,'#0b0f19');g.addColorStop(1,'#ea580c');
+  ctx.fillStyle=g;ctx.fillRect(0,0,600,600);
+  if(im){
+    ctx.drawImage(im,0,0,600,600);
+  }else{
+    ctx.fillStyle='rgba(249,115,22,0.18)';ctx.beginPath();ctx.arc(300,300,220,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#f97316';ctx.font='900 120px sans-serif';ctx.textAlign='center';ctx.fillText('FMix',300,320);
+    ctx.fillStyle='#f1f5f9';ctx.font='700 34px sans-serif';ctx.fillText('HI-FI PRO',300,380);
+  }
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.9));
+  if(coverUrlCache)URL.revokeObjectURL(coverUrlCache);
+  coverUrlCache=URL.createObjectURL(blob);
+  coverThumb.src=coverUrlCache;
+  return new Uint8Array(await blob.arrayBuffer());
+}
+
+function encUtf16LE(str){
+  const out=new Uint8Array(str.length*2+2);out[0]=0xFF;out[1]=0xFE;
+  for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);out[2+i*2]=c&0xFF;out[3+i*2]=(c>>8)&0xFF}
+  return out;
+}
+function id3TextFrame(id,str){
+  const txt=encUtf16LE(str),pay=new Uint8Array(1+txt.length);
+  pay[0]=1;pay.set(txt,1);
+  const fr=new Uint8Array(10+pay.length);
+  for(let i=0;i<4;i++)fr[i]=id.charCodeAt(i);
+  const sz=pay.length;
+  fr[4]=(sz>>>24)&0xFF;fr[5]=(sz>>>16)&0xFF;fr[6]=(sz>>>8)&0xFF;fr[7]=sz&0xFF;
+  fr.set(pay,10);return fr;
+}
+function buildId3v23Tag(title,artist,album,coverBytes){
+  const frames=[id3TextFrame('TIT2',title),id3TextFrame('TPE1',artist),id3TextFrame('TALB',album)];
+  if(coverBytes&&coverBytes.length){
+    const mime='image/jpeg',pay=new Uint8Array(1+mime.length+1+1+1+coverBytes.length);
+    let o=0;pay[o++]=0;
+    for(let i=0;i<mime.length;i++)pay[o++]=mime.charCodeAt(i);
+    pay[o++]=0;pay[o++]=3;pay[o++]=0;pay.set(coverBytes,o);
+    const fr=new Uint8Array(10+pay.length),sz=pay.length;
+    'APIC'.split('').forEach((ch,i)=>fr[i]=ch.charCodeAt(0));
+    fr[4]=(sz>>>24)&0xFF;fr[5]=(sz>>>16)&0xFF;fr[6]=(sz>>>8)&0xFF;fr[7]=sz&0xFF;
+    fr.set(pay,10);frames.push(fr);
+  }
+  const bodyLen=frames.reduce((s,f)=>s+f.length,0),tag=new Uint8Array(10+bodyLen);
+  tag[0]=0x49;tag[1]=0x44;tag[2]=0x33;tag[3]=3;tag[4]=0;tag[5]=0;
+  tag[6]=(bodyLen>>>21)&0x7F;tag[7]=(bodyLen>>>14)&0x7F;tag[8]=(bodyLen>>>7)&0x7F;tag[9]=bodyLen&0x7F;
+  let off=10;for(const f of frames){tag.set(f,off);off+=f.length}
+  return tag;
+}
+
+function writeAscii(dv,off,str){for(let i=0;i<str.length;i++)dv.setUint8(off+i,str.charCodeAt(i))}
+function buildWavListChunk(title,comment){
+  const enc=new TextEncoder();
+  const sub=(id,txt)=>{const b=enc.encode(txt+'\0'),pad=b.length%2,arr=new Uint8Array(8+b.length+pad),dv=new DataView(arr.buffer);writeAscii(dv,0,id);dv.setUint32(4,b.length,true);arr.set(b,8);return arr};
+  const c1=sub('INAM',title),c2=sub('IART','FMix Music'),c3=sub('ICMT',comment);
+  const tot=4+c1.length+c2.length+c3.length,out=new Uint8Array(8+tot),dv=new DataView(out.buffer);
+  writeAscii(dv,0,'LIST');dv.setUint32(4,tot,true);writeAscii(dv,8,'INFO');
+  out.set(c1,12);out.set(c2,12+c1.length);out.set(c3,12+c1.length+c2.length);
+  return out;
+}
+function buildWavHeader(pcmBytes,listBytes,sr){
+  const buf=new ArrayBuffer(44),dv=new DataView(buf);
+  writeAscii(dv,0,'RIFF');dv.setUint32(4,36+pcmBytes+listBytes,true);writeAscii(dv,8,'WAVE');
+  writeAscii(dv,12,'fmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,2,true);
+  dv.setUint32(24,sr,true);dv.setUint32(28,sr*4,true);dv.setUint16(32,4,true);dv.setUint16(34,16,true);
+  writeAscii(dv,36,'data');dv.setUint32(40,pcmBytes,true);
+  return new Uint8Array(buf);
+}
+
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+}
+function wrapText(ctx,text,x,y,maxW,lh,maxLines){
+  const words=String(text||'').split(' ');let line='',lines=[];
+  for(const w of words){
+    const test=line?line+' '+w:w;
+    if(ctx.measureText(test).width>maxW&&line){lines.push(line);line=w}else{line=test}
+  }
+  if(line)lines.push(line);
+  lines.slice(0,maxLines||3).forEach((ln,i)=>ctx.fillText(ln,x,y+i*lh));
+}
+
+async function makePromoPosterJpeg(mixTitle,trackCount,durStr){
+  const c=document.createElement('canvas');c.width=1080;c.height=1350;
+  const ctx=c.getContext('2d');
+  const bg=ctx.createLinearGradient(0,0,0,1350);
+  bg.addColorStop(0,'#172036');bg.addColorStop(0.55,'#0b0f19');bg.addColorStop(1,'#1a0d05');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,1080,1350);
+
+  const glow=ctx.createRadialGradient(540,360,40,540,360,520);
+  glow.addColorStop(0,'rgba(249,115,22,0.34)');glow.addColorStop(1,'rgba(249,115,22,0)');
+  ctx.fillStyle=glow;ctx.fillRect(0,0,1080,900);
+
+  const im=await loadImgSafe('img.png');
+  ctx.save();roundRect(ctx,70,70,130,130,28);ctx.clip();
+  if(im){ctx.drawImage(im,70,70,130,130)}
+  else{ctx.fillStyle='#ea580c';ctx.fillRect(70,70,130,130);ctx.fillStyle='#fff';ctx.font='900 44px sans-serif';ctx.textAlign='center';ctx.fillText('FMix',135,150)}
+  ctx.restore();
+
+  ctx.textAlign='left';ctx.fillStyle='#f8fafc';ctx.font='900 50px sans-serif';ctx.fillText('FMix Music',225,130);
+  ctx.fillStyle='#fb923c';ctx.font='700 28px sans-serif';ctx.fillText(t('pAppSub'),225,172);
+
+  ctx.fillStyle='#ffffff';ctx.font='900 62px sans-serif';ctx.fillText(t('pHead1'),70,295);
+  ctx.fillStyle='#f97316';ctx.fillText(t('pHead2'),70,370);
+
+  ctx.fillStyle='rgba(27,36,56,0.92)';roundRect(ctx,70,430,940,580,36);ctx.fill();
+  ctx.strokeStyle='rgba(249,115,22,0.45)';ctx.lineWidth=3;ctx.stroke();
+
+  ctx.fillStyle='#94a3b8';ctx.font='700 26px sans-serif';ctx.fillText(t('pCardTitle').toUpperCase(),120,495);
+  ctx.fillStyle='#ffffff';ctx.font='800 46px sans-serif';wrapText(ctx,mixTitle,120,565,840,56,2);
+
+  ctx.fillStyle='rgba(249,115,22,0.18)';roundRect(ctx,120,715,840,76,20);ctx.fill();
+  ctx.fillStyle='#fb923c';ctx.font='800 32px sans-serif';
+  ctx.fillText(`🎧 ${trackCount} ${trackCount===1?t('one'):t('many')} ${t('pMixed')}   •   ⏱️ ${durStr}`,150,765);
+
+  const chipList=tracks.slice(0,5).map((tr,i)=>`${String(i+1).padStart(2,'0')}. ${extractCleanSongTitle(tr.name)||tr.name}`);
+  ctx.fillStyle='#cbd5e1';ctx.font='600 26px sans-serif';
+  chipList.forEach((line,idx)=>ctx.fillText(line.slice(0,48),120,842+idx*34));
+
+  ctx.textAlign='center';ctx.fillStyle='#fb923c';ctx.font='700 25px sans-serif';ctx.fillText(t('pPill'),540,1080);
+
+  ctx.fillStyle='#22c55e';roundRect(ctx,180,1125,720,92,46);ctx.fill();
+  ctx.fillStyle='#ffffff';ctx.font='900 34px sans-serif';ctx.fillText(`📲 ${t('pLeftBtn')}`,540,1184);
+
+  ctx.fillStyle='#94a3b8';ctx.font='600 25px sans-serif';ctx.fillText(t('pFoot'),540,1290);
+  return await new Promise(r=>c.toBlob(r,'image/jpeg',0.92));
+}
 
 function u8ToB64(u8){let b='';for(let i=0;i<u8.length;i+=0x8000)b+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(b)}
 function upSaveProg(p,l){saveProgressWrap.style.display='block';saveBarFill.style.width=`${p}%`;saveProgPct.textContent=`${p}%`;if(l)saveProgLabel.textContent=l}
