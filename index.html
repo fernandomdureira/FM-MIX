@@ -585,7 +585,8 @@ function createFastMaster(fs){
 
         const lowM=0.5*(lowL+lowR),lowS=0.125*(lowL-lowR);
         const hiM=0.5*(hiL+hiR),hiS=0.575*(hiL-hiR);
-        let l=(lowM+lowS)+(hiM+hiS),r=(lowM-lowS)+(hiM-hiS);
+        let l=(lowM+lowS)+(hiM+hiS),r=(lowM-lowS)+(hiM-hiR+hiR-hiS);
+        r=(lowM-lowS)+(hiM-hiS);
 
         const pk=l>0?(r>0?(l>r?l:r):(l>-r?l:-r)):(r>0?(-l>r?-l:r):(-l>-r?-l:-r));
         compEnv+=(pk>compEnv?compAtk:compRel)*(pk-compEnv);
@@ -733,30 +734,29 @@ btnMake.addEventListener('click',async()=>{
     const master=createFastMaster(sampleRate);
 
     async function pushChunkToEncoder(cL,cR){
-      const len=cL.length;
+      const len=cL.length;if(len===0)return;
       if(!useMp3){
         const pcm=new Int16Array(len*2);
         master.processBlock(cL,cR,pcm,pcm,0,true);
         const bytes=new Uint8Array(pcm.buffer);wavParts.push(bytes);totalWavPcmBytes+=bytes.byteLength;return;
       }
       const tot=remL.length+len,full=Math.floor(tot/1152)*1152;
+      if(full===0){
+        const newRemL=new Int16Array(tot),newRemR=new Int16Array(tot);
+        if(remL.length){newRemL.set(remL,0);newRemR.set(remR,0)}
+        master.processBlock(cL,cR,newRemL,newRemR,remL.length,false);
+        remL=newRemL;remR=newRemR;return;
+      }
       const sendL=new Int16Array(full),sendR=new Int16Array(full);
       if(remL.length){sendL.set(remL,0);sendR.set(remR,0)}
       const fitLen=full-remL.length;
-      if(fitLen>0){
-        master.processBlock(cL.subarray(0,fitLen),cR.subarray(0,fitLen),sendL,sendR,remL.length,false);
-      }
+      master.processBlock(cL.subarray(0,fitLen),cR.subarray(0,fitLen),sendL,sendR,remL.length,false);
       const remCnt=tot-full;
       const newRemL=new Int16Array(remCnt),newRemR=new Int16Array(remCnt);
       if(remCnt>0){
-        if(fitLen<0){
-          newRemL.set(remL.subarray(full));newRemR.set(remR.subarray(full));
-        }else{
-          master.processBlock(cL.subarray(fitLen),cR.subarray(fitLen),newRemL,newRemR,0,false);
-        }
+        master.processBlock(cL.subarray(fitLen),cR.subarray(fitLen),newRemL,newRemR,0,false);
       }
       remL=newRemL;remR=newRemR;
-      if(full===0)return;
       if(mp3Worker){await pendingEncode;pendingEncode=mp3Worker.encode(sendL,sendR)}
       else{
         const STEP=1152*128;let lastY=performance.now();
@@ -767,7 +767,6 @@ btnMake.addEventListener('click',async()=>{
     const fadeMax=Math.floor(7.5*sampleRate),tailMax=Math.floor(1.5*sampleRate);
     progressSub.textContent=`${t('loading1')} ${N}...`;
 
-    // Decodificação antecipada em paralelo da primeira e próxima faixa
     let decPromise=tracks[0].file.arrayBuffer().then(ab=>audioCtx.decodeAudioData(ab));
     let cur=analyzeTrackClip(await decPromise,0,sampleRate),inFade=0,carryL=null,carryR=null,totalFrames=0;
 
@@ -914,6 +913,7 @@ async function startMp3Worker(sr,kbps){
     try{
       const head=lameSrcCache?lameSrcCache:`importScripts(${JSON.stringify(new URL('lamejs.iife.js',location.href).href)});`;
       const code=`
+        var window=self;
         ${head}
         var enc=new lamejs.Mp3Encoder(2,${sr},${kbps});
         var chunks=[];
