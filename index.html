@@ -1139,18 +1139,22 @@ async function startMp3Worker(sr,kbps){
 
 function loadImgSafe(src){
   return new Promise(res=>{
-    const im=new Image();im.crossOrigin='anonymous';
-    const tm=setTimeout(()=>res(null),1200);
+    const im=new Image();
+    const tm=setTimeout(()=>res(null),2000);
     im.onload=()=>{clearTimeout(tm);res(im)};
     im.onerror=()=>{clearTimeout(tm);res(null)};
     im.src=src;
   });
 }
 
+async function getMascotCoverImage(){
+  return (await loadImgSafe('capa.jpg'))||(await loadImgSafe('capa.png'))||(await loadImgSafe('img.png'));
+}
+
 async function makeCoverJpeg(){
   const c=document.createElement('canvas');c.width=600;c.height=600;
   const ctx=c.getContext('2d');
-  const im=(await loadImgSafe('capa.jpg'))||(await loadImgSafe('capa.png'))||(await loadImgSafe('img.png'));
+  const im=await getMascotCoverImage();
   const g=ctx.createLinearGradient(0,0,600,600);
   g.addColorStop(0,'#1e293b');g.addColorStop(0.5,'#0b0f19');g.addColorStop(1,'#ea580c');
   ctx.fillStyle=g;ctx.fillRect(0,0,600,600);
@@ -1246,7 +1250,7 @@ async function makePromoPosterJpeg(mixTitle,trackCount,durStr,durSec){
   });
 
   const im=await loadImgSafe('img.png');
-  const imCover=(await loadImgSafe('capa.jpg'))||(await loadImgSafe('capa.png'))||im;
+  const imCover=await getMascotCoverImage();
   ctx.font='900 46px sans-serif';
   const titleW=ctx.measureText('FMix Music').width;
   const hdrStart=Math.round((1080-(84+18+titleW+14+34))/2);
