@@ -208,6 +208,7 @@ audio{width:100%;display:block;border-radius:8px}
 </div>
 
 <script src="lamejs.iife.js"></script>
+<script src="WasmMediaEncoder.min.js"></script>
 <script>
 const I18N={
   pt:{
@@ -342,7 +343,7 @@ const I18N={
 
 function detectLang(){
   try{const saved=localStorage.getItem('fmmix_lang');if(saved&&I18N[saved])return saved}catch(e){}
-    const nav=(navigator.language||'en').toLowerCase().slice(0,2);
+  const nav=(navigator.language||'en').toLowerCase().slice(0,2);
   if(I18N[nav])return nav;
   return 'en';
 }
@@ -547,7 +548,7 @@ function estimateBeatSec(ch,sr,startS,endS){
     env[i]=Math.max(0,e-prev);prev=e;
   }
   const minLag=Math.floor((60/165)/0.02),maxLag=Math.min(nF-10,Math.floor((60/68)/0.02));
-    let bestLag=Math.floor(0.5/0.02),bestCorr=0;
+  let bestLag=Math.floor(0.5/0.02),bestCorr=0;
   for(let lag=minLag;lag<=maxLag;lag++){
     let sum=0;for(let i=0;i<nF-lag;i+=2)sum+=env[i]*env[i+lag];
     if(sum>bestCorr){bestCorr=sum;bestLag=lag}
@@ -581,10 +582,25 @@ function analyzeTrackClip(buf,idx,targetSr){
     if(Math.max(Math.abs(ch0[i]),Math.abs(ch1[i]))>0.012){endS=Math.min(ch0.length-1,i+Math.floor(sr*0.20));break}
   }
 
-  const maxAvail=Math.max(0.5,(ch0.length/sr)-cueIn);
-  const rawEnd=endS/sr,avail=Math.min(maxAvail,Math.max(1.0,rawEnd-cueIn));
+  const rawEnd=endS/sr;
 
-  // Regra atualizada: toca até 3 minutos (180s)! Músicas mais curtas tocam completas até ao fim.
+  // A partir da 2.ª música (idx > 0), avança 15s encaixando na batida mais próxima
+  if(idx>0){
+    const cleanLen=rawEnd-cueIn;
+    if(cleanLen>14){
+      const skipSec=cleanLen>25?15:Math.max(0,cleanLen-10);
+      if(skipSec>0){
+        const targetCue=cueIn+skipSec;
+        const snapped=snapCueToBeat(ch0,sr,targetCue,0.55,0.55);
+        cueIn=(snapped>=targetCue-0.7&&snapped<=targetCue+0.7&&snapped<rawEnd-8)?snapped:targetCue;
+      }
+    }
+  }
+
+  const maxAvail=Math.max(0.5,(ch0.length/sr)-cueIn);
+  const avail=Math.min(maxAvail,Math.max(1.0,rawEnd-cueIn));
+
+  // Toca até 3 minutos (180s)! Músicas mais curtas tocam completas até ao fim.
   let playDur=Math.min(180,avail);
   if(avail>181.5){
     const snappedEnd=snapCueToBeat(ch0,sr,cueIn+180,1.2,1.2);
@@ -606,18 +622,30 @@ btnMake.addEventListener('click',async()=>{
   setupCard.style.display='none';resultBox.style.display='none';progressBox.style.display='block';progressSub.textContent=t('progPrep');barFill.style.width='4%';
   let audioCtx=null,mp3Worker=null;
   try{
-    const useMp3=(outFormat==='mp3'&&typeof lamejs!=='undefined'&&lamejs.Mp3Encoder),sampleRate=44100;
+    const hasWasm=typeof WasmMediaEncoder!=='undefined';
+    const hasLame=typeof lamejs!=='undefined'&&lamejs.Mp3Encoder;
+    const useMp3=(outFormat==='mp3'&&(hasWasm||hasLame)),sampleRate=44100;
     const AC=window.AudioContext||window.webkitAudioContext;
     try{audioCtx=new AC({sampleRate})}catch(e){audioCtx=new AC()}
     const autoTitle=generateSmartMixName(tracks),allTitles=tracks.map(tr=>extractCleanSongTitle(tr.name)||tr.name).join(' • '),coverBytes=await makeCoverJpeg();
     let enc=null,mp3Parts=null,wavParts=null,totalWavPcmBytes=0;
     if(useMp3){
-      mp3Worker=await startMp3Worker(sampleRate,256).catch(()=>null);
-      if(!mp3Worker){enc=new lamejs.Mp3Encoder(2,sampleRate,256);mp3Parts=[buildId3v23Tag(autoTitle,'FMix Music','FMix Music',coverBytes)]}
+      mp3Worker=await startFastMp3Worker(sampleRate,256).catch(()=>null);
+      if(!mp3Worker&&hasLame){enc=new lamejs.Mp3Encoder(2,sampleRate,256);mp3Parts=[buildId3v23Tag(autoTitle,'FMix Music','FMix Music',coverBytes)]}
+      if(!mp3Worker&&!enc)throw new Error('Sem encoder MP3');
     }else{wavParts=[null]}
     let remL=new Int16Array(0),remR=new Int16Array(0),pendingEncode=Promise.resolve();
 
-    // Limitador de saída transparente: som 100% puro e sem oscilações
+    // Limitador de saída transparente para Float32 (WebAssembly)
+    function clipPureFloat(cL,cR){
+      const len=cL.length;
+      for(let j=0;j<len;j++){
+        if(cL[j]>0.985)cL[j]=0.985;else if(cL[j]<-0.985)cL[j]=-0.985;
+        if(cR[j]>0.985)cR[j]=0.985;else if(cR[j]<-0.985)cR[j]=-0.985;
+      }
+    }
+
+    // Limitador de saída transparente para Int16 (WAV / lamejs fallback)
     function processPureBlock(cL,cR,outL,outR,off,interleaved){
       const len=cL.length;
       for(let j=0;j<len;j++){
@@ -640,6 +668,14 @@ btnMake.addEventListener('click',async()=>{
         const pcm=new Int16Array(len*2);
         processPureBlock(cL,cR,pcm,pcm,0,true);
         const bytes=new Uint8Array(pcm.buffer);wavParts.push(bytes);totalWavPcmBytes+=bytes.byteLength;return;
+      }
+      if(mp3Worker&&mp3Worker.isWasm){
+        clipPureFloat(cL,cR);
+        const fL=(cL.byteOffset===0&&cL.byteLength===cL.buffer.byteLength)?cL:new Float32Array(cL);
+        const fR=(cR.byteOffset===0&&cR.byteLength===cR.buffer.byteLength)?cR:new Float32Array(cR);
+        await pendingEncode;
+        pendingEncode=mp3Worker.encode(fL,fR);
+        return;
       }
       const tot=remL.length+len,full=Math.floor(tot/1152)*1152;
       if(full===0){
@@ -673,7 +709,7 @@ btnMake.addEventListener('click',async()=>{
 
     for(let i=0;i<N;i++){
       progressSub.textContent=`${t('mixing')} ${i+1} ${t('of')} ${N}: ${tracks[i].name}`;
-      barFill.style.width=`${8+Math.round((i/N)*84)}%`;
+      barFill.style.width=`${6+Math.round((i/N)*84)}%`;
 
       let nextDecPromise=(i+1<N)?tracks[i+1].file.arrayBuffer().then(ab=>audioCtx.decodeAudioData(ab)):null;
       let next=nextDecPromise?analyzeTrackClip(await nextDecPromise,i+1,sampleRate):null;
@@ -715,7 +751,7 @@ btnMake.addEventListener('click',async()=>{
         }
       }
 
-      // 2. Transição Slam/Power Drop: A 1.ª vai diminuindo no eco e a 2.ª entra JÁ A 100% NO MÁXIMO
+      // 2. Transição Slam/Power Drop: A 1.ª vai diminuindo no eco e a 2.ª entra suavemente até 100%
       const nL=next?next.buf.getChannelData(0):null,nR=next?(next.buf.numberOfChannels>1?next.buf.getChannelData(1):nL):null,nMax=nL?nL.length-1:0,nRatio=next?(next.sr/sampleRate):1;
       const echoSec=Math.max(0.20,Math.min(0.48,cur.beatSec*0.5)),dLen=Math.floor(echoSec*sampleRate);
       const dL=new Float32Array(dLen),dR=new Float32Array(dLen);
@@ -739,7 +775,7 @@ btnMake.addEventListener('click',async()=>{
         const tt=(k-fadeStartK)/Math.max(1,outFade);
 
         if(next){
-          // --- A 2.ª MÚSICA ENTRA JÁ TOCANDO NO MÁXIMO (100% VOLUME ORIGINAL, SEM BAIXAR) ---
+          // --- A 2.ª MÚSICA ENTRA COM SUBIDA GRADUAL ATÉ 100% ---
           const noff=(k-fadeStartK)*nRatio,npos=next.startFrame+(noff<next.frameCount-1?noff:next.frameCount-1);
           const ni0=npos|0,nf=npos-ni0,ni1=ni0<nMax?ni0+1:nMax;
           const nvL=(nL[ni0]+nf*(nL[ni1]-nL[ni0]))*next.gain;
@@ -802,16 +838,19 @@ btnMake.addEventListener('click',async()=>{
           const wL=dL[dp],wR=dR[dp];
           dL[dp]=wR*0.30;dR[dp]=wL*0.30;dp=(dp+1)%dLen;
           chunkL[baseLen+e]+=wL*0.55*ft;chunkR[baseLen+e]+=wR*0.55*ft;
-                  }
+        }
       }
       totalFrames+=chunkLen;cur.buf=null;await pushChunkToEncoder(chunkL,chunkR);cur=next;inFade=outFade;
     }
 
-    barFill.style.width='96%';progressSub.textContent=t('finalizing');
+    barFill.style.width='92%';progressSub.textContent=t('finalizing');
     if(useMp3){
       finalExt='mp3';finalMime='audio/mpeg';
       if(mp3Worker){
-        await pendingEncode;const rawMp3=await mp3Worker.flush(remL,remR);mp3Worker.close();mp3Worker=null;
+        await pendingEncode;
+        barFill.style.width='96%';
+        const rawMp3=mp3Worker.isWasm?await mp3Worker.flush():await mp3Worker.flush(remL,remR);
+        mp3Worker.close();mp3Worker=null;
         finalBlob=new Blob([buildId3v23Tag(autoTitle,'FMix Music','FMix Music',coverBytes),rawMp3],{type:'audio/mpeg'});
       }else{
         if(remL.length>0){const mb=enc.encodeBuffer(remL,remR);if(mb.length>0)mp3Parts.push(new Int8Array(mb))}
@@ -838,6 +877,77 @@ btnMake.addEventListener('click',async()=>{
     showError(t('errAudio'));
   }finally{if(audioCtx)audioCtx.close().catch(()=>{})}
 });
+
+async function startFastMp3Worker(sr,kbps){
+  // 1. Motor principal: WebAssembly LAME (5x a 10x mais rápido)
+  try{
+    const [jsResp,wasmResp]=await Promise.all([fetch('WasmMediaEncoder.min.js'),fetch('mp3.wasm')]);
+    if(jsResp.ok&&wasmResp.ok){
+      const jsCode=await jsResp.text(),wasmBuf=await wasmResp.arrayBuffer();
+      const worker=await new Promise((resolve,reject)=>{
+        try{
+          const code=`
+            var window=self;
+            ${jsCode}
+            var enc=null,chunks=[];
+            self.onmessage=function(e){
+              var d=e.data;
+              if(d.type==='init'){
+                WasmMediaEncoder.createEncoder('audio/mpeg',d.wasmBuf).then(function(encoder){
+                  enc=encoder;
+                  enc.configure({sampleRate:d.sr,channels:2,bitrate:d.kbps});
+                  self.postMessage({ready:true});
+                }).catch(function(err){
+                  self.postMessage({initErr:String(err&&err.message||err||'wasm err')});
+                });
+              }else if(d.type==='enc'){
+                var L=new Float32Array(d.L),R=new Float32Array(d.R),STEP=44100*4;
+                for(var p=0;p<L.length;p+=STEP){
+                  var end=Math.min(L.length,p+STEP);
+                  var mb=enc.encode([L.subarray(p,end),R.subarray(p,end)]);
+                  if(mb&&mb.length>0)chunks.push(mb.slice());
+                }
+                self.postMessage({id:d.id});
+              }else if(d.type==='flush'){
+                var tail=enc.finalize();
+                if(tail&&tail.length>0)chunks.push(tail.slice());
+                var tot=0;for(var i=0;i<chunks.length;i++)tot+=chunks[i].byteLength;
+                var out=new Uint8Array(tot),off=0;
+                for(var i=0;i<chunks.length;i++){out.set(chunks[i],off);off+=chunks[i].byteLength}
+                chunks=[];
+                self.postMessage({id:d.id,buf:out.buffer},[out.buffer]);
+              }
+            };
+          `;
+          const bUrl=URL.createObjectURL(new Blob([code],{type:'application/javascript'}));
+          const w=new Worker(bUrl);
+          const timer=setTimeout(()=>{try{w.terminate()}catch(e){}URL.revokeObjectURL(bUrl);reject(new Error('wasm timeout'))},6000);
+          let msgId=1;const pending=new Map();
+          w.onerror=err=>{clearTimeout(timer);try{w.terminate()}catch(e){}URL.revokeObjectURL(bUrl);reject(err)};
+          w.onmessage=e=>{
+            if(e.data?.initErr){clearTimeout(timer);try{w.terminate()}catch(e){}URL.revokeObjectURL(bUrl);reject(new Error(e.data.initErr));return}
+            if(e.data?.ready){
+              clearTimeout(timer);
+              resolve({
+                isWasm:true,
+                encode:(L,R)=>new Promise(res=>{const id=msgId++;pending.set(id,res);w.postMessage({type:'enc',id,L:L.buffer,R:R.buffer},[L.buffer,R.buffer])}),
+                flush:()=>new Promise(res=>{const id=msgId++;pending.set(id,res);w.postMessage({type:'flush',id})}),
+                close:()=>{w.terminate();URL.revokeObjectURL(bUrl)}
+              });
+              return;
+            }
+            const cb=pending.get(e.data?.id);
+            if(cb){pending.delete(e.data.id);cb(e.data.buf?new Uint8Array(e.data.buf):null)}
+          };
+          w.postMessage({type:'init',sr,kbps,wasmBuf},[wasmBuf]);
+        }catch(err){reject(err)}
+      });
+      return worker;
+    }
+  }catch(e){}
+  // 2. Plano B automático: lamejs Worker
+  return await startMp3Worker(sr,kbps);
+}
 
 let lameSrcCache=null;
 async function startMp3Worker(sr,kbps){
@@ -879,13 +989,14 @@ async function startMp3Worker(sr,kbps){
       `;
       const bUrl=URL.createObjectURL(new Blob([code],{type:'application/javascript'}));
       const w=new Worker(bUrl);
-      const timer=setTimeout(()=>{try{w.terminate()}catch(e){}URL.revokeObjectURL(bUrl);reject(new Error('timeout'))},2000);
+      const timer=setTimeout(()=>{try{w.terminate()}catch(e){}URL.revokeObjectURL(bUrl);reject(new Error('timeout'))},6000);
       let msgId=1;const pending=new Map();
       w.onerror=err=>{clearTimeout(timer);try{w.terminate()}catch(e){}URL.revokeObjectURL(bUrl);reject(err)};
       w.onmessage=e=>{
         if(e.data?.ready){
           clearTimeout(timer);
           resolve({
+            isWasm:false,
             encode:(L,R)=>new Promise(res=>{const id=msgId++;pending.set(id,res);w.postMessage({type:'enc',id,L:L.buffer,R:R.buffer},[L.buffer,R.buffer])}),
             flush:(L,R)=>new Promise(res=>{const id=msgId++;pending.set(id,res);w.postMessage({type:'flush',id,L:L.buffer,R:R.buffer},[L.buffer,R.buffer])}),
             close:()=>{w.terminate();URL.revokeObjectURL(bUrl)}
@@ -902,7 +1013,7 @@ async function startMp3Worker(sr,kbps){
 function loadImgSafe(src){
   return new Promise(res=>{
     const im=new Image();im.crossOrigin='anonymous';
-    const tm=setTimeout(()=>res(null),900);
+    const tm=setTimeout(()=>res(null),1200);
     im.onload=()=>{clearTimeout(tm);res(im)};
     im.onerror=()=>{clearTimeout(tm);res(null)};
     im.src=src;
@@ -911,7 +1022,8 @@ function loadImgSafe(src){
 
 async function makeCoverJpeg(){
   const c=document.createElement('canvas');c.width=600;c.height=600;
-  const ctx=c.getContext('2d'),im=await loadImgSafe('img.png');
+  const ctx=c.getContext('2d');
+  const im=(await loadImgSafe('capa.jpg'))||(await loadImgSafe('capa.png'))||(await loadImgSafe('img.png'));
   const g=ctx.createLinearGradient(0,0,600,600);
   g.addColorStop(0,'#1e293b');g.addColorStop(0.5,'#0b0f19');g.addColorStop(1,'#ea580c');
   ctx.fillStyle=g;ctx.fillRect(0,0,600,600);
@@ -1071,7 +1183,7 @@ async function makePromoPosterJpeg(mixTitle,trackCount,durStr,durSec){
 
   ctx.save();
   ctx.shadowColor='rgba(249,115,22,0.5)';ctx.shadowBlur=22;
-    ctx.fillStyle='#f97316';ctx.beginPath();ctx.arc(540,958,36,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#f97316';ctx.beginPath();ctx.arc(540,958,36,0,Math.PI*2);ctx.fill();
   ctx.restore();
   ctx.fillStyle='#ffffff';ctx.beginPath();ctx.moveTo(530,942);ctx.lineTo(558,958);ctx.lineTo(530,974);ctx.closePath();ctx.fill();
 
@@ -1196,4 +1308,3 @@ btnReset.addEventListener('click',()=>{audioPlayer.pause();resultBox.style.displ
 </script>
 </body>
 </html>
-  
