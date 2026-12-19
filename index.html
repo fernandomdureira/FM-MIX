@@ -31,10 +31,15 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
 .btn-clear{background:transparent;border:1px solid var(--border);color:var(--muted);padding:5px 10px;border-radius:8px;font-size:12px;cursor:pointer}
 .simple-list{display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto}
 .empty-list{text-align:center;padding:20px;background:var(--panel-2);border:1px dashed var(--border);border-radius:12px;font-size:13px;color:var(--muted)}
-.simple-item{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--panel-2);border:1px solid var(--border);padding:10px 12px;border-radius:10px;font-size:14px}
-.simple-name{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.simple-item{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--panel-2);border:1px solid var(--border);padding:10px 12px;border-radius:10px;font-size:14px;transition:border-color .2s ease,background .2s ease}
+.simple-item.dup{border-color:rgba(245,158,11,.72);background:linear-gradient(135deg,rgba(245,158,11,.13),rgba(27,36,56,.96))}
+.simple-name{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
 .simple-num{background:rgba(249,115,22,.16);color:var(--accent-2);font-weight:800;font-size:12px;padding:4px 7px;border-radius:6px;flex-shrink:0}
-.simple-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.simple-item.dup .simple-num{background:rgba(245,158,11,.24);color:#fbbf24}
+.simple-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.simple-item.dup .simple-text{color:#fde68a;font-weight:700}
+.dup-tag{background:rgba(245,158,11,.18);border:1px solid rgba(245,158,11,.52);color:#fbbf24;font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;flex-shrink:0;letter-spacing:.2px}
+#dupWarnBox{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;font-size:12px;font-weight:600;line-height:1.4;background:rgba(245,158,11,.11);border:1px solid rgba(245,158,11,.42);color:#fde68a}
 .item-btns{display:flex;align-items:center;gap:4px;flex-shrink:0}
 .mini-btn{background:var(--panel);border:1px solid var(--border);color:var(--text);width:28px;height:28px;border-radius:7px;font-size:12px;cursor:pointer;display:grid;place-items:center}
 .mini-btn.del{color:var(--muted)}.mini-btn.del:hover{color:var(--red);border-color:var(--red)}
@@ -124,6 +129,7 @@ audio{width:100%;display:block;border-radius:8px}
     <button type="button" class="btn-clear" id="btnClear">Limpar lista</button>
   </div>
   <div class="simple-list" id="trackList"></div>
+  <div id="dupWarnBox"></div>
   <div class="fmt-box">
     <span class="fmt-lbl" id="fmtLbl">Formato para salvar o mix:</span>
     <div class="fmt-grid">
@@ -217,6 +223,8 @@ const I18N={
     helperTxt:'Adicione suas músicas abaixo e crie o seu mix completo em poucos segundos.',
     listTitle:'LISTA DO MIX',clear:'Limpar lista',
     empty:'Nenhuma música na lista ainda. Escolha suas músicas acima!',
+    dupTag:'⚠️ Repetida',
+    dupWarn:'⚠️ Atenção: há músicas repetidas na lista (destacadas em amarelo). Podes remover se foi engano.',
     pickBtn:'🎵 + Adicionar Músicas da Biblioteca',
     fmtLbl:'Formato para salvar:',fmtMp3:'🎵 MP3 (Recomendado)',fmtWav:'💿 WAV',
     addTwo:'Adicione pelo menos 2 músicas',makeBtn:'🔥 Criar FMix',
@@ -249,6 +257,8 @@ const I18N={
     helperTxt:'Add your songs below and create your complete mix in seconds.',
     listTitle:'MIX PLAYLIST',clear:'Clear list',
     empty:'No songs added yet. Pick your songs above!',
+    dupTag:'⚠️ Duplicate',
+    dupWarn:'⚠️ Note: duplicate tracks found in the playlist (highlighted in amber). Remove if unintended.',
     pickBtn:'🎵 + Add Songs from Library',
     fmtLbl:'Save format:',fmtMp3:'🎵 MP3 (Recommended)',fmtWav:'💿 WAV',
     addTwo:'Add at least 2 tracks',makeBtn:'🔥 Create FMix',
@@ -281,6 +291,8 @@ const I18N={
     helperTxt:'Añade tus canciones abajo y crea tu mix completo en segundos.',
     listTitle:'LISTA DEL MIX',clear:'Limpiar lista',
     empty:'Aún no hay canciones. ¡Elige tu música arriba!',
+    dupTag:'⚠️ Repetida',
+    dupWarn:'⚠️ Atención: hay canciones repetidas en la lista (resaltadas en amarillo). Puedes quitarla si fue un error.',
     pickBtn:'🎵 + Añadir canciones de la biblioteca',
     fmtLbl:'Formato para guardar:',fmtMp3:'🎵 MP3 (Recomendado)',fmtWav:'💿 WAV',
     addTwo:'Añade al menos 2 canciones',makeBtn:'🔥 Crear FMix',
@@ -313,6 +325,8 @@ const I18N={
     helperTxt:'Ajoute tes musiques ci-dessous et crée ton mix complet en quelques secondes.',
     listTitle:'PLAYLIST DU MIX',clear:'Vider la liste',
     empty:'Aucune musique ajoutée. Choisis tes sons ci-dessus !',
+    dupTag:'⚠️ Doublon',
+    dupWarn:'⚠️ Attention : des titres en double sont dans la liste (en jaune ambre). Supprime si c’est une erreur.',
     pickBtn:'🎵 + Ajouter des morceaux de la bibliothèque',
     fmtLbl:'Format d’enregistrement :',fmtMp3:'🎵 MP3 (Recommandé)',fmtWav:'💿 WAV',
     addTwo:'Ajoute au menos 2 musiques',makeBtn:'🔥 Créer FMix',
@@ -353,7 +367,7 @@ function t(k){return(I18N[curLang]&&I18N[curLang][k])||I18N.pt[k]||k}
 const ADMOB_CFG={bannerId:'ca-app-pub-3940256099942544/6300978111',interstitialId:'ca-app-pub-3940256099942544/1033173712',isTesting:true};
 let tracks=[],outFormat='mp3',finalBlob=null,finalExt='mp3',finalMime='audio/mpeg',finalAudioUrl=null,cachedUri=null,cachedKey='',lastAdAt=0,coverUrlCache=null,lastMixDurStr='06:45',lastMixSec=405,posterBlob=null,posterUrl=null;
 const langSelect=document.getElementById('langSelect'),hdrSub=document.getElementById('hdrSub'),stepTitle=document.getElementById('stepTitle'),helperTxt=document.getElementById('helperTxt'),fmtLbl=document.getElementById('fmtLbl'),progTitle=document.getElementById('progTitle'),resTitle=document.getElementById('resTitle'),sumLbl=document.getElementById('sumLbl'),fnLbl=document.getElementById('fnLbl'),btnSaveTxt=document.getElementById('btnSaveTxt'),btnShareTxt=document.getElementById('btnShareTxt'),btnResetTxt=document.getElementById('btnResetTxt'),modTitle=document.getElementById('modTitle'),btnSavePostTxt=document.getElementById('btnSavePostTxt'),btnSendPostTxt=document.getElementById('btnSendPostTxt'),iosInstallBanner=document.getElementById('iosInstallBanner'),iosTipTitle=document.getElementById('iosTipTitle'),iosTipText=document.getElementById('iosTipText'),btnCloseIos=document.getElementById('btnCloseIos');
-const pickMusicBtn=document.getElementById('pickMusicBtn'),webFileInput=document.getElementById('webFileInput'),trackList=document.getElementById('trackList'),topCount=document.getElementById('topCount'),listTitle=document.getElementById('listTitle'),btnClear=document.getElementById('btnClear'),fmtMp3=document.getElementById('fmtMp3'),fmtWav=document.getElementById('fmtWav'),btnMake=document.getElementById('btnMake'),msgBox=document.getElementById('msgBox'),setupCard=document.getElementById('setupCard'),progressBox=document.getElementById('progressBox'),progressSub=document.getElementById('progressSub'),barFill=document.getElementById('barFill'),resultBox=document.getElementById('resultBox'),coverThumb=document.getElementById('coverThumb'),masterBadge=document.getElementById('masterBadge'),resultMeta=document.getElementById('resultMeta'),summaryChips=document.getElementById('summaryChips'),audioPlayer=document.getElementById('audioPlayer'),mixFileNameInput=document.getElementById('mixFileNameInput'),extBadge=document.getElementById('extBadge'),btnAutoName=document.getElementById('btnAutoName'),btnSave=document.getElementById('btnSave'),btnShare=document.getElementById('btnShare'),btnReset=document.getElementById('btnReset'),saveProgressWrap=document.getElementById('saveProgressWrap'),saveProgLabel=document.getElementById('saveProgLabel'),saveProgPct=document.getElementById('saveProgPct'),saveBarFill=document.getElementById('saveBarFill'),saveFeedback=document.getElementById('saveFeedback'),shareModal=document.getElementById('shareModal'),closeModalBtn=document.getElementById('closeModalBtn'),posterImg=document.getElementById('posterImg'),btnSendPost=document.getElementById('btnSendPost'),btnSavePostImg=document.getElementById('btnSavePostImg');
+const pickMusicBtn=document.getElementById('pickMusicBtn'),webFileInput=document.getElementById('webFileInput'),trackList=document.getElementById('trackList'),dupWarnBox=document.getElementById('dupWarnBox'),topCount=document.getElementById('topCount'),listTitle=document.getElementById('listTitle'),btnClear=document.getElementById('btnClear'),fmtMp3=document.getElementById('fmtMp3'),fmtWav=document.getElementById('fmtWav'),btnMake=document.getElementById('btnMake'),msgBox=document.getElementById('msgBox'),setupCard=document.getElementById('setupCard'),progressBox=document.getElementById('progressBox'),progressSub=document.getElementById('progressSub'),barFill=document.getElementById('barFill'),resultBox=document.getElementById('resultBox'),coverThumb=document.getElementById('coverThumb'),masterBadge=document.getElementById('masterBadge'),resultMeta=document.getElementById('resultMeta'),summaryChips=document.getElementById('summaryChips'),audioPlayer=document.getElementById('audioPlayer'),mixFileNameInput=document.getElementById('mixFileNameInput'),extBadge=document.getElementById('extBadge'),btnAutoName=document.getElementById('btnAutoName'),btnSave=document.getElementById('btnSave'),btnShare=document.getElementById('btnShare'),btnReset=document.getElementById('btnReset'),saveProgressWrap=document.getElementById('saveProgressWrap'),saveProgLabel=document.getElementById('saveProgLabel'),saveProgPct=document.getElementById('saveProgPct'),saveBarFill=document.getElementById('saveBarFill'),saveFeedback=document.getElementById('saveFeedback'),shareModal=document.getElementById('shareModal'),closeModalBtn=document.getElementById('closeModalBtn'),posterImg=document.getElementById('posterImg'),btnSendPost=document.getElementById('btnSendPost'),btnSavePostImg=document.getElementById('btnSavePostImg');
 
 // --- Persistência automática da lista no IndexedDB (sobrevive a fechar o app ou ir ao WhatsApp) ---
 const DB_NAME='fmmix_store',DB_VER=1,ST_TRACKS='tracks',ST_META='meta';
@@ -567,9 +581,27 @@ function renderList(){
   const c=tracks.length;
   topCount.textContent=`${c} ${c===1?t('one'):t('many')}`;
   listTitle.textContent=`${t('listTitle')} (${c})`;
+  const nameCounts=new Map(),sigCounts=new Map();
+  for(const tr of tracks){
+    const nk=(tr.name||'').trim().toLowerCase();
+    nameCounts.set(nk,(nameCounts.get(nk)||0)+1);
+    if(tr.file&&tr.file.size>0){
+      const sk=`${tr.file.size}|${(extractCleanSongTitle(tr.name)||nk).toLowerCase()}`;
+      sigCounts.set(sk,(sigCounts.get(sk)||0)+1);
+    }
+  }
+  let hasDup=false;
   trackList.innerHTML=c===0
     ?`<div class="empty-list">${escapeHtml(t('empty'))}</div>`
-    :tracks.map((tr,i)=>`<div class="simple-item"><div class="simple-name"><span class="simple-num">${String(i+1).padStart(2,'0')}</span><span class="simple-text">${escapeHtml(tr.name)}</span></div><div class="item-btns"><button class="mini-btn" type="button" onclick="moveTrack(${i},-1)">▲</button><button class="mini-btn" type="button" onclick="moveTrack(${i},1)">▼</button><button class="mini-btn del" type="button" onclick="removeTrack(${i})">✕</button></div></div>`).join('');
+    :tracks.map((tr,i)=>{
+      const nk=(tr.name||'').trim().toLowerCase();
+      const sk=(tr.file&&tr.file.size>0)?`${tr.file.size}|${(extractCleanSongTitle(tr.name)||nk).toLowerCase()}`:'';
+      const isDup=(nameCounts.get(nk)>1)||(sk&&sigCounts.get(sk)>1);
+      if(isDup)hasDup=true;
+      return `<div class="simple-item${isDup?' dup':''}"><div class="simple-name"><span class="simple-num">${String(i+1).padStart(2,'0')}</span><span class="simple-text">${escapeHtml(tr.name)}</span>${isDup?`<span class="dup-tag">${escapeHtml(t('dupTag'))}</span>`:''}</div><div class="item-btns"><button class="mini-btn" type="button" onclick="moveTrack(${i},-1)">▲</button><button class="mini-btn" type="button" onclick="moveTrack(${i},1)">▼</button><button class="mini-btn del" type="button" onclick="removeTrack(${i})">✕</button></div></div>`;
+    }).join('');
+  dupWarnBox.textContent=hasDup?t('dupWarn'):'';
+  dupWarnBox.style.display=hasDup?'block':'none';
   btnMake.disabled=c<2;
   btnMake.textContent=c<2?t('addTwo'):`${t('makeBtn')} (${c} ${t('many')})`;
 }
