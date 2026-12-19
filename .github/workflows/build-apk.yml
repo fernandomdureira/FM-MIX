@@ -27,6 +27,8 @@ jobs:
         run: |
           mkdir -p www
           cp index.html www/index.html
+          [ -f capa.jpg ] && cp capa.jpg www/capa.jpg || true
+          [ -f capa.png ] && cp capa.png www/capa.png || true
           cat << 'EOF' > package.json
           {
             "name": "fm-mix",
@@ -40,7 +42,8 @@ jobs:
               "@capacitor/share": "^8.0.0",
               "@capgo/capacitor-file-sharer": "^8.0.0",
               "@capacitor-community/admob": "^8.0.0",
-              "@breezystack/lamejs": "^1.2.7"
+              "@breezystack/lamejs": "^1.2.7",
+              "wasm-media-encoders": "^0.7.0"
             },
             "devDependencies": {
               "@capacitor/cli": "^8.0.0"
@@ -57,6 +60,8 @@ jobs:
           EOF
           npm install
           find node_modules/@breezystack/lamejs -name "lamejs.iife.js" -exec cp {} www/lamejs.iife.js \;
+          find node_modules/wasm-media-encoders -name "WasmMediaEncoder.min.js" -exec cp {} www/WasmMediaEncoder.min.js \;
+          find node_modules/wasm-media-encoders -name "mp3.wasm" -exec cp {} www/mp3.wasm \;
           npx cap add android
           npx cap sync android
 
