@@ -355,6 +355,88 @@ let tracks=[],outFormat='mp3',finalBlob=null,finalExt='mp3',finalMime='audio/mpe
 const langSelect=document.getElementById('langSelect'),hdrSub=document.getElementById('hdrSub'),stepTitle=document.getElementById('stepTitle'),helperTxt=document.getElementById('helperTxt'),fmtLbl=document.getElementById('fmtLbl'),progTitle=document.getElementById('progTitle'),resTitle=document.getElementById('resTitle'),sumLbl=document.getElementById('sumLbl'),fnLbl=document.getElementById('fnLbl'),btnSaveTxt=document.getElementById('btnSaveTxt'),btnShareTxt=document.getElementById('btnShareTxt'),btnResetTxt=document.getElementById('btnResetTxt'),modTitle=document.getElementById('modTitle'),btnSavePostTxt=document.getElementById('btnSavePostTxt'),btnSendPostTxt=document.getElementById('btnSendPostTxt'),iosInstallBanner=document.getElementById('iosInstallBanner'),iosTipTitle=document.getElementById('iosTipTitle'),iosTipText=document.getElementById('iosTipText'),btnCloseIos=document.getElementById('btnCloseIos');
 const pickMusicBtn=document.getElementById('pickMusicBtn'),webFileInput=document.getElementById('webFileInput'),trackList=document.getElementById('trackList'),topCount=document.getElementById('topCount'),listTitle=document.getElementById('listTitle'),btnClear=document.getElementById('btnClear'),fmtMp3=document.getElementById('fmtMp3'),fmtWav=document.getElementById('fmtWav'),btnMake=document.getElementById('btnMake'),msgBox=document.getElementById('msgBox'),setupCard=document.getElementById('setupCard'),progressBox=document.getElementById('progressBox'),progressSub=document.getElementById('progressSub'),barFill=document.getElementById('barFill'),resultBox=document.getElementById('resultBox'),coverThumb=document.getElementById('coverThumb'),masterBadge=document.getElementById('masterBadge'),resultMeta=document.getElementById('resultMeta'),summaryChips=document.getElementById('summaryChips'),audioPlayer=document.getElementById('audioPlayer'),mixFileNameInput=document.getElementById('mixFileNameInput'),extBadge=document.getElementById('extBadge'),btnAutoName=document.getElementById('btnAutoName'),btnSave=document.getElementById('btnSave'),btnShare=document.getElementById('btnShare'),btnReset=document.getElementById('btnReset'),saveProgressWrap=document.getElementById('saveProgressWrap'),saveProgLabel=document.getElementById('saveProgLabel'),saveProgPct=document.getElementById('saveProgPct'),saveBarFill=document.getElementById('saveBarFill'),saveFeedback=document.getElementById('saveFeedback'),shareModal=document.getElementById('shareModal'),closeModalBtn=document.getElementById('closeModalBtn'),posterImg=document.getElementById('posterImg'),btnSendPost=document.getElementById('btnSendPost'),btnSavePostImg=document.getElementById('btnSavePostImg');
 
+// --- Persistência automática da lista no IndexedDB (sobrevive a fechar o app ou ir ao WhatsApp) ---
+const DB_NAME='fmmix_store',DB_VER=1,ST_TRACKS='tracks',ST_META='meta';
+let dbPromise=null,dbQueue=Promise.resolve();
+function openMixDB(){
+  if(dbPromise)return dbPromise;
+  dbPromise=new Promise((res,rej)=>{
+    try{
+      if(!window.indexedDB)return rej(new Error('no idb'));
+      const req=indexedDB.open(DB_NAME,DB_VER);
+      req.onupgradeneeded=()=>{
+        const db=req.result;
+        if(!db.objectStoreNames.contains(ST_TRACKS))db.createObjectStore(ST_TRACKS,{keyPath:'id'});
+        if(!db.objectStoreNames.contains(ST_META))db.createObjectStore(ST_META,{keyPath:'key'});
+      };
+      req.onsuccess=()=>res(req.result);
+      req.onerror=()=>rej(req.error);
+    }catch(e){rej(e)}
+  }).catch(()=>{dbPromise=null;return null});
+  return dbPromise;
+}
+function runDbTask(fn){dbQueue=dbQueue.then(fn).catch(e=>console.warn('DB:',e));return dbQueue}
+async function dbSaveOrder(){
+  const db=await openMixDB();if(!db)return;
+  const order=tracks.map(tr=>tr.id);
+  await new Promise((res,rej)=>{
+    const tx=db.transaction(ST_META,'readwrite');
+    tx.objectStore(ST_META).put({key:'order',val:order});
+    tx.oncomplete=res;tx.onerror=()=>rej(tx.error);
+  });
+}
+async function dbPutTrack(tr){
+  const db=await openMixDB();if(!db)return;
+  const ab=await tr.file.arrayBuffer();
+  const blob=new Blob([ab],{type:tr.file.type||'audio/mpeg'});
+  await new Promise((res,rej)=>{
+    const tx=db.transaction(ST_TRACKS,'readwrite');
+    tx.objectStore(ST_TRACKS).put({id:tr.id,name:tr.name,type:blob.type,blob});
+    tx.oncomplete=res;tx.onerror=()=>rej(tx.error);
+  });
+}
+async function dbDeleteTrack(id){
+  const db=await openMixDB();if(!db)return;
+  await new Promise((res,rej)=>{
+    const tx=db.transaction(ST_TRACKS,'readwrite');
+    tx.objectStore(ST_TRACKS).delete(id);
+    tx.oncomplete=res;tx.onerror=()=>rej(tx.error);
+  });
+}
+async function dbClearAll(){
+  const db=await openMixDB();if(!db)return;
+  await new Promise((res,rej)=>{
+    const tx=db.transaction([ST_TRACKS,ST_META],'readwrite');
+    tx.objectStore(ST_TRACKS).clear();
+    tx.objectStore(ST_META).clear();
+    tx.oncomplete=res;tx.onerror=()=>rej(tx.error);
+  });
+}
+async function dbRestoreTracks(){
+  try{
+    const db=await openMixDB();if(!db)return;
+    const [orderRec,allRecs]=await new Promise((res,rej)=>{
+      const tx=db.transaction([ST_TRACKS,ST_META],'readonly');
+      const rOrd=tx.objectStore(ST_META).get('order');
+      const rAll=tx.objectStore(ST_TRACKS).getAll();
+      tx.oncomplete=()=>res([rOrd.result,rAll.result||[]]);
+      tx.onerror=()=>rej(tx.error);
+    });
+    if(!allRecs.length)return;
+    const byId=new Map(allRecs.map(r=>[r.id,r]));
+    const order=(orderRec&&Array.isArray(orderRec.val))?orderRec.val:allRecs.map(r=>r.id);
+    const restored=[],used=new Set();
+    for(const id of order){
+      const r=byId.get(id);
+      if(r&&r.blob){restored.push({id:r.id,file:new File([r.blob],r.name,{type:r.type||'audio/mpeg'}),name:r.name});used.add(id)}
+    }
+    for(const r of allRecs){
+      if(!used.has(r.id)&&r.blob)restored.push({id:r.id,file:new File([r.blob],r.name,{type:r.type||'audio/mpeg'}),name:r.name});
+    }
+    if(tracks.length===0&&restored.length){tracks=restored;renderList()}
+  }catch(e){console.warn('Restore:',e)}
+}
+
 function applyLang(){
   document.documentElement.lang=curLang;
   langSelect.value=curLang;
@@ -406,8 +488,8 @@ btnCloseIos.addEventListener('click',()=>{
   try{sessionStorage.setItem('hide_ios_banner','1')}catch(e){}
 });
 
-fmtMp3.addEventListener('click',()=>{outFormat='mp3';fmtMp3.classList.add('active');fmtWav.classList.remove('active')});
-fmtWav.addEventListener('click',()=>{outFormat='wav';fmtWav.classList.add('active');fmtMp3.classList.remove('active')});
+fmtMp3.addEventListener('click',()=>{outFormat='mp3';fmtMp3.classList.add('active');fmtWav.classList.remove('active');try{localStorage.setItem('fmmix_fmt','mp3')}catch(e){}});
+fmtWav.addEventListener('click',()=>{outFormat='wav';fmtWav.classList.add('active');fmtMp3.classList.remove('active');try{localStorage.setItem('fmmix_fmt','wav')}catch(e){}});
 
 async function initAds(){
   const admob=window.Capacitor?.Plugins?.AdMob;if(!admob)return;
@@ -423,15 +505,25 @@ async function maybeShowInterstitial(){
   try{await admob.showInterstitial();lastAdAt=Date.now();setTimeout(()=>{admob.prepareInterstitial({adId:ADMOB_CFG.interstitialId,isTesting:ADMOB_CFG.isTesting}).catch(()=>{})},1500)}
   catch(e){admob.prepareInterstitial({adId:ADMOB_CFG.interstitialId,isTesting:ADMOB_CFG.isTesting}).catch(()=>{})}
 }
-document.addEventListener('DOMContentLoaded',()=>{applyLang();checkIosBanner();setTimeout(initAds,800)});
+document.addEventListener('DOMContentLoaded',()=>{
+  try{if(localStorage.getItem('fmmix_fmt')==='wav'){outFormat='wav';fmtWav.classList.add('active');fmtMp3.classList.remove('active')}}catch(e){}
+  applyLang();checkIosBanner();dbRestoreTracks();setTimeout(initAds,800);
+});
 
 function showError(txt){msgBox.textContent=txt;msgBox.style.display=txt?'block':'none'}
 function escapeHtml(s){return s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
 
 function addFiles(fl){
   showError('');if(!fl||!fl.length)return;
-  for(const f of fl)tracks.push({id:Math.random().toString(36).slice(2),file:f,name:f.name});
+  const added=[];
+  for(const f of fl){
+    const tr={id:Math.random().toString(36).slice(2),file:f,name:f.name};
+    tracks.push(tr);added.push(tr);
+  }
   renderList();
+  runDbTask(async()=>{
+    for(const tr of added){await dbPutTrack(tr);await dbSaveOrder()}
+  });
 }
 
 pickMusicBtn.addEventListener('click',async()=>{
@@ -442,12 +534,19 @@ pickMusicBtn.addEventListener('click',async()=>{
       const res=await cap.Plugins.FilePicker.pickFiles({types:['audio/*'],limit:0});
       const picked=res?.files||[];if(!picked.length)return;
       pickMusicBtn.disabled=true;
+      const added=[];
       for(let i=0;i<picked.length;i++){
         const pf=picked[i];
         const srcUrl=pf.webPath||cap.convertFileSrc(pf.path),resp=await fetch(srcUrl);
         if(!resp.ok)throw new Error('Falha');
         const arr=await resp.arrayBuffer();
-        tracks.push({id:Math.random().toString(36).slice(2),file:new File([arr],pf.name,{type:'audio/mpeg'}),name:pf.name});
+        const tr={id:Math.random().toString(36).slice(2),file:new File([arr],pf.name,{type:'audio/mpeg'}),name:pf.name};
+        tracks.push(tr);added.push(tr);
+      }
+      if(added.length){
+        runDbTask(async()=>{
+          for(const tr of added){await dbPutTrack(tr);await dbSaveOrder()}
+        });
       }
     }catch(err){
       const msg=String(err?.message||err||'').toLowerCase();
@@ -459,10 +558,10 @@ pickMusicBtn.addEventListener('click',async()=>{
 });
 
 webFileInput.addEventListener('change',e=>{addFiles(e.target.files);webFileInput.value=''});
-btnClear.addEventListener('click',()=>{tracks=[];renderList();showError('')});
+btnClear.addEventListener('click',()=>{tracks=[];renderList();showError('');runDbTask(()=>dbClearAll())});
 
-function moveTrack(i,d){const j=i+d;if(j<0||j>=tracks.length)return;[tracks[i],tracks[j]]=[tracks[j],tracks[i]];renderList()}
-function removeTrack(i){tracks.splice(i,1);renderList()}
+function moveTrack(i,d){const j=i+d;if(j<0||j>=tracks.length)return;[tracks[i],tracks[j]]=[tracks[j],tracks[i]];renderList();runDbTask(()=>dbSaveOrder())}
+function removeTrack(i){const [rem]=tracks.splice(i,1);renderList();runDbTask(async()=>{if(rem)await dbDeleteTrack(rem.id);await dbSaveOrder()})}
 
 function renderList(){
   const c=tracks.length;
