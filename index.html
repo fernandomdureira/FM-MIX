@@ -847,7 +847,7 @@ btnMake.addEventListener('click',async()=>{
         }
       }
 
-      // 2. Transição Slam/Power Drop: A 1.ª vai diminuindo no eco e a 2.ª entra suavemente até 100%
+      // 2. Transição suave com pegada: a 1.ª vai diminuindo no eco e a 2.ª sobe firme até 100%
       const nL=next?next.buf.getChannelData(0):null,nR=next?(next.buf.numberOfChannels>1?next.buf.getChannelData(1):nL):null,nMax=nL?nL.length-1:0,nRatio=next?(next.sr/sampleRate):1;
       const echoSec=Math.max(0.20,Math.min(0.48,cur.beatSec*0.5)),dLen=Math.floor(echoSec*sampleRate);
       const dL=new Float32Array(dLen),dR=new Float32Array(dLen);
@@ -871,14 +871,13 @@ btnMake.addEventListener('click',async()=>{
         const tt=(k-fadeStartK)/Math.max(1,outFade);
 
         if(next){
-          // --- A 2.ª MÚSICA ENTRA COM SUBIDA GRADUAL ATÉ 100% ---
+          // --- A 2.ª MÚSICA ENTRA SUAVE MAS COM PRESENÇA RÁPIDA (~50% em 1s, ~87% aos 2s, 100% aos ~3s) ---
           const noff=(k-fadeStartK)*nRatio,npos=next.startFrame+(noff<next.frameCount-1?noff:next.frameCount-1);
           const ni0=npos|0,nf=npos-ni0,ni1=ni0<nMax?ni0+1:nMax;
           const nvL=(nL[ni0]+nf*(nL[ni1]-nL[ni0]))*next.gain;
           const nvR=(nR[ni0]+nf*(nR[ni1]-nR[ni0]))*next.gain;
 
-          // A 2.ª música começa a entrar nos últimos segundos da 1.ª e sobe suavemente até tomar o controlo a 100% do volume original
-          const microIn=Math.pow(Math.sin(Math.min(1.0,tt)*Math.PI*0.5),2);
+          const microIn=Math.sin(Math.min(1.0,tt*1.35)*Math.PI*0.5);
           const inL=nvL*microIn;
           const inR=nvR*microIn;
 
@@ -886,8 +885,8 @@ btnMake.addEventListener('click',async()=>{
           const cLowL=runBiquadL(cLp,vL),cLowR=runBiquadR(cLp,vR);
           const cHiL=-runBiquadL(cHp,vL),cHiR=-runBiquadR(cHp,vR);
 
-          // O grave da 1.ª desce rápido nos primeiros 15% para dar espaço total ao grave da 2.ª bater a 100%
-          const bassA=tt<0.15?(1.0-tt/0.15):0.0;
+          // O grave da 1.ª desce nos primeiros 20% (~0,8s) acompanhando a subida da 2.ª sem buraco
+          const bassA=tt<0.20?(1.0-tt/0.20):0.0;
           // Os médios e voz da 1.ª vão diminuindo progressivamente
           const volOut=Math.cos(tt*Math.PI*0.5);
 
