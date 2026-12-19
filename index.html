@@ -683,16 +683,13 @@ function analyzeTrackClip(buf,idx,targetSr){
 
   const rawEnd=endS/sr;
 
-  // A partir da 2.ª música (idx > 0), avança 15s encaixando na batida mais próxima
+  // A partir da 2.ª música (idx > 0), avança 4s encaixando na batida mais próxima para entrada suave
   if(idx>0){
     const cleanLen=rawEnd-cueIn;
-    if(cleanLen>14){
-      const skipSec=cleanLen>25?15:Math.max(0,cleanLen-10);
-      if(skipSec>0){
-        const targetCue=cueIn+skipSec;
-        const snapped=snapCueToBeat(ch0,sr,targetCue,0.55,0.55);
-        cueIn=(snapped>=targetCue-0.7&&snapped<=targetCue+0.7&&snapped<rawEnd-8)?snapped:targetCue;
-      }
+    if(cleanLen>12){
+      const targetCue=cueIn+4;
+      const snapped=snapCueToBeat(ch0,sr,targetCue,0.55,0.55);
+      cueIn=(snapped>=targetCue-0.7&&snapped<=targetCue+0.7&&snapped<rawEnd-8)?snapped:targetCue;
     }
   }
 
