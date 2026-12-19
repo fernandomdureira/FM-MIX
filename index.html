@@ -1119,6 +1119,7 @@ async function makePromoPosterJpeg(mixTitle,trackCount,durStr,durSec){
   });
 
   const im=await loadImgSafe('img.png');
+  const imCover=(await loadImgSafe('capa.jpg'))||(await loadImgSafe('capa.png'))||im;
   ctx.font='900 46px sans-serif';
   const titleW=ctx.measureText('FMix Music').width;
   const hdrStart=Math.round((1080-(84+18+titleW+14+34))/2);
@@ -1149,7 +1150,7 @@ async function makePromoPosterJpeg(mixTitle,trackCount,durStr,durSec){
   ctx.fillStyle='#ea580c';roundRect(ctx,435,408,210,210,44);ctx.fill();
   ctx.restore();
   ctx.save();roundRect(ctx,435,408,210,210,44);ctx.clip();
-  if(im){ctx.drawImage(im,435,408,210,210)}
+  if(imCover){ctx.drawImage(imCover,435,408,210,210)}
   else{
     ctx.fillStyle='#ea580c';ctx.fillRect(435,408,210,210);
     ctx.fillStyle='#ffffff';ctx.font='900 68px sans-serif';ctx.textAlign='center';ctx.fillText('FMix',540,524);
