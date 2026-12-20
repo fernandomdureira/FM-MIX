@@ -72,11 +72,11 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq python3-pil librsvg2-bin fonts-dejavu-core
           python3 - << 'PYEOF'
           import os, re
-          from PIL import Image
+          from PIL import Image, ImageDraw
 
           RES = "android/app/src/main/res"
           img_file = next((f for f in os.listdir('.') if f.lower() in ('img.png', 'img.jpg', 'img.jpeg')), None)
-          bg_hex = "#160c06"
+          bg_hex = "#ea580c"
 
           if img_file:
               im = Image.open(img_file).convert("RGBA")
@@ -84,18 +84,52 @@ jobs:
               pub_dir = "android/app/src/main/assets/public"
               if os.path.isdir(pub_dir):
                   im.save(f"{pub_dir}/img.png")
-              px = im.getpixel((4, 4))
-              bg_hex = f"#{px[0]:02x}{px[1]:02x}{px[2]:02x}"
+
               w, h = im.size
-              m = int(min(w, h) * 0.04)
-              cropped = im.crop((m, m, w - m, h - m))
+              pts = [(int(w * 0.50), int(h * 0.16)), (int(w * 0.16), int(h * 0.50)), (int(w * 0.50), int(h * 0.84))]
+              samples = [im.getpixel(p)[:3] for p in pts if im.getpixel(p)[0] > 120 and (im.getpixel(p)[0] - im.getpixel(p)[2]) > 50]
+              if samples:
+                  bg_rgb = tuple(sum(c[i] for c in samples) // len(samples) for i in range(3))
+              else:
+                  bg_rgb = (234, 88, 12)
+              bg_hex = f"#{bg_rgb[0]:02x}{bg_rgb[1]:02x}{bg_rgb[2]:02x}"
+
+              m = int(min(w, h) * 0.12)
+              core = im.crop((m, m, w - m, h - m)).resize((432, 432), Image.Resampling.LANCZOS).convert("RGBA")
+              cw, ch = core.size
+              mask = Image.new("L", (cw, ch), 255)
+              px_m = mask.load()
+              cx, cy = cw / 2.0, ch / 2.0
+              max_r = min(cx, cy)
+              for yy in range(ch):
+                  for xx in range(cw):
+                      dx = abs(xx - cx) / cx
+                      dy = abs(yy - cy) / cy
+                      d_box = max(dx, dy)
+                      d_rad = ((xx - cx)**2 + (yy - cy)**2)**0.5 / max_r
+                      d = max(d_box, d_rad * 0.92)
+                      if d > 0.72:
+                          px_m[xx, yy] = int(max(0, min(255, 255 * (1.0 - (d - 0.72) / 0.24))))
+              core.putalpha(mask)
+
               for d, s, fz in [("mdpi",48,108),("hdpi",72,162),("xhdpi",96,216),("xxhdpi",144,324),("xxxhdpi",192,432)]:
                   os.makedirs(f"{RES}/mipmap-{d}", exist_ok=True)
-                  cropped.resize((s, s), Image.Resampling.LANCZOS).save(f"{RES}/mipmap-{d}/ic_launcher.png")
-                  cropped.resize((s, s), Image.Resampling.LANCZOS).save(f"{RES}/mipmap-{d}/ic_launcher_round.png")
+                  base = Image.new("RGBA", (s, s), bg_rgb + (255,))
+                  in_s = int(s * 0.86)
+                  res_s = core.resize((in_s, in_s), Image.Resampling.LANCZOS)
+                  off_s = (s - in_s) // 2
+                  base.paste(res_s, (off_s, off_s), res_s)
+                  base.save(f"{RES}/mipmap-{d}/ic_launcher.png")
+
+                  rmask = Image.new("L", (s, s), 0)
+                  ImageDraw.Draw(rmask).ellipse((0, 0, s - 1, s - 1), fill=255)
+                  rnd = base.copy()
+                  rnd.putalpha(rmask)
+                  rnd.save(f"{RES}/mipmap-{d}/ic_launcher_round.png")
+
                   fg = Image.new("RGBA", (fz, fz), (0, 0, 0, 0))
-                  inner = int(fz * 0.76)
-                  res_im = im.resize((inner, inner), Image.Resampling.LANCZOS)
+                  inner = int(fz * 0.68)
+                  res_im = core.resize((inner, inner), Image.Resampling.LANCZOS)
                   off = (fz - inner) // 2
                   fg.paste(res_im, (off, off), res_im)
                   fg.save(f"{RES}/mipmap-{d}/ic_launcher_foreground.png")
