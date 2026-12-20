@@ -1,1 +1,309 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+<meta name="theme-color" content="#0b0f19"/>
+<link rel="icon" type="image/png" href="img.png"/>
+<link rel="apple-touch-icon" href="img.png"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="FMix Music"/>
+<title>FMix Music • Mixes Oficiais</title>
+<style>
+:root{--bg:#0b0f19;--panel:#131a2a;--panel-2:#1b2438;--border:#27324b;--text:#f1f5f9;--muted:#94a3b8;--accent:#f97316;--accent-2:#fb923c;--green:#22c55e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:radial-gradient(circle at top,#182238 0%,var(--bg) 65%);color:var(--text);min-height:100vh;padding:calc(16px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
+.container{max-width:680px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;background:rgba(19,26,42,.92);border:1px solid var(--border);border-radius:18px;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo-wrap{width:50px;height:50px;border-radius:14px;overflow:hidden;flex-shrink:0;box-shadow:0 6px 20px rgba(249,115,22,.35);border:1px solid rgba(255,255,255,.12);background:#ea580c}
+.logo-wrap img{width:100%;height:100%;object-fit:cover;transform:scale(1.18);display:block}
+.brand h1{font-size:21px}.brand p{font-size:12px;color:var(--muted)}
+.hdr-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
+.lang-sel{background:var(--panel-2);border:1px solid var(--border);color:var(--text);font-size:11px;font-weight:700;padding:4px 8px;border-radius:8px;outline:none;cursor:pointer}
+.count-pill{background:var(--panel-2);border:1px solid var(--border);padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;color:var(--accent-2);white-space:nowrap}
+.hero-card{background:linear-gradient(145deg,rgba(249,115,22,.16),rgba(19,26,42,.96) 55%);border:1px solid rgba(249,115,22,.42);border-radius:20px;padding:18px;margin-bottom:18px}
+.hero-top{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.mascot-avatar{width:66px;height:66px;border-radius:16px;object-fit:cover;flex-shrink:0;border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(249,115,22,.32);background:#1b2438}
+.hero-top h2{font-size:18px;font-weight:800;margin-bottom:4px;line-height:1.25}
+.hero-top p{font-size:12.5px;color:var(--muted);line-height:1.4}
+.cta-grid{display:flex;flex-direction:column;gap:10px}
+.btn-ios{width:100%;text-decoration:none;background:linear-gradient(135deg,var(--accent),#ea580c);color:#fff;padding:15px 16px;border-radius:14px;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:9px;box-shadow:0 8px 22px rgba(249,115,22,.32)}
+.btn-ios:active{transform:scale(.99)}
+.btn-play-soon{width:100%;background:rgba(15,23,42,.85);border:1px solid var(--border);color:#cbd5e1;padding:13px 16px;border-radius:14px;font-size:13.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;cursor:default}
+.soon-badge{background:rgba(34,197,94,.16);border:1px solid rgba(34,197,94,.4);color:#86efac;font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;text-transform:uppercase;letter-spacing:.4px}
+.ios-hint{margin-top:10px;font-size:11.5px;color:var(--muted);text-align:center;line-height:1.4}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin:6px 2px 12px}
+.sec-title{font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--accent-2)}
+.mix-list{display:flex;flex-direction:column;gap:14px}
+.mix-card{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:15px;display:flex;flex-direction:column;gap:12px}
+.mix-head{display:flex;align-items:center;gap:12px}
+.mix-cover{width:62px;height:62px;border-radius:12px;object-fit:cover;flex-shrink:0;border:1px solid rgba(255,255,255,.14);background:#1b2438}
+.mix-info{min-width:0;flex:1}
+.mix-badges{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px}
+.badge-tag{background:rgba(249,115,22,.16);border:1px solid rgba(249,115,22,.4);color:var(--accent-2);font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px}
+.badge-dur{background:var(--panel-2);border:1px solid var(--border);color:#cbd5e1;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px}
+.mix-title{font-size:16px;font-weight:800;color:var(--text);line-height:1.25;margin-bottom:3px;word-break:break-word}
+.mix-tracks{font-size:12px;color:var(--muted);line-height:1.35}
+.player-box{background:var(--panel-2);border:1px solid var(--border);border-radius:12px;padding:8px}
+audio{width:100%;display:block;border-radius:8px;height:40px}
+.mix-actions{display:grid;grid-template-columns:1fr auto;gap:8px}
+.btn-dl{text-decoration:none;background:linear-gradient(135deg,#22c55e,#0f9d58);color:#fff;border:1px solid rgba(134,239,172,.35);padding:12px 14px;border-radius:12px;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.btn-share{background:var(--panel-2);color:var(--text);border:1px solid var(--border);padding:12px 14px;border-radius:12px;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.empty-box{background:var(--panel);border:1px dashed var(--border);border-radius:18px;padding:26px 18px;text-align:center;color:var(--muted);font-size:13.5px;line-height:1.5}
+.empty-box strong{color:var(--text);display:block;margin-bottom:6px;font-size:15px}
+footer{margin-top:26px;text-align:center;font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:8px}
+.foot-links{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+.foot-links a{color:var(--accent-2);text-decoration:none;font-weight:700}
+.ic{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="brand">
+      <div class="logo-wrap"><img src="img.png" alt="FMix Music" onerror="this.style.display='none'"/></div>
+      <div>
+        <h1>FMix Music</h1>
+        <p id="hdrSub">Mixes Oficiais • TikTok</p>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <select id="langSelect" class="lang-sel" aria-label="Language">
+        <option value="pt">🌐 PT</option>
+        <option value="en">🌐 EN</option>
+        <option value="es">🌐 ES</option>
+        <option value="fr">🌐 FR</option>
+      </select>
+      <div class="count-pill" id="mixCount">0 mixes</div>
+    </div>
+  </header>
 
+  <section class="hero-card">
+    <div class="hero-top">
+      <img src="capa.jpg" onerror="this.src='img.png'" alt="FMix Mascot" class="mascot-avatar"/>
+      <div>
+        <h2 id="heroTitle">Escolhe as músicas, o FMix mistura!</h2>
+        <p id="heroDesc">Ouve e baixa os mixes do nosso TikTok em MP3 ou cria o teu próprio mix direto no navegador (iPhone & Web).</p>
+      </div>
+    </div>
+    <div class="cta-grid">
+      <a href="index.html" class="btn-ios" id="btnWebApp">
+        <span>🍎</span>
+        <span id="btnWebAppTxt">Usar Agora no iPhone / Web App</span>
+      </a>
+      <div class="btn-play-soon">
+        <span>🤖 Android</span>
+        <span class="soon-badge" id="soonBadge">Em breve na Google Play</span>
+      </div>
+    </div>
+    <p class="ios-hint" id="iosHint">📲 No iPhone: toca no botão acima, depois em Partilhar (⬆️) e "Adicionar ao Ecrã Principal".</p>
+  </section>
+
+  <div class="sec-head">
+    <span class="sec-title" id="secTitle">🔥 MIXES DISPONÍVEIS PARA BAIXAR</span>
+  </div>
+
+  <div class="mix-list" id="mixList"></div>
+
+  <footer>
+    <div class="foot-links">
+      <a href="https://www.tiktok.com/@fmix.app" target="_blank" rel="noopener">TikTok @fmix.app</a>
+      <span>•</span>
+      <a href="index.html" id="footAppLink">Abrir FMix Web App</a>
+      <span>•</span>
+      <a href="privacy.html" id="footPrivLink">Privacidade</a>
+    </div>
+    <p>© FMix Music</p>
+  </footer>
+</div>
+
+<script>
+// =========================================================================
+// 🎧 COMO ADICIONAR NOVOS MIXES DO TIKTOK AQUI:
+// 1. Sobe o ficheiro .mp3 para o teu repositório GitHub (ex: mix1.mp3)
+// 2. Copia o bloco abaixo, cola dentro de [ ... ] e troca os textos!
+//
+// Exemplo:
+// {
+//   title: "FMix - TRX Music Only, Kelson Most Wanted...",
+//   tracks: "TRX Music Only • Kelson Most Wanted • Drake",
+//   duration: "08:50",
+//   file: "mix1.mp3",
+//   tag: "🔥 TikTok"
+// },
+// =========================================================================
+const MIXES = [
+
+];
+
+const I18N = {
+  pt: {
+    hdrSub: 'Mixes Oficiais • TikTok',
+    one: 'mix', many: 'mixes',
+    heroTitle: 'Escolhe as músicas, o FMix mistura!',
+    heroDesc: 'Ouve e baixa os mixes do nosso TikTok em MP3 ou cria o teu próprio mix direto no navegador (iPhone & Web).',
+    btnWebApp: 'Usar Agora no iPhone / Web App',
+    soonBadge: 'Em breve na Google Play',
+    iosHint: '📲 No iPhone: toca no botão acima, depois em Partilhar (⬆️) e "Adicionar ao Ecrã Principal".',
+    secTitle: '🔥 MIXES DISPONÍVEIS PARA BAIXAR',
+    dlBtn: 'Baixar MP3',
+    shareBtn: 'Partilhar',
+    copied: 'Link copiado!',
+    emptyTitle: '🎧 Novos mixes a caminho!',
+    emptySub: 'Em breve vamos publicar aqui os mixes completos do nosso TikTok. Enquanto isso, já podes criar o teu próprio mix grátis no botão laranja acima!',
+    footApp: 'Abrir FMix Web App',
+    footPriv: 'Privacidade'
+  },
+  en: {
+    hdrSub: 'Official Mixes • TikTok',
+    one: 'mix', many: 'mixes',
+    heroTitle: 'Pick the tracks, FMix mixes them!',
+    heroDesc: 'Listen & download our TikTok mixes in MP3, or create your own mix right in your browser (iPhone & Web).',
+    btnWebApp: 'Use Now on iPhone / Web App',
+    soonBadge: 'Coming soon on Google Play',
+    iosHint: '📲 On iPhone: tap above, then tap Share (⬆️) and "Add to Home Screen" to use fullscreen.',
+    secTitle: '🔥 AVAILABLE MIXES TO DOWNLOAD',
+    dlBtn: 'Download MP3',
+    shareBtn: 'Share',
+    copied: 'Link copied!',
+    emptyTitle: '🎧 New mixes dropping soon!',
+    emptySub: 'Full mixes from our TikTok will be posted here soon. Meanwhile, you can create your own mix for free using the orange button above!',
+    footApp: 'Open FMix Web App',
+    footPriv: 'Privacy'
+  },
+  es: {
+    hdrSub: 'Mixes Oficiales • TikTok',
+    one: 'mix', many: 'mixes',
+    heroTitle: 'Elige las canciones, ¡FMix las mezcla!',
+    heroDesc: 'Escucha y descarga nuestros mixes de TikTok en MP3, o crea tu propio mix en el navegador (iPhone y Web).',
+    btnWebApp: 'Usar Ahora en iPhone / Web App',
+    soonBadge: 'Pronto en Google Play',
+    iosHint: '📲 En iPhone: toca arriba, luego Compartir (⬆️) y "Añadir a la pantalla de inicio".',
+    secTitle: '🔥 MIXES DISPONIBLES PARA DESCARGAR',
+    dlBtn: 'Descargar MP3',
+    shareBtn: 'Compartir',
+    copied: '¡Enlace copiado!',
+    emptyTitle: '🎧 ¡Nuevos mixes en camino!',
+    emptySub: 'Pronto publicaremos aquí los mixes completos de TikTok. Mientras tanto, ¡crea tu propio mix gratis arriba!',
+    footApp: 'Abrir FMix Web App',
+    footPriv: 'Privacidad'
+  },
+  fr: {
+    hdrSub: 'Mixes Officiels • TikTok',
+    one: 'mix', many: 'mixes',
+    heroTitle: 'Choisis les sons, FMix fait le mix !',
+    heroDesc: 'Écoute et télécharge nos mixes TikTok en MP3, ou crée ton propre mix dans le navigateur (iPhone & Web).',
+    btnWebApp: 'Utiliser sur iPhone / Web App',
+    soonBadge: 'Bientôt sur Google Play',
+    iosHint: '📲 Sur iPhone : appuie ci-dessus, puis Partager (⬆️) et "Sur l’écran d’accueil".',
+    secTitle: '🔥 MIXES DISPONIBLES EN TÉLÉCHARGEMENT',
+    dlBtn: 'Télécharger MP3',
+    shareBtn: 'Partager',
+    copied: 'Lien copié !',
+    emptyTitle: '🎧 Nouveaux mixes bientôt disponibles !',
+    emptySub: 'Les mixes complets de notre TikTok arrivent ici bientôt. En attendant, crée ton propre mix gratuitement ci-dessus !',
+    footApp: 'Ouvrir FMix Web App',
+    footPriv: 'Confidentialité'
+  }
+};
+
+function detectLang(){
+  try{const s=localStorage.getItem('fmmix_lang');if(s&&I18N[s])return s}catch(e){}
+  const langs=Array.isArray(navigator.languages)&&navigator.languages.length?navigator.languages:[navigator.language||'en'];
+  for(const l of langs){const c=String(l||'').toLowerCase().slice(0,2);if(I18N[c])return c}
+  return 'en';
+}
+let curLang=detectLang();
+function t(k){return(I18N[curLang]&&I18N[curLang][k])||I18N.en[k]||k}
+function esc(s){return String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+
+const langSelect=document.getElementById('langSelect'),mixCount=document.getElementById('mixCount'),hdrSub=document.getElementById('hdrSub'),heroTitle=document.getElementById('heroTitle'),heroDesc=document.getElementById('heroDesc'),btnWebAppTxt=document.getElementById('btnWebAppTxt'),soonBadge=document.getElementById('soonBadge'),iosHint=document.getElementById('iosHint'),secTitle=document.getElementById('secTitle'),mixList=document.getElementById('mixList'),footAppLink=document.getElementById('footAppLink'),footPrivLink=document.getElementById('footPrivLink');
+
+function renderMixes(){
+  const n=MIXES.length;
+  mixCount.textContent=`${n} ${n===1?t('one'):t('many')}`;
+  if(n===0){
+    mixList.innerHTML=`<div class="empty-box"><strong>${esc(t('emptyTitle'))}</strong>${esc(t('emptySub'))}</div>`;
+    return;
+  }
+  mixList.innerHTML=MIXES.map((m,i)=>{
+    const cov=esc(m.cover||'capa.jpg');
+    const fileUrl=esc(m.file);
+    const dlName=esc((m.title||'FMix-Mix').replace(/[\\/:*?"<>|]/g,'-')+'.mp3');
+    return `
+      <article class="mix-card">
+        <div class="mix-head">
+          <img class="mix-cover" src="${cov}" onerror="this.src='img.png'" alt="${esc(m.title)}"/>
+          <div class="mix-info">
+            <div class="mix-badges">
+              <span class="badge-tag">${esc(m.tag||'🔥 TikTok')}</span>
+              ${m.duration?`<span class="badge-dur">⏱ ${esc(m.duration)}</span>`:''}
+            </div>
+            <div class="mix-title">${esc(m.title)}</div>
+            ${m.tracks?`<div class="mix-tracks">${esc(m.tracks)}</div>`:''}
+          </div>
+        </div>
+        <div class="player-box">
+          <audio controls preload="none" src="${fileUrl}"></audio>
+        </div>
+        <div class="mix-actions">
+          <a class="btn-dl" href="${fileUrl}" download="${dlName}">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>${esc(t('dlBtn'))}</span>
+          </a>
+          <button type="button" class="btn-share" onclick="shareMixLink(${i},this)">
+            <svg class="ic" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            <span>${esc(t('shareBtn'))}</span>
+          </button>
+        </div>
+      </article>
+    `;
+  }).join('');
+
+  const audios=mixList.querySelectorAll('audio');
+  audios.forEach(a=>a.addEventListener('play',()=>{audios.forEach(other=>{if(other!==a)other.pause()})}));
+}
+
+window.shareMixLink=async function(idx,btn){
+  const m=MIXES[idx];if(!m)return;
+  const shareUrl=location.href;
+  const shareTxt=`🎧 ${m.title}\n${t('heroTitle')}`;
+  try{
+    if(navigator.share){
+      await navigator.share({title:m.title,text:shareTxt,url:shareUrl});
+    }else if(navigator.clipboard){
+      await navigator.clipboard.writeText(shareUrl);
+      const sp=btn.querySelector('span'),old=sp.textContent;
+      sp.textContent=t('copied');
+      setTimeout(()=>{sp.textContent=old},1800);
+    }
+  }catch(e){}
+};
+
+function applyLang(){
+  document.documentElement.lang=curLang;
+  langSelect.value=curLang;
+  hdrSub.textContent=t('hdrSub');
+  heroTitle.textContent=t('heroTitle');
+  heroDesc.textContent=t('heroDesc');
+  btnWebAppTxt.textContent=t('btnWebApp');
+  soonBadge.textContent=t('soonBadge');
+  iosHint.textContent=t('iosHint');
+  secTitle.textContent=t('secTitle');
+  footAppLink.textContent=t('footApp');
+  footPrivLink.textContent=t('footPriv');
+  renderMixes();
+}
+
+langSelect.addEventListener('change',()=>{
+  curLang=langSelect.value;
+  try{localStorage.setItem('fmmix_lang',curLang)}catch(e){}
+  applyLang();
+});
+
+document.addEventListener('DOMContentLoaded',applyLang);
+</script>
+</body>
+</html>
