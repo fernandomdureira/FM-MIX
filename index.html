@@ -4,6 +4,11 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
 <meta name="theme-color" content="#0b0f19"/>
+<link rel="icon" type="image/png" href="img.png"/>
+<link rel="apple-touch-icon" href="img.png"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="FMix Music"/>
 <title>FMix Music</title>
 <style>
 :root{--bg:#0b0f19;--panel:#131a2a;--panel-2:#1b2438;--border:#27324b;--text:#f1f5f9;--muted:#94a3b8;--accent:#f97316;--accent-2:#fb923c;--green:#22c55e;--red:#ef4444;--blue:#38bdf8}
@@ -310,7 +315,7 @@ const I18N={
     modTitle:'📣 Publicación de tu FMix',savePostBtn:'Guardar Imagen en Galería',sendPostBtn:'Compartir en Redes Sociales',
     postSavedOk:'✅ ¡Cartel guardado en Galería / Downloads!',postSavedSub:'🖼️ Listo para publicar en redes:',
     shareErr:'❌ Error al compartir',shareErrSub:'Intenta guardar la imagen y enviarla manualmente.',
-    special:'Seleção Especial',
+    special:'Selección Especial',
     iosTipTitle:'Tip para iPhone:',iosTipText:'Toca Compartir (⬆️) y selecciona "Añadir a la pantalla de inicio" para instalar FMix.',
     pAppSub:'La app de música',pHead1:'Elige las canciones,',pHead2:'¡FMix las mezcla!',
     pCardTitle:'Haz tu mix cuando quieras',pMixed:'mezcladas',
@@ -329,10 +334,10 @@ const I18N={
     dupWarn:'⚠️ Attention : des titres en double sont dans la liste (en jaune ambre). Supprime si c’est une erreur.',
     pickBtn:'🎵 + Ajouter des morceaux de la bibliothèque',
     fmtLbl:'Format d’enregistrement :',fmtMp3:'🎵 MP3 (Recommandé)',fmtWav:'💿 WAV',
-    addTwo:'Ajoute au menos 2 musiques',makeBtn:'🔥 Créer FMix',
+    addTwo:'Ajoute au moins 2 musiques',makeBtn:'🔥 Créer FMix',
     progTitle:'🎧 Création de ton FMix...',progPrep:'Préparation des titres...',
     loading1:'Chargement piste 1 sur',mixing:'Mixage piste',of:'sur',finalizing:'Finalisation du fichier...',
-    errAudio:'Erreur de lecture audio. Vérifie que ce são des fichiers valides (MP3, WAV, M4A).',
+    errAudio:'Erreur de lecture audio. Vérifie que ce sont des fichiers valides (MP3, WAV, M4A).',
     resTitle:'Ton FMix est prêt à écouter',dur:'Durée',
     badgeMix:'● MIX PRÊT',
     sumLbl:'Titres inclus dans ce mix :',fnLbl:'Nom du fichier à enregistrer :',autoBtn:'✨ Rétablir Titres',
@@ -345,10 +350,10 @@ const I18N={
     postSavedOk:'✅ Affiche enregistrée dans la Galerie !',postSavedSub:'🖼️ Prête à publier :',
     shareErr:'❌ Erreur de partage',shareErrSub:'Enregistre l’affiche pour la partager manuellement.',
     special:'Sélection Spéciale',
-    iosTipTitle:'Astuce iPhone :',iosTipText:'Appuie sur Partager (⬆️) puis "Sur l’écran d’accueil" para installer FMix plein écran !',
+    iosTipTitle:'Astuce iPhone :',iosTipText:'Appuie sur Partager (⬆️) puis "Sur l’écran d’accueil" pour installer FMix plein écran !',
     pAppSub:'L’application de musique',pHead1:'Choisis les sons,',pHead2:'FMix fait le mix !',
     pCardTitle:'Fais ton mix quand tu veux',pMixed:'mixés',
-    pPill:'• Mix Automático • Export MP3 • Direct sur téléphone •',
+    pPill:'• Mix Automatique • Export MP3 • Direct sur téléphone •',
     pLeftBtn:'Gratuit sur Android',pAvail:'DISPONIBLE SUR',
     pFoot:'Ta musique, ton rythme. Crée ton mix sur FMix Music !',
     cap1:'🔥 Je viens de créer ce mix sur FMix Music !',cap2:'Choisis les sons, FMix fait le mix !'
@@ -357,8 +362,8 @@ const I18N={
 
 function detectLang(){
   try{const saved=localStorage.getItem('fmmix_lang');if(saved&&I18N[saved])return saved}catch(e){}
-  const nav=(navigator.language||'en').toLowerCase().slice(0,2);
-  if(I18N[nav])return nav;
+  const langs=Array.isArray(navigator.languages)&&navigator.languages.length?navigator.languages:[navigator.language||'en'];
+  for(const l of langs){const code=String(l||'').toLowerCase().slice(0,2);if(I18N[code])return code}
   return 'en';
 }
 let curLang=detectLang();
@@ -750,9 +755,8 @@ btnMake.addEventListener('click',async()=>{
   setupCard.style.display='none';resultBox.style.display='none';progressBox.style.display='block';progressSub.textContent=t('progPrep');barFill.style.width='4%';
   let audioCtx=null,mp3Worker=null;
   try{
-    const hasWasm=typeof WasmMediaEncoder!=='undefined';
     const hasLame=typeof lamejs!=='undefined'&&lamejs.Mp3Encoder;
-    const useMp3=(outFormat==='mp3'&&(hasWasm||hasLame)),sampleRate=44100;
+    const useMp3=(outFormat==='mp3'),sampleRate=44100;
     const AC=window.AudioContext||window.webkitAudioContext;
     try{audioCtx=new AC({sampleRate})}catch(e){audioCtx=new AC()}
     const autoTitle=generateSmartMixName(tracks),allTitles=tracks.map(tr=>extractCleanSongTitle(tr.name)||tr.name).join(' • '),coverBytes=await makeCoverJpeg();
@@ -829,7 +833,7 @@ btnMake.addEventListener('click',async()=>{
       }
     }
 
-    const fadeMax=Math.floor(4.5*sampleRate),tailMax=Math.floor(2.5*sampleRate);
+    const fadeMax=Math.floor(4.5*sampleRate),tailMax=Math.floor(4.5*sampleRate);
     progressSub.textContent=`${t('loading1')} ${N}...`;
 
     let decPromise=tracks[0].file.arrayBuffer().then(ab=>audioCtx.decodeAudioData(ab));
@@ -879,9 +883,10 @@ btnMake.addEventListener('click',async()=>{
         }
       }
 
-      // 2. Transição suave com pegada: a 1.ª vai diminuindo no eco e a 2.ª sobe firme até 100%
+      // 2. Transição suave com pegada: a 1.ª vai saindo no eco esticado e a 2.ª entra firme até 100%
       const nL=next?next.buf.getChannelData(0):null,nR=next?(next.buf.numberOfChannels>1?next.buf.getChannelData(1):nL):null,nMax=nL?nL.length-1:0,nRatio=next?(next.sr/sampleRate):1;
-      const echoSec=Math.max(0.20,Math.min(0.48,cur.beatSec*0.5)),dLen=Math.floor(echoSec*sampleRate);
+      const echoSec=Math.max(0.22,Math.min(0.48,cur.beatSec*0.5)),dLen=Math.floor(echoSec*sampleRate);
+      const echoFb=Math.min(0.82,Math.max(0.55,Math.pow(0.02,echoSec/4.2)));
       const dL=new Float32Array(dLen),dR=new Float32Array(dLen);
       const cLp=makeBiquad('lpf',130,sampleRate,0.5),cHp=makeBiquad('hpf',130,sampleRate,0.5);
       const dBp=makeBiquad('bpf',1100,sampleRate,0.82);
@@ -913,7 +918,7 @@ btnMake.addEventListener('click',async()=>{
           const inL=nvL*microIn;
           const inR=nvR*microIn;
 
-          // --- A 1.ª MÚSICA VAI DIMINUINDO POR BAIXO COM ECO ---
+          // --- A 1.ª MÚSICA VAI DIMINUINDO POR BAIXO E ALIMENTA O ECO DE DESPEDIDA ---
           const cLowL=runBiquadL(cLp,vL),cLowR=runBiquadR(cLp,vR);
           const cHiL=-runBiquadL(cHp,vL),cHiR=-runBiquadR(cHp,vR);
 
@@ -922,17 +927,19 @@ btnMake.addEventListener('click',async()=>{
           // Os médios e voz da 1.ª vão diminuindo progressivamente
           const volOut=Math.cos(tt*Math.PI*0.5);
 
-          // Eco da 1.ª que vai diminuindo
-          const echoSend=Math.pow(1-tt,1.2)*0.24;
+          // Eco captura o final real da 1.ª e mantém o sinal vivo para a cauda longa de 4,5s
+          const sendIn=Math.min(1.0,tt/0.25);
+          const sendOut=tt>0.88?Math.max(0.0,(1.0-tt)/0.12):1.0;
+          const echoSend=sendIn*sendOut*0.28;
           const bpL=runBiquadL(dBp,cHiL),bpR=runBiquadR(dBp,cHiR);
           const wetL=dL[dp],wetR=dR[dp];
-          dL[dp]=bpL*echoSend+wetR*0.35;
-          dR[dp]=bpR*echoSend+wetL*0.35;
+          dL[dp]=bpL*echoSend+wetR*echoFb;
+          dR[dp]=bpR*echoSend+wetL*echoFb;
           dp=(dp+1)%dLen;
 
-          const echoFade=Math.pow(1-tt,1.4);
-          const mixOutL=cLowL*bassA+cHiL*volOut+wetL*0.28*echoFade;
-          const mixOutR=cLowR*bassA+cHiR*volOut+wetR*0.28*echoFade;
+          const echoWet=Math.min(1.0,tt/0.25)*0.38;
+          const mixOutL=cLowL*bassA+cHiL*volOut+wetL*echoWet;
+          const mixOutR=cLowR*bassA+cHiR*volOut+wetR*echoWet;
 
           chunkL[k]+=mixOutL+inL;
           chunkR[k]+=mixOutR+inR;
@@ -949,14 +956,14 @@ btnMake.addEventListener('click',async()=>{
         }
       }
 
-      // Cauda de eco da 1.ª música terminando de diminuir suavemente por cima da 2.ª
+      // Cauda esticada (4,5s) do eco da 1.ª música a desaparecer suavemente atrás da 2.ª
       if(next){
         carryL=new Float32Array(tailMax);carryR=new Float32Array(tailMax);
         for(let e=0;e<tailMax;e++){
-          const ft=Math.pow(1-(e/tailMax),1.8);
+          const ft=Math.pow(1-(e/tailMax),1.5);
           const wetL=dL[dp],wetR=dR[dp];
-          dL[dp]=wetR*0.28;dR[dp]=wetL*0.28;dp=(dp+1)%dLen;
-          carryL[e]=wetL*0.28*ft;carryR[e]=wetR*0.28*ft;
+          dL[dp]=wetR*echoFb;dR[dp]=wetL*echoFb;dp=(dp+1)%dLen;
+          carryL[e]=wetL*0.38*ft;carryR[e]=wetR*0.38*ft;
         }
       }
       else{
@@ -1005,12 +1012,23 @@ btnMake.addEventListener('click',async()=>{
   }finally{if(audioCtx)audioCtx.close().catch(()=>{})}
 });
 
+async function fetchWasmBundle(jsUrl,wasmUrl){
+  const [jsResp,wasmResp]=await Promise.all([fetch(jsUrl),fetch(wasmUrl)]);
+  if(!jsResp.ok||!wasmResp.ok)throw new Error('fetch failed');
+  return [await jsResp.text(),await wasmResp.arrayBuffer()];
+}
+
 async function startFastMp3Worker(sr,kbps){
-  // 1. Motor principal: WebAssembly LAME (5x a 10x mais rápido)
+  // 1. Motor principal: WebAssembly LAME (local offline no APK, ou CDN no iPhone/Safari)
   try{
-    const [jsResp,wasmResp]=await Promise.all([fetch('WasmMediaEncoder.min.js'),fetch('mp3.wasm')]);
-    if(jsResp.ok&&wasmResp.ok){
-      const jsCode=await jsResp.text(),wasmBuf=await wasmResp.arrayBuffer();
+    let pair=null;
+    try{pair=await fetchWasmBundle('WasmMediaEncoder.min.js','mp3.wasm')}
+    catch(e1){
+      try{pair=await fetchWasmBundle('https://cdn.jsdelivr.net/npm/wasm-media-encoders@0.7.0/dist/umd/WasmMediaEncoder.min.js','https://cdn.jsdelivr.net/npm/wasm-media-encoders@0.7.0/wasm/mp3.wasm')}
+      catch(e2){pair=await fetchWasmBundle('https://unpkg.com/wasm-media-encoders@0.7.0/dist/umd/WasmMediaEncoder.min.js','https://unpkg.com/wasm-media-encoders@0.7.0/wasm/mp3.wasm')}
+    }
+    if(pair){
+      const [jsCode,wasmBuf]=pair;
       const worker=await new Promise((resolve,reject)=>{
         try{
           const code=`
@@ -1048,7 +1066,7 @@ async function startFastMp3Worker(sr,kbps){
           `;
           const bUrl=URL.createObjectURL(new Blob([code],{type:'application/javascript'}));
           const w=new Worker(bUrl);
-          const timer=setTimeout(()=>{try{w.terminate()}catch(e){}URL.revokeObjectURL(bUrl);reject(new Error('wasm timeout'))},6000);
+          const timer=setTimeout(()=>{try{w.terminate()}catch(e){}URL.revokeObjectURL(bUrl);reject(new Error('wasm timeout'))},8000);
           let msgId=1;const pending=new Map();
           w.onerror=err=>{clearTimeout(timer);try{w.terminate()}catch(e){}URL.revokeObjectURL(bUrl);reject(err)};
           w.onmessage=e=>{
