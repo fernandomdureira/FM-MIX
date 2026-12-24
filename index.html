@@ -376,8 +376,7 @@ const ADMOB_CFG={
   interstitialId:'ca-app-pub-3940256099942544/1033173712',
   isTesting:true
 };
-let tracks=[],outFormat='mp3',finalBlob=null,finalExt='mp3',finalMime='audio/mpeg',finalAudioUrl=null,cachedUri=null,cachedKey='',lastAdAt=0,interstitialReady=false,mixAdCount=0,coverUrlCache=null,lastMixDurStr='06:45',lastMixSec=405,posterBlob=null,posterUrl=null;
-try{mixAdCount=parseInt(localStorage.getItem('fmmix_ad_cnt')||'0',10)||0}catch(e){}
+let tracks=[],outFormat='mp3',finalBlob=null,finalExt='mp3',finalMime='audio/mpeg',finalAudioUrl=null,cachedUri=null,cachedKey='',lastAdAt=0,adInitialized=false,interstitialReady=false,adInitPromise=null,adPrepPromise=null,coverUrlCache=null,lastMixDurStr='06:45',lastMixSec=405,posterBlob=null,posterUrl=null;
 const langSelect=document.getElementById('langSelect'),hdrSub=document.getElementById('hdrSub'),stepTitle=document.getElementById('stepTitle'),helperTxt=document.getElementById('helperTxt'),fmtLbl=document.getElementById('fmtLbl'),progTitle=document.getElementById('progTitle'),resTitle=document.getElementById('resTitle'),sumLbl=document.getElementById('sumLbl'),fnLbl=document.getElementById('fnLbl'),btnSaveTxt=document.getElementById('btnSaveTxt'),btnShareTxt=document.getElementById('btnShareTxt'),btnResetTxt=document.getElementById('btnResetTxt'),modTitle=document.getElementById('modTitle'),btnSavePostTxt=document.getElementById('btnSavePostTxt'),btnSendPostTxt=document.getElementById('btnSendPostTxt'),iosInstallBanner=document.getElementById('iosInstallBanner'),iosTipTitle=document.getElementById('iosTipTitle'),iosTipText=document.getElementById('iosTipText'),btnCloseIos=document.getElementById('btnCloseIos');
 const pickMusicBtn=document.getElementById('pickMusicBtn'),webFileInput=document.getElementById('webFileInput'),trackList=document.getElementById('trackList'),dupWarnBox=document.getElementById('dupWarnBox'),topCount=document.getElementById('topCount'),listTitle=document.getElementById('listTitle'),btnClear=document.getElementById('btnClear'),fmtMp3=document.getElementById('fmtMp3'),fmtWav=document.getElementById('fmtWav'),btnMake=document.getElementById('btnMake'),msgBox=document.getElementById('msgBox'),setupCard=document.getElementById('setupCard'),progressBox=document.getElementById('progressBox'),progressSub=document.getElementById('progressSub'),barFill=document.getElementById('barFill'),resultBox=document.getElementById('resultBox'),coverThumb=document.getElementById('coverThumb'),masterBadge=document.getElementById('masterBadge'),resultMeta=document.getElementById('resultMeta'),summaryChips=document.getElementById('summaryChips'),audioPlayer=document.getElementById('audioPlayer'),mixFileNameInput=document.getElementById('mixFileNameInput'),extBadge=document.getElementById('extBadge'),btnAutoName=document.getElementById('btnAutoName'),btnSave=document.getElementById('btnSave'),btnShare=document.getElementById('btnShare'),btnReset=document.getElementById('btnReset'),saveProgressWrap=document.getElementById('saveProgressWrap'),saveProgLabel=document.getElementById('saveProgLabel'),saveProgPct=document.getElementById('saveProgPct'),saveBarFill=document.getElementById('saveBarFill'),saveFeedback=document.getElementById('saveFeedback'),shareModal=document.getElementById('shareModal'),closeModalBtn=document.getElementById('closeModalBtn'),posterImg=document.getElementById('posterImg'),btnSendPost=document.getElementById('btnSendPost'),btnSavePostImg=document.getElementById('btnSavePostImg');
 
@@ -517,30 +516,54 @@ btnCloseIos.addEventListener('click',()=>{
 fmtMp3.addEventListener('click',()=>{outFormat='mp3';fmtMp3.classList.add('active');fmtWav.classList.remove('active');try{localStorage.setItem('fmmix_fmt','mp3')}catch(e){}});
 fmtWav.addEventListener('click',()=>{outFormat='wav';fmtWav.classList.add('active');fmtMp3.classList.remove('active');try{localStorage.setItem('fmmix_fmt','wav')}catch(e){}});
 
-function prepareInterstitialAd(){
-  const admob=window.Capacitor?.Plugins?.AdMob;if(!admob)return;
-  admob.prepareInterstitial({adId:ADMOB_CFG.interstitialId,isTesting:ADMOB_CFG.isTesting})
-    .then(()=>{interstitialReady=true})
-    .catch(()=>{interstitialReady=false});
-}
 async function initAds(){
-  const admob=window.Capacitor?.Plugins?.AdMob;if(!admob)return;
-  try{
-    if(admob.requestConsentInfo){let ci=await admob.requestConsentInfo();if(ci&&ci.isConsentFormAvailable&&ci.status==='REQUIRED'&&admob.showConsentForm){ci=await admob.showConsentForm()}if(ci&&ci.canRequestAds===false)return}
-    await admob.initialize({initializeForTesting:ADMOB_CFG.isTesting});
-    prepareInterstitialAd();
-  }catch(e){}
+  const admob=window.Capacitor?.Plugins?.AdMob;if(!admob)return false;
+  if(adInitialized)return true;
+  if(adInitPromise)return adInitPromise;
+  adInitPromise=(async()=>{
+    try{
+      if(admob.requestConsentInfo){
+        try{
+          let ci=await admob.requestConsentInfo();
+          if(ci&&ci.isConsentFormAvailable&&ci.status==='REQUIRED'&&admob.showConsentForm){ci=await admob.showConsentForm()}
+          if(ci&&ci.canRequestAds===false)return false;
+        }catch(ce){}
+      }
+      await admob.initialize({initializeForTesting:ADMOB_CFG.isTesting});
+      adInitialized=true;
+      prepareInterstitialAd();
+      return true;
+    }catch(e){return false}
+    finally{adInitPromise=null}
+  })();
+  return adInitPromise;
+}
+function prepareInterstitialAd(){
+  const admob=window.Capacitor?.Plugins?.AdMob;if(!admob)return Promise.resolve(false);
+  if(interstitialReady)return Promise.resolve(true);
+  if(adPrepPromise)return adPrepPromise;
+  adPrepPromise=(async()=>{
+    try{
+      if(!adInitialized){const ok=await initAds();if(!ok)return false}
+      await admob.prepareInterstitial({adId:ADMOB_CFG.interstitialId,isTesting:ADMOB_CFG.isTesting});
+      interstitialReady=true;
+      return true;
+    }catch(e){
+      interstitialReady=false;
+      return false;
+    }finally{adPrepPromise=null}
+  })();
+  return adPrepPromise;
 }
 async function maybeShowInterstitial(){
-  const admob=window.Capacitor?.Plugins?.AdMob;if(!admob||!interstitialReady||Date.now()-lastAdAt<60000)return;
+  const admob=window.Capacitor?.Plugins?.AdMob;if(!admob||Date.now()-lastAdAt<180000)return;
   try{
+    if(!interstitialReady)await prepareInterstitialAd();
     interstitialReady=false;
     await admob.showInterstitial();
     lastAdAt=Date.now();
-    mixAdCount=0;
-    try{localStorage.setItem('fmmix_ad_cnt','0')}catch(e){}
   }catch(e){}
-  finally{setTimeout(prepareInterstitialAd,1500)}
+  finally{setTimeout(()=>{prepareInterstitialAd()},1500)}
 }
 document.addEventListener('DOMContentLoaded',()=>{
   try{if(localStorage.getItem('fmmix_fmt')==='wav'){outFormat='wav';fmtWav.classList.add('active');fmtMp3.classList.remove('active')}}catch(e){}
@@ -771,6 +794,7 @@ btnMake.addEventListener('click',async()=>{
   const N=tracks.length;if(N<2)return;
   showError('');saveFeedback.style.display='none';saveFeedback.classList.remove('err');saveProgressWrap.style.display='none';cachedUri=null;cachedKey='';posterBlob=null;
   setupCard.style.display='none';resultBox.style.display='none';progressBox.style.display='block';progressSub.textContent=t('progPrep');barFill.style.width='4%';
+  prepareInterstitialAd();
   let audioCtx=null,mp3Worker=null;
   try{
     const hasLame=typeof lamejs!=='undefined'&&lamejs.Mp3Encoder;
@@ -1022,11 +1046,9 @@ btnMake.addEventListener('click',async()=>{
     mixFileNameInput.value=autoTitle;extBadge.textContent=`.${finalExt}`;
     summaryChips.innerHTML=tracks.map((tr,idx)=>`<span class="song-chip">${String(idx+1).padStart(2,'0')}. ${escapeHtml(extractCleanSongTitle(tr.name)||tr.name.replace(/\.[^/.]+$/,''))}</span>`).join('');
     applyLang();
-    mixAdCount++;
-    try{localStorage.setItem('fmmix_ad_cnt',String(mixAdCount))}catch(e){}
     audioPlayer.src=finalAudioUrl;barFill.style.width='100%';await new Promise(r=>setTimeout(r,150));
     progressBox.style.display='none';resultBox.style.display='block';
-    if(mixAdCount>=3)maybeShowInterstitial();
+    maybeShowInterstitial();
   }catch(err){
     console.error(err);progressBox.style.display='none';setupCard.style.display='block';if(mp3Worker)mp3Worker.close();
     showError(t('errAudio'));
