@@ -13,7 +13,7 @@
 <style>
 :root{--bg:#0b0f19;--panel:#131a2a;--panel-2:#1b2438;--border:#27324b;--text:#f1f5f9;--muted:#94a3b8;--accent:#f97316;--accent-2:#fb923c;--green:#22c55e;--red:#ef4444;--blue:#38bdf8}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:radial-gradient(circle at top,#182238 0%,var(--bg) 65%);color:var(--text);min-height:100vh;padding:calc(16px + env(safe-area-inset-top)) 16px calc(86px + env(safe-area-inset-bottom))}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:radial-gradient(circle at top,#182238 0%,var(--bg) 65%);color:var(--text);min-height:100vh;padding:calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
 .container{max-width:680px;margin:0 auto}
 header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;background:rgba(19,26,42,.92);border:1px solid var(--border);border-radius:18px;margin-bottom:16px}
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
@@ -91,7 +91,7 @@ audio{width:100%;display:block;border-radius:8px}
 #saveFeedback.err{background:rgba(239,68,68,.14);border-color:rgba(239,68,68,.45);color:#fecaca}
 .fb-title{font-size:14px;font-weight:800;color:#86efac;margin-bottom:4px}.err .fb-title{color:#fca5a5}
 .fb-path{font-size:12px;color:#cbd5e1;word-break:break-word;line-height:1.4}
-#shareModal{display:none;position:fixed;inset:0;background:rgba(5,8,15,.90);backdrop-filter:blur(8px);z-index:99;padding:16px 16px 76px;overflow-y:auto;align-items:center;justify-content:center}
+#shareModal{display:none;position:fixed;inset:0;background:rgba(5,8,15,.90);backdrop-filter:blur(8px);z-index:99;padding:16px 16px 24px;overflow-y:auto;align-items:center;justify-content:center}
 .modal-card{background:var(--panel);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:16px;max-width:440px;width:100%;margin:auto;box-shadow:0 16px 40px rgba(0,0,0,.6)}
 .modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:15px;font-weight:800}
 .modal-close{background:var(--panel-2);border:1px solid var(--border);color:var(--text);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:15px}
@@ -369,8 +369,15 @@ function detectLang(){
 let curLang=detectLang();
 function t(k){return(I18N[curLang]&&I18N[curLang][k])||I18N.pt[k]||k}
 
-const ADMOB_CFG={bannerId:'ca-app-pub-3940256099942544/6300978111',interstitialId:'ca-app-pub-3940256099942544/1033173712',isTesting:true};
-let tracks=[],outFormat='mp3',finalBlob=null,finalExt='mp3',finalMime='audio/mpeg',finalAudioUrl=null,cachedUri=null,cachedKey='',lastAdAt=0,coverUrlCache=null,lastMixDurStr='06:45',lastMixSec=405,posterBlob=null,posterUrl=null;
+// MODO DE TESTE ATIVO até subir na Google Play!
+// Na hora de publicar na loja: muda isTesting para false e usa o teu ID real:
+// interstitialId real: 'ca-app-pub-3737177663641769/6728081791'
+const ADMOB_CFG={
+  interstitialId:'ca-app-pub-3940256099942544/1033173712',
+  isTesting:true
+};
+let tracks=[],outFormat='mp3',finalBlob=null,finalExt='mp3',finalMime='audio/mpeg',finalAudioUrl=null,cachedUri=null,cachedKey='',lastAdAt=0,interstitialReady=false,mixAdCount=0,coverUrlCache=null,lastMixDurStr='06:45',lastMixSec=405,posterBlob=null,posterUrl=null;
+try{mixAdCount=parseInt(localStorage.getItem('fmmix_ad_cnt')||'0',10)||0}catch(e){}
 const langSelect=document.getElementById('langSelect'),hdrSub=document.getElementById('hdrSub'),stepTitle=document.getElementById('stepTitle'),helperTxt=document.getElementById('helperTxt'),fmtLbl=document.getElementById('fmtLbl'),progTitle=document.getElementById('progTitle'),resTitle=document.getElementById('resTitle'),sumLbl=document.getElementById('sumLbl'),fnLbl=document.getElementById('fnLbl'),btnSaveTxt=document.getElementById('btnSaveTxt'),btnShareTxt=document.getElementById('btnShareTxt'),btnResetTxt=document.getElementById('btnResetTxt'),modTitle=document.getElementById('modTitle'),btnSavePostTxt=document.getElementById('btnSavePostTxt'),btnSendPostTxt=document.getElementById('btnSendPostTxt'),iosInstallBanner=document.getElementById('iosInstallBanner'),iosTipTitle=document.getElementById('iosTipTitle'),iosTipText=document.getElementById('iosTipText'),btnCloseIos=document.getElementById('btnCloseIos');
 const pickMusicBtn=document.getElementById('pickMusicBtn'),webFileInput=document.getElementById('webFileInput'),trackList=document.getElementById('trackList'),dupWarnBox=document.getElementById('dupWarnBox'),topCount=document.getElementById('topCount'),listTitle=document.getElementById('listTitle'),btnClear=document.getElementById('btnClear'),fmtMp3=document.getElementById('fmtMp3'),fmtWav=document.getElementById('fmtWav'),btnMake=document.getElementById('btnMake'),msgBox=document.getElementById('msgBox'),setupCard=document.getElementById('setupCard'),progressBox=document.getElementById('progressBox'),progressSub=document.getElementById('progressSub'),barFill=document.getElementById('barFill'),resultBox=document.getElementById('resultBox'),coverThumb=document.getElementById('coverThumb'),masterBadge=document.getElementById('masterBadge'),resultMeta=document.getElementById('resultMeta'),summaryChips=document.getElementById('summaryChips'),audioPlayer=document.getElementById('audioPlayer'),mixFileNameInput=document.getElementById('mixFileNameInput'),extBadge=document.getElementById('extBadge'),btnAutoName=document.getElementById('btnAutoName'),btnSave=document.getElementById('btnSave'),btnShare=document.getElementById('btnShare'),btnReset=document.getElementById('btnReset'),saveProgressWrap=document.getElementById('saveProgressWrap'),saveProgLabel=document.getElementById('saveProgLabel'),saveProgPct=document.getElementById('saveProgPct'),saveBarFill=document.getElementById('saveBarFill'),saveFeedback=document.getElementById('saveFeedback'),shareModal=document.getElementById('shareModal'),closeModalBtn=document.getElementById('closeModalBtn'),posterImg=document.getElementById('posterImg'),btnSendPost=document.getElementById('btnSendPost'),btnSavePostImg=document.getElementById('btnSavePostImg');
 
@@ -510,19 +517,30 @@ btnCloseIos.addEventListener('click',()=>{
 fmtMp3.addEventListener('click',()=>{outFormat='mp3';fmtMp3.classList.add('active');fmtWav.classList.remove('active');try{localStorage.setItem('fmmix_fmt','mp3')}catch(e){}});
 fmtWav.addEventListener('click',()=>{outFormat='wav';fmtWav.classList.add('active');fmtMp3.classList.remove('active');try{localStorage.setItem('fmmix_fmt','wav')}catch(e){}});
 
+function prepareInterstitialAd(){
+  const admob=window.Capacitor?.Plugins?.AdMob;if(!admob)return;
+  admob.prepareInterstitial({adId:ADMOB_CFG.interstitialId,isTesting:ADMOB_CFG.isTesting})
+    .then(()=>{interstitialReady=true})
+    .catch(()=>{interstitialReady=false});
+}
 async function initAds(){
   const admob=window.Capacitor?.Plugins?.AdMob;if(!admob)return;
   try{
     if(admob.requestConsentInfo){let ci=await admob.requestConsentInfo();if(ci&&ci.isConsentFormAvailable&&ci.status==='REQUIRED'&&admob.showConsentForm){ci=await admob.showConsentForm()}if(ci&&ci.canRequestAds===false)return}
     await admob.initialize({initializeForTesting:ADMOB_CFG.isTesting});
-    await admob.showBanner({adId:ADMOB_CFG.bannerId,adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',margin:0,isTesting:ADMOB_CFG.isTesting});
-    await admob.prepareInterstitial({adId:ADMOB_CFG.interstitialId,isTesting:ADMOB_CFG.isTesting});
+    prepareInterstitialAd();
   }catch(e){}
 }
 async function maybeShowInterstitial(){
-  const admob=window.Capacitor?.Plugins?.AdMob;if(!admob||Date.now()-lastAdAt<180000)return;
-  try{await admob.showInterstitial();lastAdAt=Date.now();setTimeout(()=>{admob.prepareInterstitial({adId:ADMOB_CFG.interstitialId,isTesting:ADMOB_CFG.isTesting}).catch(()=>{})},1500)}
-  catch(e){admob.prepareInterstitial({adId:ADMOB_CFG.interstitialId,isTesting:ADMOB_CFG.isTesting}).catch(()=>{})}
+  const admob=window.Capacitor?.Plugins?.AdMob;if(!admob||!interstitialReady||Date.now()-lastAdAt<60000)return;
+  try{
+    interstitialReady=false;
+    await admob.showInterstitial();
+    lastAdAt=Date.now();
+    mixAdCount=0;
+    try{localStorage.setItem('fmmix_ad_cnt','0')}catch(e){}
+  }catch(e){}
+  finally{setTimeout(prepareInterstitialAd,1500)}
 }
 document.addEventListener('DOMContentLoaded',()=>{
   try{if(localStorage.getItem('fmmix_fmt')==='wav'){outFormat='wav';fmtWav.classList.add('active');fmtMp3.classList.remove('active')}}catch(e){}
@@ -1004,8 +1022,11 @@ btnMake.addEventListener('click',async()=>{
     mixFileNameInput.value=autoTitle;extBadge.textContent=`.${finalExt}`;
     summaryChips.innerHTML=tracks.map((tr,idx)=>`<span class="song-chip">${String(idx+1).padStart(2,'0')}. ${escapeHtml(extractCleanSongTitle(tr.name)||tr.name.replace(/\.[^/.]+$/,''))}</span>`).join('');
     applyLang();
+    mixAdCount++;
+    try{localStorage.setItem('fmmix_ad_cnt',String(mixAdCount))}catch(e){}
     audioPlayer.src=finalAudioUrl;barFill.style.width='100%';await new Promise(r=>setTimeout(r,150));
-    progressBox.style.display='none';resultBox.style.display='block';maybeShowInterstitial();
+    progressBox.style.display='none';resultBox.style.display='block';
+    if(mixAdCount>=3)maybeShowInterstitial();
   }catch(err){
     console.error(err);progressBox.style.display='none';setupCard.style.display='block';if(mp3Worker)mp3Worker.close();
     showError(t('errAudio'));
