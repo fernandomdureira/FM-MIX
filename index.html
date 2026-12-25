@@ -369,12 +369,9 @@ function detectLang(){
 let curLang=detectLang();
 function t(k){return(I18N[curLang]&&I18N[curLang][k])||I18N.pt[k]||k}
 
-// MODO DE TESTE ATIVO até subir na Google Play!
-// Na hora de publicar na loja: muda isTesting para false e usa o teu ID real:
-// interstitialId real: 'ca-app-pub-3737177663641769/6728081791'
 const ADMOB_CFG={
-  interstitialId:'ca-app-pub-3940256099942544/1033173712',
-  isTesting:true
+  interstitialId:'ca-app-pub-3737177663641769/6728081791',
+  isTesting:false
 };
 let tracks=[],outFormat='mp3',finalBlob=null,finalExt='mp3',finalMime='audio/mpeg',finalAudioUrl=null,cachedUri=null,cachedKey='',lastAdAt=0,adInitialized=false,interstitialReady=false,adInitPromise=null,adPrepPromise=null,coverUrlCache=null,lastMixDurStr='06:45',lastMixSec=405,posterBlob=null,posterUrl=null;
 const langSelect=document.getElementById('langSelect'),hdrSub=document.getElementById('hdrSub'),stepTitle=document.getElementById('stepTitle'),helperTxt=document.getElementById('helperTxt'),fmtLbl=document.getElementById('fmtLbl'),progTitle=document.getElementById('progTitle'),resTitle=document.getElementById('resTitle'),sumLbl=document.getElementById('sumLbl'),fnLbl=document.getElementById('fnLbl'),btnSaveTxt=document.getElementById('btnSaveTxt'),btnShareTxt=document.getElementById('btnShareTxt'),btnResetTxt=document.getElementById('btnResetTxt'),modTitle=document.getElementById('modTitle'),btnSavePostTxt=document.getElementById('btnSavePostTxt'),btnSendPostTxt=document.getElementById('btnSendPostTxt'),iosInstallBanner=document.getElementById('iosInstallBanner'),iosTipTitle=document.getElementById('iosTipTitle'),iosTipText=document.getElementById('iosTipText'),btnCloseIos=document.getElementById('btnCloseIos');
