@@ -315,7 +315,7 @@ const I18N={
     modTitle:'📣 Publicación de tu FMix',savePostBtn:'Guardar Imagen en Galería',sendPostBtn:'Compartir en Redes Sociales',
     postSavedOk:'✅ ¡Cartel guardado en Galería / Downloads!',postSavedSub:'🖼️ Listo para publicar en redes:',
     shareErr:'❌ Error al compartir',shareErrSub:'Intenta guardar la imagen y enviarla manualmente.',
-    special:'Selección Especial',
+    special:'Seleção Especial',
     iosTipTitle:'Tip para iPhone:',iosTipText:'Toca Compartir (⬆️) y selecciona "Añadir a la pantalla de inicio" para instalar FMix.',
     pAppSub:'La app de música',pHead1:'Elige las canciones,',pHead2:'¡FMix las mezcla!',
     pCardTitle:'Haz tu mix cuando quieras',pMixed:'mezcladas',
@@ -353,7 +353,7 @@ const I18N={
     iosTipTitle:'Astuce iPhone :',iosTipText:'Appuie sur Partager (⬆️) puis "Sur l’écran d’accueil" pour installer FMix plein écran !',
     pAppSub:'L’application de musique',pHead1:'Choisis les sons,',pHead2:'FMix fait le mix !',
     pCardTitle:'Fais ton mix quand tu veux',pMixed:'mixés',
-    pPill:'• Mix Automatique • Export MP3 • Direct sur téléphone •',
+    pPill:'• Mix Automático • Export MP3 • Direct sur téléphone •',
     pLeftBtn:'Gratuit sur Android',pAvail:'DISPONIBLE SUR',
     pFoot:'Ta musique, ton rythme. Crée ton mix sur FMix Music !',
     cap1:'🔥 Je viens de créer ce mix sur FMix Music !',cap2:'Choisis les sons, FMix fait le mix !'
@@ -553,7 +553,7 @@ function prepareInterstitialAd(){
   return adPrepPromise;
 }
 async function maybeShowInterstitial(){
-  const admob=window.Capacitor?.Plugins?.AdMob;if(!admob||Date.now()-lastAdAt<180000)return;
+  const admob=window.Capacitor?.Plugins?.AdMob;if(!admob||Date.now()-lastAdAt<60000)return;
   try{
     if(!interstitialReady)await prepareInterstitialAd();
     interstitialReady=false;
@@ -1045,7 +1045,6 @@ btnMake.addEventListener('click',async()=>{
     applyLang();
     audioPlayer.src=finalAudioUrl;barFill.style.width='100%';await new Promise(r=>setTimeout(r,150));
     progressBox.style.display='none';resultBox.style.display='block';
-    maybeShowInterstitial();
   }catch(err){
     console.error(err);progressBox.style.display='none';setupCard.style.display='block';if(mp3Worker)mp3Worker.close();
     showError(t('errAudio'));
@@ -1423,6 +1422,7 @@ btnSave.addEventListener('click',async()=>{
   const clean=sanitizeFileName(mixFileNameInput.value),fn=`${clean}.${finalExt}`;
   btnSave.disabled=true;btnShare.disabled=true;
   saveFeedback.style.display='none';saveFeedback.classList.remove('err');upSaveProg(5,t('savingStart'));
+  maybeShowInterstitial();
   try{
     const cap=window.Capacitor,isNat=!!(cap&&typeof cap.isNativePlatform==='function'&&cap.isNativePlatform());
     if(isNat&&cap.Plugins?.FMixSaver){
